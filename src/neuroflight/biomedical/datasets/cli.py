@@ -32,16 +32,20 @@ def main(argv: list[str] | None = None) -> int:
             sp.add_argument("--accept-license", action="store_true",
                             help="confirm you have read and accept the dataset licence")
 
-    q = sub.add_parser("qc", help="rule-based QC report (orthostat)")
-    q.add_argument("--dir", default=str(orthostat.DEFAULT_DIR))
+    q = sub.add_parser("qc", help="rule-based QC report")
+    q.add_argument("dataset", nargs="?", default="orthostat", choices=sorted(DATASETS))
+    q.add_argument("--dir", default=None)
     q.add_argument("--out", default="results/qc")
     args = p.parse_args(argv)
 
     if args.cmd == "qc":
-        from neuroflight.biomedical import qc_report
-
-        results = qc_report.run(args.dir)
-        jpath, mpath = qc_report.write(results, args.out)
+        if args.dataset == "vasoreg":
+            from neuroflight.biomedical import qc_vasoreg as rep
+        else:
+            from neuroflight.biomedical import qc_report as rep
+        root = args.dir or str(DATASETS[args.dataset].DEFAULT_DIR)
+        results = rep.run(root)
+        jpath, mpath = rep.write(results, args.out)
         primary = [r.subject for r in results if r.usable_for_primary]
         print(f"primary analysis set: {len(primary)}/{len(results)} -> {primary}")
         print(f"wrote {jpath} and {mpath}")

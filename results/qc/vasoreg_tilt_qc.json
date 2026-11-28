@@ -1,0 +1,2398 @@
+{
+  "dataset": {
+    "slug": "cerebral-vasoreg-diabetes",
+    "version": "1.0.0",
+    "doi": "10.13026/m40k-4758"
+  },
+  "generated_utc": "2026-11-28T22:09:13+00:00",
+  "neuroflight_version": "0.1.0.dev0",
+  "rules": {
+    "sampling_rate_hz": 500.0,
+    "mca_cm_s_per_v": 41.0,
+    "tilt_duration_range_s": [
+      280.0,
+      400.0
+    ],
+    "window_s": [
+      -120.0,
+      300.0
+    ],
+    "smooth_s": 5.0,
+    "abp_level_mmhg": [
+      40.0,
+      180.0
+    ],
+    "abp_min_std_mmhg": 1.0,
+    "bfv_level_cm_s": [
+      15.0,
+      120.0
+    ],
+    "bfv_dropout_cm_s": 5.0,
+    "bfv_max_dropout_frac": 0.05
+  },
+  "primary_subjects": [
+    "S0030",
+    "S0044",
+    "S0058",
+    "S0064",
+    "S0070",
+    "S0073",
+    "S0074",
+    "S0075",
+    "S0076",
+    "S0080",
+    "S0082",
+    "S0084",
+    "S0085",
+    "S0091",
+    "S0093",
+    "S0098",
+    "S0099",
+    "S0101",
+    "S0103",
+    "S0104",
+    "S0105",
+    "S0107",
+    "S0109",
+    "S0125",
+    "S0126",
+    "S0127",
+    "S0128",
+    "S0131",
+    "S0133",
+    "S0137",
+    "S0142",
+    "S0149",
+    "S0152",
+    "S0168",
+    "S0170",
+    "S0198"
+  ],
+  "subjects": [
+    {
+      "subject": "S0030",
+      "group": "Control",
+      "n_marker_pulses": 18,
+      "tilt": {
+        "onset_s": 1948.35,
+        "end_s": 2264.456,
+        "duration_s": 316.1060000000002,
+        "source": "marker_table",
+        "ordinal": 14
+      },
+      "hr_pre_bpm": 78.53403141359985,
+      "hr_post_bpm": 88.2352941176388,
+      "channels": {
+        "abp_mmhg": {
+          "usable": true,
+          "reasons": [],
+          "stats": {
+            "smoothed_min": 66.14109218945067,
+            "smoothed_max": 80.48145724269598,
+            "std": 13.795204726674653
+          }
+        },
+        "bfv_r_cm_s": {
+          "usable": true,
+          "reasons": [],
+          "stats": {
+            "median": 64.95136853860605,
+            "dropout_frac": 0.0
+          }
+        },
+        "bfv_l_cm_s": {
+          "usable": true,
+          "reasons": [],
+          "stats": {
+            "median": 57.89700218218928,
+            "dropout_frac": 0.0
+          }
+        }
+      },
+      "usable_for_primary": true
+    },
+    {
+      "subject": "S0044",
+      "group": "Control",
+      "n_marker_pulses": 14,
+      "tilt": {
+        "onset_s": 1721.688,
+        "end_s": 2035.81,
+        "duration_s": 314.12199999999984,
+        "source": "marker_table",
+        "ordinal": 10
+      },
+      "hr_pre_bpm": 70.58862609619788,
+      "hr_post_bpm": 83.33333333333017,
+      "channels": {
+        "abp_mmhg": {
+          "usable": true,
+          "reasons": [],
+          "stats": {
+            "smoothed_min": 86.26477381197134,
+            "smoothed_max": 116.36884678431919,
+            "std": 17.685413460113192
+          }
+        },
+        "bfv_r_cm_s": {
+          "usable": true,
+          "reasons": [],
+          "stats": {
+            "median": 24.911970534231784,
+            "dropout_frac": 0.0455952380952381
+          }
+        },
+        "bfv_l_cm_s": {
+          "usable": true,
+          "reasons": [],
+          "stats": {
+            "median": 34.945782011337805,
+            "dropout_frac": 0.005666666666666667
+          }
+        }
+      },
+      "usable_for_primary": true
+    },
+    {
+      "subject": "S0058",
+      "group": "Control",
+      "n_marker_pulses": 17,
+      "tilt": {
+        "onset_s": 2348.328,
+        "end_s": 2661.084,
+        "duration_s": 312.75599999999986,
+        "source": "marker_table",
+        "ordinal": 13
+      },
+      "hr_pre_bpm": 56.81818181817967,
+      "hr_post_bpm": 59.2885375493971,
+      "channels": {
+        "abp_mmhg": {
+          "usable": true,
+          "reasons": [],
+          "stats": {
+            "smoothed_min": 63.81512442440093,
+            "smoothed_max": 104.88153875129929,
+            "std": 21.43730674401851
+          }
+        },
+        "bfv_r_cm_s": {
+          "usable": true,
+          "reasons": [],
+          "stats": {
+            "median": 52.4761962890625,
+            "dropout_frac": 0.0
+          }
+        },
+        "bfv_l_cm_s": {
+          "usable": true,
+          "reasons": [],
+          "stats": {
+            "median": 42.32908736827761,
+            "dropout_frac": 0.01271904761904762
+          }
+        }
+      },
+      "usable_for_primary": true
+    },
+    {
+      "subject": "S0059",
+      "group": "Control",
+      "n_marker_pulses": 5,
+      "tilt": {
+        "onset_s": null,
+        "end_s": null,
+        "duration_s": null,
+        "source": null,
+        "ordinal": null
+      },
+      "hr_pre_bpm": null,
+      "hr_post_bpm": null,
+      "channels": {
+        "abp_mmhg": {
+          "usable": false,
+          "reasons": [
+            "first tilt not identified from markers"
+          ],
+          "stats": {}
+        },
+        "bfv_r_cm_s": {
+          "usable": false,
+          "reasons": [
+            "first tilt not identified from markers"
+          ],
+          "stats": {}
+        },
+        "bfv_l_cm_s": {
+          "usable": false,
+          "reasons": [
+            "first tilt not identified from markers"
+          ],
+          "stats": {}
+        }
+      },
+      "usable_for_primary": false
+    },
+    {
+      "subject": "S0063",
+      "group": "Control",
+      "n_marker_pulses": 12,
+      "tilt": {
+        "onset_s": null,
+        "end_s": null,
+        "duration_s": null,
+        "source": null,
+        "ordinal": null
+      },
+      "hr_pre_bpm": null,
+      "hr_post_bpm": null,
+      "channels": {
+        "abp_mmhg": {
+          "usable": false,
+          "reasons": [
+            "first tilt not identified from markers"
+          ],
+          "stats": {}
+        },
+        "bfv_r_cm_s": {
+          "usable": false,
+          "reasons": [
+            "first tilt not identified from markers"
+          ],
+          "stats": {}
+        },
+        "bfv_l_cm_s": {
+          "usable": false,
+          "reasons": [
+            "first tilt not identified from markers"
+          ],
+          "stats": {}
+        }
+      },
+      "usable_for_primary": false
+    },
+    {
+      "subject": "S0064",
+      "group": "Control",
+      "n_marker_pulses": 13,
+      "tilt": {
+        "onset_s": 1241.632,
+        "end_s": 1557.914,
+        "duration_s": 316.2819999999999,
+        "source": "marker_table",
+        "ordinal": 9
+      },
+      "hr_pre_bpm": 48.076923076921254,
+      "hr_post_bpm": 48.2315112540182,
+      "channels": {
+        "abp_mmhg": {
+          "usable": true,
+          "reasons": [],
+          "stats": {
+            "smoothed_min": 48.92627725617333,
+            "smoothed_max": 76.78173526563822,
+            "std": 17.876624856746513
+          }
+        },
+        "bfv_r_cm_s": {
+          "usable": true,
+          "reasons": [],
+          "stats": {
+            "median": 63.26420515011518,
+            "dropout_frac": 0.0
+          }
+        },
+        "bfv_l_cm_s": {
+          "usable": true,
+          "reasons": [],
+          "stats": {
+            "median": 56.21913255586105,
+            "dropout_frac": 0.0
+          }
+        }
+      },
+      "usable_for_primary": true
+    },
+    {
+      "subject": "S0067",
+      "group": "Control",
+      "n_marker_pulses": 15,
+      "tilt": {
+        "onset_s": null,
+        "end_s": null,
+        "duration_s": null,
+        "source": null,
+        "ordinal": null
+      },
+      "hr_pre_bpm": null,
+      "hr_post_bpm": null,
+      "channels": {
+        "abp_mmhg": {
+          "usable": false,
+          "reasons": [
+            "first tilt not identified from markers"
+          ],
+          "stats": {}
+        },
+        "bfv_r_cm_s": {
+          "usable": false,
+          "reasons": [
+            "first tilt not identified from markers"
+          ],
+          "stats": {}
+        },
+        "bfv_l_cm_s": {
+          "usable": false,
+          "reasons": [
+            "first tilt not identified from markers"
+          ],
+          "stats": {}
+        }
+      },
+      "usable_for_primary": false
+    },
+    {
+      "subject": "S0070",
+      "group": "Control",
+      "n_marker_pulses": 14,
+      "tilt": {
+        "onset_s": 1754.066,
+        "end_s": 2066.802,
+        "duration_s": 312.7360000000001,
+        "source": "marker_table",
+        "ordinal": 10
+      },
+      "hr_pre_bpm": 49.34210526315756,
+      "hr_post_bpm": 51.724752969710586,
+      "channels": {
+        "abp_mmhg": {
+          "usable": true,
+          "reasons": [],
+          "stats": {
+            "smoothed_min": 83.75748047798608,
+            "smoothed_max": 113.54141582474581,
+            "std": 19.800537701963584
+          }
+        },
+        "bfv_r_cm_s": {
+          "usable": true,
+          "reasons": [],
+          "stats": {
+            "median": 45.06654862042443,
+            "dropout_frac": 0.0040047809751475
+          }
+        },
+        "bfv_l_cm_s": {
+          "usable": true,
+          "reasons": [],
+          "stats": {
+            "median": 47.260120173168794,
+            "dropout_frac": 0.0
+          }
+        }
+      },
+      "usable_for_primary": true
+    },
+    {
+      "subject": "S0073",
+      "group": "DM",
+      "n_marker_pulses": 14,
+      "tilt": {
+        "onset_s": 1587.654,
+        "end_s": 1907.334,
+        "duration_s": 319.68000000000006,
+        "source": "marker_table",
+        "ordinal": 10
+      },
+      "hr_pre_bpm": 63.82978723403885,
+      "hr_post_bpm": 75.00000000000426,
+      "channels": {
+        "abp_mmhg": {
+          "usable": true,
+          "reasons": [],
+          "stats": {
+            "smoothed_min": 79.69996802405973,
+            "smoothed_max": 105.20329481816925,
+            "std": 16.03283072663397
+          }
+        },
+        "bfv_r_cm_s": {
+          "usable": true,
+          "reasons": [],
+          "stats": {
+            "median": 57.33269489986796,
+            "dropout_frac": 0.0
+          }
+        },
+        "bfv_l_cm_s": {
+          "usable": true,
+          "reasons": [],
+          "stats": {
+            "median": 52.615884211275265,
+            "dropout_frac": 0.0
+          }
+        }
+      },
+      "usable_for_primary": true
+    },
+    {
+      "subject": "S0074",
+      "group": "Control",
+      "n_marker_pulses": 11,
+      "tilt": {
+        "onset_s": 1605.528,
+        "end_s": 1911.828,
+        "duration_s": 306.29999999999995,
+        "source": "marker_table",
+        "ordinal": 10
+      },
+      "hr_pre_bpm": 53.19148936170547,
+      "hr_post_bpm": 55.350553505537796,
+      "channels": {
+        "abp_mmhg": {
+          "usable": true,
+          "reasons": [],
+          "stats": {
+            "smoothed_min": 67.38821981639467,
+            "smoothed_max": 89.78447333240604,
+            "std": 16.828147946796793
+          }
+        },
+        "bfv_r_cm_s": {
+          "usable": true,
+          "reasons": [],
+          "stats": {
+            "median": 59.99781191806332,
+            "dropout_frac": 0.0
+          }
+        },
+        "bfv_l_cm_s": {
+          "usable": true,
+          "reasons": [],
+          "stats": {
+            "median": 57.844164615892346,
+            "dropout_frac": 0.0
+          }
+        }
+      },
+      "usable_for_primary": true
+    },
+    {
+      "subject": "S0075",
+      "group": "DMOH",
+      "n_marker_pulses": 14,
+      "tilt": {
+        "onset_s": 1693.148,
+        "end_s": 2008.768,
+        "duration_s": 315.6200000000001,
+        "source": "marker_table",
+        "ordinal": 10
+      },
+      "hr_pre_bpm": 72.11538461538517,
+      "hr_post_bpm": 75.3768844221059,
+      "channels": {
+        "abp_mmhg": {
+          "usable": true,
+          "reasons": [],
+          "stats": {
+            "smoothed_min": 86.24215901692708,
+            "smoothed_max": 116.8275124782986,
+            "std": 18.463633895405714
+          }
+        },
+        "bfv_r_cm_s": {
+          "usable": true,
+          "reasons": [],
+          "stats": {
+            "median": 40.664684236646245,
+            "dropout_frac": 0.0
+          }
+        },
+        "bfv_l_cm_s": {
+          "usable": true,
+          "reasons": [],
+          "stats": {
+            "median": 45.070106309190244,
+            "dropout_frac": 0.0
+          }
+        }
+      },
+      "usable_for_primary": true
+    },
+    {
+      "subject": "S0076",
+      "group": "DMOH",
+      "n_marker_pulses": 14,
+      "tilt": {
+        "onset_s": 1508.968,
+        "end_s": 1815.202,
+        "duration_s": 306.2339999999999,
+        "source": "marker_table",
+        "ordinal": 10
+      },
+      "hr_pre_bpm": 62.499999999997634,
+      "hr_post_bpm": 64.93506493506646,
+      "channels": {
+        "abp_mmhg": {
+          "usable": true,
+          "reasons": [],
+          "stats": {
+            "smoothed_min": 69.76987908181181,
+            "smoothed_max": 113.70283998639397,
+            "std": 22.607536806281537
+          }
+        },
+        "bfv_r_cm_s": {
+          "usable": true,
+          "reasons": [],
+          "stats": {
+            "median": 51.51349614395886,
+            "dropout_frac": 0.0008571428571428571
+          }
+        },
+        "bfv_l_cm_s": {
+          "usable": false,
+          "reasons": [
+            "median 0.1 cm/s outside (15.0, 120.0)",
+            "100% of samples below 5 cm/s"
+          ],
+          "stats": {
+            "median": 0.0890257032655126,
+            "dropout_frac": 1.0
+          }
+        }
+      },
+      "usable_for_primary": true
+    },
+    {
+      "subject": "S0078",
+      "group": "Control",
+      "n_marker_pulses": 13,
+      "tilt": {
+        "onset_s": null,
+        "end_s": null,
+        "duration_s": null,
+        "source": null,
+        "ordinal": null
+      },
+      "hr_pre_bpm": null,
+      "hr_post_bpm": null,
+      "channels": {
+        "abp_mmhg": {
+          "usable": false,
+          "reasons": [
+            "first tilt not identified from markers"
+          ],
+          "stats": {}
+        },
+        "bfv_r_cm_s": {
+          "usable": false,
+          "reasons": [
+            "first tilt not identified from markers"
+          ],
+          "stats": {}
+        },
+        "bfv_l_cm_s": {
+          "usable": false,
+          "reasons": [
+            "first tilt not identified from markers"
+          ],
+          "stats": {}
+        }
+      },
+      "usable_for_primary": false
+    },
+    {
+      "subject": "S0080",
+      "group": "DM",
+      "n_marker_pulses": 14,
+      "tilt": {
+        "onset_s": 1630.462,
+        "end_s": 1938.938,
+        "duration_s": 308.4760000000001,
+        "source": "marker_table",
+        "ordinal": 10
+      },
+      "hr_pre_bpm": 86.20689655170679,
+      "hr_post_bpm": 100.67114093963511,
+      "channels": {
+        "abp_mmhg": {
+          "usable": true,
+          "reasons": [],
+          "stats": {
+            "smoothed_min": 70.65144489762051,
+            "smoothed_max": 103.39206843992953,
+            "std": 12.417638643541958
+          }
+        },
+        "bfv_r_cm_s": {
+          "usable": true,
+          "reasons": [],
+          "stats": {
+            "median": 35.19837834284856,
+            "dropout_frac": 0.00023333333333333333
+          }
+        },
+        "bfv_l_cm_s": {
+          "usable": true,
+          "reasons": [],
+          "stats": {
+            "median": 47.046713341970815,
+            "dropout_frac": 0.0
+          }
+        }
+      },
+      "usable_for_primary": true
+    },
+    {
+      "subject": "S0082",
+      "group": "DM",
+      "n_marker_pulses": 14,
+      "tilt": {
+        "onset_s": 1708.904,
+        "end_s": 2026.19,
+        "duration_s": 317.28600000000006,
+        "source": "marker_table",
+        "ordinal": 10
+      },
+      "hr_pre_bpm": 71.77033492822858,
+      "hr_post_bpm": 82.64525529717613,
+      "channels": {
+        "abp_mmhg": {
+          "usable": true,
+          "reasons": [],
+          "stats": {
+            "smoothed_min": 66.96594400668363,
+            "smoothed_max": 134.48225702408257,
+            "std": 20.946979652492924
+          }
+        },
+        "bfv_r_cm_s": {
+          "usable": true,
+          "reasons": [],
+          "stats": {
+            "median": 18.40632537539068,
+            "dropout_frac": 0.0
+          }
+        },
+        "bfv_l_cm_s": {
+          "usable": true,
+          "reasons": [],
+          "stats": {
+            "median": 37.324471443322054,
+            "dropout_frac": 0.004333333333333333
+          }
+        }
+      },
+      "usable_for_primary": true
+    },
+    {
+      "subject": "S0084",
+      "group": "DM",
+      "n_marker_pulses": 14,
+      "tilt": {
+        "onset_s": 1462.604,
+        "end_s": 1771.112,
+        "duration_s": 308.50800000000004,
+        "source": "marker_table",
+        "ordinal": 10
+      },
+      "hr_pre_bpm": 66.0792951541839,
+      "hr_post_bpm": 71.4285714285784,
+      "channels": {
+        "abp_mmhg": {
+          "usable": true,
+          "reasons": [],
+          "stats": {
+            "smoothed_min": 62.62637361473149,
+            "smoothed_max": 108.28164802926486,
+            "std": 25.89881182526532
+          }
+        },
+        "bfv_r_cm_s": {
+          "usable": true,
+          "reasons": [],
+          "stats": {
+            "median": 58.73377182904411,
+            "dropout_frac": 0.0
+          }
+        },
+        "bfv_l_cm_s": {
+          "usable": true,
+          "reasons": [],
+          "stats": {
+            "median": 47.58784662365408,
+            "dropout_frac": 0.010666666666666666
+          }
+        }
+      },
+      "usable_for_primary": true
+    },
+    {
+      "subject": "S0085",
+      "group": "Control",
+      "n_marker_pulses": 15,
+      "tilt": {
+        "onset_s": 1372.606,
+        "end_s": 1696.12,
+        "duration_s": 323.5139999999999,
+        "source": "marker_table",
+        "ordinal": 10
+      },
+      "hr_pre_bpm": 78.53403141359985,
+      "hr_post_bpm": 74.07452567917386,
+      "channels": {
+        "abp_mmhg": {
+          "usable": true,
+          "reasons": [],
+          "stats": {
+            "smoothed_min": 71.47513689547378,
+            "smoothed_max": 108.11659540989443,
+            "std": 20.986581791406262
+          }
+        },
+        "bfv_r_cm_s": {
+          "usable": true,
+          "reasons": [],
+          "stats": {
+            "median": 25.135905897497345,
+            "dropout_frac": 0.00014285714285714287
+          }
+        },
+        "bfv_l_cm_s": {
+          "usable": true,
+          "reasons": [],
+          "stats": {
+            "median": 64.97733883634574,
+            "dropout_frac": 0.0
+          }
+        }
+      },
+      "usable_for_primary": true
+    },
+    {
+      "subject": "S0086",
+      "group": "Control",
+      "n_marker_pulses": 11,
+      "tilt": {
+        "onset_s": null,
+        "end_s": null,
+        "duration_s": null,
+        "source": null,
+        "ordinal": null
+      },
+      "hr_pre_bpm": null,
+      "hr_post_bpm": null,
+      "channels": {
+        "abp_mmhg": {
+          "usable": false,
+          "reasons": [
+            "first tilt not identified from markers"
+          ],
+          "stats": {}
+        },
+        "bfv_r_cm_s": {
+          "usable": false,
+          "reasons": [
+            "first tilt not identified from markers"
+          ],
+          "stats": {}
+        },
+        "bfv_l_cm_s": {
+          "usable": false,
+          "reasons": [
+            "first tilt not identified from markers"
+          ],
+          "stats": {}
+        }
+      },
+      "usable_for_primary": false
+    },
+    {
+      "subject": "S0087",
+      "group": "Control",
+      "n_marker_pulses": 9,
+      "tilt": {
+        "onset_s": null,
+        "end_s": null,
+        "duration_s": null,
+        "source": null,
+        "ordinal": null
+      },
+      "hr_pre_bpm": null,
+      "hr_post_bpm": null,
+      "channels": {
+        "abp_mmhg": {
+          "usable": false,
+          "reasons": [
+            "first tilt not identified from markers"
+          ],
+          "stats": {}
+        },
+        "bfv_r_cm_s": {
+          "usable": false,
+          "reasons": [
+            "first tilt not identified from markers"
+          ],
+          "stats": {}
+        },
+        "bfv_l_cm_s": {
+          "usable": false,
+          "reasons": [
+            "first tilt not identified from markers"
+          ],
+          "stats": {}
+        }
+      },
+      "usable_for_primary": false
+    },
+    {
+      "subject": "S0088",
+      "group": "Control",
+      "n_marker_pulses": 18,
+      "tilt": {
+        "onset_s": null,
+        "end_s": null,
+        "duration_s": null,
+        "source": null,
+        "ordinal": null
+      },
+      "hr_pre_bpm": null,
+      "hr_post_bpm": null,
+      "channels": {
+        "abp_mmhg": {
+          "usable": false,
+          "reasons": [
+            "first tilt not identified from markers"
+          ],
+          "stats": {}
+        },
+        "bfv_r_cm_s": {
+          "usable": false,
+          "reasons": [
+            "first tilt not identified from markers"
+          ],
+          "stats": {}
+        },
+        "bfv_l_cm_s": {
+          "usable": false,
+          "reasons": [
+            "first tilt not identified from markers"
+          ],
+          "stats": {}
+        }
+      },
+      "usable_for_primary": false
+    },
+    {
+      "subject": "S0091",
+      "group": "Control",
+      "n_marker_pulses": 14,
+      "tilt": {
+        "onset_s": 1740.912,
+        "end_s": 2056.536,
+        "duration_s": 315.624,
+        "source": "marker_table",
+        "ordinal": 10
+      },
+      "hr_pre_bpm": 58.13953488371232,
+      "hr_post_bpm": 64.65517241378538,
+      "channels": {
+        "abp_mmhg": {
+          "usable": true,
+          "reasons": [],
+          "stats": {
+            "smoothed_min": 93.78029137436225,
+            "smoothed_max": 109.12827746332907,
+            "std": 15.141236197155909
+          }
+        },
+        "bfv_r_cm_s": {
+          "usable": true,
+          "reasons": [],
+          "stats": {
+            "median": 46.684295654296875,
+            "dropout_frac": 0.0
+          }
+        },
+        "bfv_l_cm_s": {
+          "usable": true,
+          "reasons": [],
+          "stats": {
+            "median": 46.6455078125,
+            "dropout_frac": 0.0
+          }
+        }
+      },
+      "usable_for_primary": true
+    },
+    {
+      "subject": "S0093",
+      "group": "DMOH",
+      "n_marker_pulses": 14,
+      "tilt": {
+        "onset_s": 1597.4,
+        "end_s": 1969.784,
+        "duration_s": 372.384,
+        "source": "marker_table",
+        "ordinal": 10
+      },
+      "hr_pre_bpm": 81.08108108108009,
+      "hr_post_bpm": 83.10313075505357,
+      "channels": {
+        "abp_mmhg": {
+          "usable": true,
+          "reasons": [],
+          "stats": {
+            "smoothed_min": 59.96197968749999,
+            "smoothed_max": 129.83304984375,
+            "std": 19.662866537126167
+          }
+        },
+        "bfv_r_cm_s": {
+          "usable": true,
+          "reasons": [],
+          "stats": {
+            "median": 40.61654632362131,
+            "dropout_frac": 0.025357142857142856
+          }
+        },
+        "bfv_l_cm_s": {
+          "usable": true,
+          "reasons": [],
+          "stats": {
+            "median": 40.95429364372702,
+            "dropout_frac": 0.0
+          }
+        }
+      },
+      "usable_for_primary": true
+    },
+    {
+      "subject": "S0094",
+      "group": "DM",
+      "n_marker_pulses": 12,
+      "tilt": {
+        "onset_s": null,
+        "end_s": null,
+        "duration_s": null,
+        "source": null,
+        "ordinal": null
+      },
+      "hr_pre_bpm": null,
+      "hr_post_bpm": null,
+      "channels": {
+        "abp_mmhg": {
+          "usable": false,
+          "reasons": [
+            "first tilt not identified from markers"
+          ],
+          "stats": {}
+        },
+        "bfv_r_cm_s": {
+          "usable": false,
+          "reasons": [
+            "first tilt not identified from markers"
+          ],
+          "stats": {}
+        },
+        "bfv_l_cm_s": {
+          "usable": false,
+          "reasons": [
+            "first tilt not identified from markers"
+          ],
+          "stats": {}
+        }
+      },
+      "usable_for_primary": false
+    },
+    {
+      "subject": "S0096",
+      "group": "DM",
+      "n_marker_pulses": 12,
+      "tilt": {
+        "onset_s": null,
+        "end_s": null,
+        "duration_s": null,
+        "source": null,
+        "ordinal": null
+      },
+      "hr_pre_bpm": null,
+      "hr_post_bpm": null,
+      "channels": {
+        "abp_mmhg": {
+          "usable": false,
+          "reasons": [
+            "first tilt not identified from markers"
+          ],
+          "stats": {}
+        },
+        "bfv_r_cm_s": {
+          "usable": false,
+          "reasons": [
+            "first tilt not identified from markers"
+          ],
+          "stats": {}
+        },
+        "bfv_l_cm_s": {
+          "usable": false,
+          "reasons": [
+            "first tilt not identified from markers"
+          ],
+          "stats": {}
+        }
+      },
+      "usable_for_primary": false
+    },
+    {
+      "subject": "S0097",
+      "group": "Control",
+      "n_marker_pulses": 12,
+      "tilt": {
+        "onset_s": null,
+        "end_s": null,
+        "duration_s": null,
+        "source": null,
+        "ordinal": null
+      },
+      "hr_pre_bpm": null,
+      "hr_post_bpm": null,
+      "channels": {
+        "abp_mmhg": {
+          "usable": false,
+          "reasons": [
+            "first tilt not identified from markers"
+          ],
+          "stats": {}
+        },
+        "bfv_r_cm_s": {
+          "usable": false,
+          "reasons": [
+            "first tilt not identified from markers"
+          ],
+          "stats": {}
+        },
+        "bfv_l_cm_s": {
+          "usable": false,
+          "reasons": [
+            "first tilt not identified from markers"
+          ],
+          "stats": {}
+        }
+      },
+      "usable_for_primary": false
+    },
+    {
+      "subject": "S0098",
+      "group": "Control",
+      "n_marker_pulses": 14,
+      "tilt": {
+        "onset_s": 2124.836,
+        "end_s": 2431.502,
+        "duration_s": 306.66600000000017,
+        "source": "marker_table",
+        "ordinal": 11
+      },
+      "hr_pre_bpm": 82.417582417575,
+      "hr_post_bpm": 76.14213197969438,
+      "channels": {
+        "abp_mmhg": {
+          "usable": true,
+          "reasons": [],
+          "stats": {
+            "smoothed_min": 91.681401822826,
+            "smoothed_max": 111.68999975517933,
+            "std": 12.938287789795584
+          }
+        },
+        "bfv_r_cm_s": {
+          "usable": true,
+          "reasons": [],
+          "stats": {
+            "median": 41.204076590320014,
+            "dropout_frac": 0.0
+          }
+        },
+        "bfv_l_cm_s": {
+          "usable": true,
+          "reasons": [],
+          "stats": {
+            "median": 44.53233506944444,
+            "dropout_frac": 0.0
+          }
+        }
+      },
+      "usable_for_primary": true
+    },
+    {
+      "subject": "S0099",
+      "group": "DM",
+      "n_marker_pulses": 15,
+      "tilt": {
+        "onset_s": 1275.428,
+        "end_s": 1655.91,
+        "duration_s": 380.48199999999997,
+        "source": "marker_table",
+        "ordinal": 10
+      },
+      "hr_pre_bpm": 73.17073170732276,
+      "hr_post_bpm": 78.12500000002017,
+      "channels": {
+        "abp_mmhg": {
+          "usable": true,
+          "reasons": [],
+          "stats": {
+            "smoothed_min": 68.05067390773607,
+            "smoothed_max": 96.62101679262908,
+            "std": 18.4097786391254
+          }
+        },
+        "bfv_r_cm_s": {
+          "usable": true,
+          "reasons": [],
+          "stats": {
+            "median": 50.651669041883046,
+            "dropout_frac": 0.0
+          }
+        },
+        "bfv_l_cm_s": {
+          "usable": true,
+          "reasons": [],
+          "stats": {
+            "median": 34.346724041437696,
+            "dropout_frac": 0.0009047619047619047
+          }
+        }
+      },
+      "usable_for_primary": true
+    },
+    {
+      "subject": "S0101",
+      "group": "Control",
+      "n_marker_pulses": 14,
+      "tilt": {
+        "onset_s": 1744.188,
+        "end_s": 2054.088,
+        "duration_s": 309.9000000000001,
+        "source": "modal_14_pulse",
+        "ordinal": 10
+      },
+      "hr_pre_bpm": 72.11538461539502,
+      "hr_post_bpm": 87.2093023255829,
+      "channels": {
+        "abp_mmhg": {
+          "usable": true,
+          "reasons": [],
+          "stats": {
+            "smoothed_min": 72.37824258535879,
+            "smoothed_max": 96.91164680989583,
+            "std": 14.186362260997232
+          }
+        },
+        "bfv_r_cm_s": {
+          "usable": true,
+          "reasons": [],
+          "stats": {
+            "median": 57.39414083546605,
+            "dropout_frac": 9.523809523809524e-05
+          }
+        },
+        "bfv_l_cm_s": {
+          "usable": true,
+          "reasons": [],
+          "stats": {
+            "median": 60.02210275110495,
+            "dropout_frac": 0.0
+          }
+        }
+      },
+      "usable_for_primary": true
+    },
+    {
+      "subject": "S0103",
+      "group": "Control",
+      "n_marker_pulses": 14,
+      "tilt": {
+        "onset_s": 1888.968,
+        "end_s": 2199.658,
+        "duration_s": 310.6899999999998,
+        "source": "marker_table",
+        "ordinal": 10
+      },
+      "hr_pre_bpm": 60.85217734768504,
+      "hr_post_bpm": 59.055118110245,
+      "channels": {
+        "abp_mmhg": {
+          "usable": true,
+          "reasons": [],
+          "stats": {
+            "smoothed_min": 85.42867310416067,
+            "smoothed_max": 110.31020397864646,
+            "std": 18.683150976637386
+          }
+        },
+        "bfv_r_cm_s": {
+          "usable": true,
+          "reasons": [],
+          "stats": {
+            "median": 82.49188654727787,
+            "dropout_frac": 0.00014285714285714287
+          }
+        },
+        "bfv_l_cm_s": {
+          "usable": true,
+          "reasons": [],
+          "stats": {
+            "median": 71.17221408420139,
+            "dropout_frac": 4.761904761904762e-05
+          }
+        }
+      },
+      "usable_for_primary": true
+    },
+    {
+      "subject": "S0104",
+      "group": "DMOH",
+      "n_marker_pulses": 16,
+      "tilt": {
+        "onset_s": 1771.446,
+        "end_s": 2082.954,
+        "duration_s": 311.50800000000027,
+        "source": "marker_table",
+        "ordinal": 12
+      },
+      "hr_pre_bpm": 65.93438441919183,
+      "hr_post_bpm": 73.89162561577281,
+      "channels": {
+        "abp_mmhg": {
+          "usable": true,
+          "reasons": [],
+          "stats": {
+            "smoothed_min": 72.83867164358708,
+            "smoothed_max": 111.39068285322867,
+            "std": 17.404334295760915
+          }
+        },
+        "bfv_r_cm_s": {
+          "usable": true,
+          "reasons": [],
+          "stats": {
+            "median": 34.52176570892334,
+            "dropout_frac": 9.523809523809524e-05
+          }
+        },
+        "bfv_l_cm_s": {
+          "usable": true,
+          "reasons": [],
+          "stats": {
+            "median": 38.97484857920431,
+            "dropout_frac": 0.010714285714285714
+          }
+        }
+      },
+      "usable_for_primary": true
+    },
+    {
+      "subject": "S0105",
+      "group": "DM",
+      "n_marker_pulses": 14,
+      "tilt": {
+        "onset_s": 1671.546,
+        "end_s": 1980.692,
+        "duration_s": 309.14599999999996,
+        "source": "marker_table",
+        "ordinal": 10
+      },
+      "hr_pre_bpm": 87.719298245618,
+      "hr_post_bpm": 90.9090909090953,
+      "channels": {
+        "abp_mmhg": {
+          "usable": true,
+          "reasons": [],
+          "stats": {
+            "smoothed_min": 76.64664569270386,
+            "smoothed_max": 104.10480885595955,
+            "std": 22.731642648370265
+          }
+        },
+        "bfv_r_cm_s": {
+          "usable": true,
+          "reasons": [],
+          "stats": {
+            "median": 30.731052178131694,
+            "dropout_frac": 0.00019047619047619048
+          }
+        },
+        "bfv_l_cm_s": {
+          "usable": true,
+          "reasons": [],
+          "stats": {
+            "median": 37.5115966796875,
+            "dropout_frac": 9.523809523809524e-05
+          }
+        }
+      },
+      "usable_for_primary": true
+    },
+    {
+      "subject": "S0107",
+      "group": "DM",
+      "n_marker_pulses": 14,
+      "tilt": {
+        "onset_s": 1707.412,
+        "end_s": 2009.308,
+        "duration_s": 301.89599999999996,
+        "source": "modal_14_pulse",
+        "ordinal": 10
+      },
+      "hr_pre_bpm": 67.26457399102742,
+      "hr_post_bpm": 80.64516129033184,
+      "channels": {
+        "abp_mmhg": {
+          "usable": true,
+          "reasons": [],
+          "stats": {
+            "smoothed_min": 76.292736235873,
+            "smoothed_max": 146.08806830889125,
+            "std": 21.581955413162273
+          }
+        },
+        "bfv_r_cm_s": {
+          "usable": true,
+          "reasons": [],
+          "stats": {
+            "median": 60.346318538321846,
+            "dropout_frac": 0.0
+          }
+        },
+        "bfv_l_cm_s": {
+          "usable": true,
+          "reasons": [],
+          "stats": {
+            "median": 35.61152010299146,
+            "dropout_frac": 4.761904761904762e-05
+          }
+        }
+      },
+      "usable_for_primary": true
+    },
+    {
+      "subject": "S0108",
+      "group": "DM",
+      "n_marker_pulses": 13,
+      "tilt": {
+        "onset_s": null,
+        "end_s": null,
+        "duration_s": null,
+        "source": null,
+        "ordinal": null
+      },
+      "hr_pre_bpm": null,
+      "hr_post_bpm": null,
+      "channels": {
+        "abp_mmhg": {
+          "usable": false,
+          "reasons": [
+            "first tilt not identified from markers"
+          ],
+          "stats": {}
+        },
+        "bfv_r_cm_s": {
+          "usable": false,
+          "reasons": [
+            "first tilt not identified from markers"
+          ],
+          "stats": {}
+        },
+        "bfv_l_cm_s": {
+          "usable": false,
+          "reasons": [
+            "first tilt not identified from markers"
+          ],
+          "stats": {}
+        }
+      },
+      "usable_for_primary": false
+    },
+    {
+      "subject": "S0109",
+      "group": "DM",
+      "n_marker_pulses": 15,
+      "tilt": {
+        "onset_s": 1695.17,
+        "end_s": 2055.706,
+        "duration_s": 360.53600000000006,
+        "source": "marker_table",
+        "ordinal": 10
+      },
+      "hr_pre_bpm": 70.75471698113572,
+      "hr_post_bpm": 79.78723404255821,
+      "channels": {
+        "abp_mmhg": {
+          "usable": true,
+          "reasons": [],
+          "stats": {
+            "smoothed_min": 89.7934201388889,
+            "smoothed_max": 121.23814236111113,
+            "std": 19.891879578336702
+          }
+        },
+        "bfv_r_cm_s": {
+          "usable": true,
+          "reasons": [],
+          "stats": {
+            "median": 34.54620456791602,
+            "dropout_frac": 0.0
+          }
+        },
+        "bfv_l_cm_s": {
+          "usable": true,
+          "reasons": [],
+          "stats": {
+            "median": 36.49549588547248,
+            "dropout_frac": 0.013504761904761905
+          }
+        }
+      },
+      "usable_for_primary": true
+    },
+    {
+      "subject": "S0112",
+      "group": "Control",
+      "n_marker_pulses": 15,
+      "tilt": {
+        "onset_s": null,
+        "end_s": null,
+        "duration_s": null,
+        "source": null,
+        "ordinal": null
+      },
+      "hr_pre_bpm": null,
+      "hr_post_bpm": null,
+      "channels": {
+        "abp_mmhg": {
+          "usable": false,
+          "reasons": [
+            "first tilt not identified from markers"
+          ],
+          "stats": {}
+        },
+        "bfv_r_cm_s": {
+          "usable": false,
+          "reasons": [
+            "first tilt not identified from markers"
+          ],
+          "stats": {}
+        },
+        "bfv_l_cm_s": {
+          "usable": false,
+          "reasons": [
+            "first tilt not identified from markers"
+          ],
+          "stats": {}
+        }
+      },
+      "usable_for_primary": false
+    },
+    {
+      "subject": "S0113",
+      "group": "Control",
+      "n_marker_pulses": 6,
+      "tilt": {
+        "onset_s": null,
+        "end_s": null,
+        "duration_s": null,
+        "source": null,
+        "ordinal": null
+      },
+      "hr_pre_bpm": null,
+      "hr_post_bpm": null,
+      "channels": {
+        "abp_mmhg": {
+          "usable": false,
+          "reasons": [
+            "first tilt not identified from markers"
+          ],
+          "stats": {}
+        },
+        "bfv_r_cm_s": {
+          "usable": false,
+          "reasons": [
+            "first tilt not identified from markers"
+          ],
+          "stats": {}
+        },
+        "bfv_l_cm_s": {
+          "usable": false,
+          "reasons": [
+            "first tilt not identified from markers"
+          ],
+          "stats": {}
+        }
+      },
+      "usable_for_primary": false
+    },
+    {
+      "subject": "S0125",
+      "group": "Control",
+      "n_marker_pulses": 14,
+      "tilt": {
+        "onset_s": 2236.916,
+        "end_s": 2569.318,
+        "duration_s": 332.40200000000004,
+        "source": "modal_14_pulse",
+        "ordinal": 10
+      },
+      "hr_pre_bpm": 65.6458285451466,
+      "hr_post_bpm": 77.7202072538926,
+      "channels": {
+        "abp_mmhg": {
+          "usable": true,
+          "reasons": [],
+          "stats": {
+            "smoothed_min": 90.32310498539466,
+            "smoothed_max": 117.82434991786037,
+            "std": 18.496006825353057
+          }
+        },
+        "bfv_r_cm_s": {
+          "usable": true,
+          "reasons": [],
+          "stats": {
+            "median": 31.68174604321951,
+            "dropout_frac": 0.04814761904761905
+          }
+        },
+        "bfv_l_cm_s": {
+          "usable": true,
+          "reasons": [],
+          "stats": {
+            "median": 41.51317616746496,
+            "dropout_frac": 0.0
+          }
+        }
+      },
+      "usable_for_primary": true
+    },
+    {
+      "subject": "S0126",
+      "group": "DMOH",
+      "n_marker_pulses": 14,
+      "tilt": {
+        "onset_s": 1670.77,
+        "end_s": 1974.69,
+        "duration_s": 303.9200000000001,
+        "source": "modal_14_pulse",
+        "ordinal": 10
+      },
+      "hr_pre_bpm": 84.2696629213496,
+      "hr_post_bpm": 90.09090253227744,
+      "channels": {
+        "abp_mmhg": {
+          "usable": true,
+          "reasons": [],
+          "stats": {
+            "smoothed_min": 68.30188729391404,
+            "smoothed_max": 99.59091794920137,
+            "std": 25.290660044676066
+          }
+        },
+        "bfv_r_cm_s": {
+          "usable": true,
+          "reasons": [],
+          "stats": {
+            "median": 19.132884979248047,
+            "dropout_frac": 0.0008571428571428571
+          }
+        },
+        "bfv_l_cm_s": {
+          "usable": true,
+          "reasons": [],
+          "stats": {
+            "median": 45.19678029975007,
+            "dropout_frac": 0.0008571428571428571
+          }
+        }
+      },
+      "usable_for_primary": true
+    },
+    {
+      "subject": "S0127",
+      "group": "Control",
+      "n_marker_pulses": 14,
+      "tilt": {
+        "onset_s": 1689.352,
+        "end_s": 2008.14,
+        "duration_s": 318.788,
+        "source": "modal_14_pulse",
+        "ordinal": 10
+      },
+      "hr_pre_bpm": 52.816901408452225,
+      "hr_post_bpm": 67.56756756755635,
+      "channels": {
+        "abp_mmhg": {
+          "usable": true,
+          "reasons": [],
+          "stats": {
+            "smoothed_min": 63.61923137866687,
+            "smoothed_max": 95.87084882730895,
+            "std": 17.50407425074932
+          }
+        },
+        "bfv_r_cm_s": {
+          "usable": true,
+          "reasons": [],
+          "stats": {
+            "median": 37.48596647244399,
+            "dropout_frac": 0.0012285714285714285
+          }
+        },
+        "bfv_l_cm_s": {
+          "usable": true,
+          "reasons": [],
+          "stats": {
+            "median": 35.1575295179621,
+            "dropout_frac": 0.0010476190476190477
+          }
+        }
+      },
+      "usable_for_primary": true
+    },
+    {
+      "subject": "S0128",
+      "group": "DM",
+      "n_marker_pulses": 14,
+      "tilt": {
+        "onset_s": 1565.554,
+        "end_s": 1871.492,
+        "duration_s": 305.9379999999999,
+        "source": "modal_14_pulse",
+        "ordinal": 10
+      },
+      "hr_pre_bpm": 100.00000000001516,
+      "hr_post_bpm": 108.69565217393131,
+      "channels": {
+        "abp_mmhg": {
+          "usable": true,
+          "reasons": [],
+          "stats": {
+            "smoothed_min": 77.7514886671497,
+            "smoothed_max": 119.07906809160787,
+            "std": 27.38844056222109
+          }
+        },
+        "bfv_r_cm_s": {
+          "usable": true,
+          "reasons": [],
+          "stats": {
+            "median": 42.517170912416255,
+            "dropout_frac": 0.0
+          }
+        },
+        "bfv_l_cm_s": {
+          "usable": true,
+          "reasons": [],
+          "stats": {
+            "median": 33.096493923988255,
+            "dropout_frac": 4.761904761904762e-05
+          }
+        }
+      },
+      "usable_for_primary": true
+    },
+    {
+      "subject": "S0129",
+      "group": "DM",
+      "n_marker_pulses": 15,
+      "tilt": {
+        "onset_s": null,
+        "end_s": null,
+        "duration_s": null,
+        "source": null,
+        "ordinal": null
+      },
+      "hr_pre_bpm": null,
+      "hr_post_bpm": null,
+      "channels": {
+        "abp_mmhg": {
+          "usable": false,
+          "reasons": [
+            "first tilt not identified from markers"
+          ],
+          "stats": {}
+        },
+        "bfv_r_cm_s": {
+          "usable": false,
+          "reasons": [
+            "first tilt not identified from markers"
+          ],
+          "stats": {}
+        },
+        "bfv_l_cm_s": {
+          "usable": false,
+          "reasons": [
+            "first tilt not identified from markers"
+          ],
+          "stats": {}
+        }
+      },
+      "usable_for_primary": false
+    },
+    {
+      "subject": "S0131",
+      "group": "DM",
+      "n_marker_pulses": 14,
+      "tilt": {
+        "onset_s": 1669.788,
+        "end_s": 1991.614,
+        "duration_s": 321.826,
+        "source": "modal_14_pulse",
+        "ordinal": 10
+      },
+      "hr_pre_bpm": 90.90909090907964,
+      "hr_post_bpm": 93.16770186335324,
+      "channels": {
+        "abp_mmhg": {
+          "usable": true,
+          "reasons": [],
+          "stats": {
+            "smoothed_min": 101.59670862658271,
+            "smoothed_max": 142.87016279549437,
+            "std": 27.895502003714
+          }
+        },
+        "bfv_r_cm_s": {
+          "usable": true,
+          "reasons": [],
+          "stats": {
+            "median": 34.99791982222577,
+            "dropout_frac": 0.0
+          }
+        },
+        "bfv_l_cm_s": {
+          "usable": true,
+          "reasons": [],
+          "stats": {
+            "median": 32.89521331817283,
+            "dropout_frac": 0.0006666666666666666
+          }
+        }
+      },
+      "usable_for_primary": true
+    },
+    {
+      "subject": "S0133",
+      "group": "DM",
+      "n_marker_pulses": 14,
+      "tilt": {
+        "onset_s": 1900.334,
+        "end_s": 2199.176,
+        "duration_s": 298.84199999999987,
+        "source": "modal_14_pulse",
+        "ordinal": 10
+      },
+      "hr_pre_bpm": 52.6315789473743,
+      "hr_post_bpm": 60.72874493926779,
+      "channels": {
+        "abp_mmhg": {
+          "usable": true,
+          "reasons": [],
+          "stats": {
+            "smoothed_min": 53.6130097750063,
+            "smoothed_max": 119.04043602933078,
+            "std": 24.64055989257476
+          }
+        },
+        "bfv_r_cm_s": {
+          "usable": true,
+          "reasons": [],
+          "stats": {
+            "median": 39.75241668111743,
+            "dropout_frac": 0.0
+          }
+        },
+        "bfv_l_cm_s": {
+          "usable": true,
+          "reasons": [],
+          "stats": {
+            "median": 49.87405131182334,
+            "dropout_frac": 0.0
+          }
+        }
+      },
+      "usable_for_primary": true
+    },
+    {
+      "subject": "S0134",
+      "group": "DM",
+      "n_marker_pulses": 12,
+      "tilt": {
+        "onset_s": null,
+        "end_s": null,
+        "duration_s": null,
+        "source": null,
+        "ordinal": null
+      },
+      "hr_pre_bpm": null,
+      "hr_post_bpm": null,
+      "channels": {
+        "abp_mmhg": {
+          "usable": false,
+          "reasons": [
+            "first tilt not identified from markers"
+          ],
+          "stats": {}
+        },
+        "bfv_r_cm_s": {
+          "usable": false,
+          "reasons": [
+            "first tilt not identified from markers"
+          ],
+          "stats": {}
+        },
+        "bfv_l_cm_s": {
+          "usable": false,
+          "reasons": [
+            "first tilt not identified from markers"
+          ],
+          "stats": {}
+        }
+      },
+      "usable_for_primary": false
+    },
+    {
+      "subject": "S0135",
+      "group": "Control",
+      "n_marker_pulses": 10,
+      "tilt": {
+        "onset_s": null,
+        "end_s": null,
+        "duration_s": null,
+        "source": null,
+        "ordinal": null
+      },
+      "hr_pre_bpm": null,
+      "hr_post_bpm": null,
+      "channels": {
+        "abp_mmhg": {
+          "usable": false,
+          "reasons": [
+            "first tilt not identified from markers"
+          ],
+          "stats": {}
+        },
+        "bfv_r_cm_s": {
+          "usable": false,
+          "reasons": [
+            "first tilt not identified from markers"
+          ],
+          "stats": {}
+        },
+        "bfv_l_cm_s": {
+          "usable": false,
+          "reasons": [
+            "first tilt not identified from markers"
+          ],
+          "stats": {}
+        }
+      },
+      "usable_for_primary": false
+    },
+    {
+      "subject": "S0137",
+      "group": "DM",
+      "n_marker_pulses": 14,
+      "tilt": {
+        "onset_s": 1666.438,
+        "end_s": 1967.846,
+        "duration_s": 301.4079999999999,
+        "source": "modal_14_pulse",
+        "ordinal": 10
+      },
+      "hr_pre_bpm": 59.760956175304436,
+      "hr_post_bpm": 72.28957636566963,
+      "channels": {
+        "abp_mmhg": {
+          "usable": true,
+          "reasons": [],
+          "stats": {
+            "smoothed_min": 76.12996055735921,
+            "smoothed_max": 119.1123532300804,
+            "std": 18.93609503418008
+          }
+        },
+        "bfv_r_cm_s": {
+          "usable": true,
+          "reasons": [],
+          "stats": {
+            "median": 40.96616588168295,
+            "dropout_frac": 0.0
+          }
+        },
+        "bfv_l_cm_s": {
+          "usable": false,
+          "reasons": [
+            "32% of samples below 5 cm/s"
+          ],
+          "stats": {
+            "median": 27.813427425579476,
+            "dropout_frac": 0.32052857142857144
+          }
+        }
+      },
+      "usable_for_primary": true
+    },
+    {
+      "subject": "S0140",
+      "group": "Control",
+      "n_marker_pulses": 1,
+      "tilt": {
+        "onset_s": null,
+        "end_s": null,
+        "duration_s": null,
+        "source": null,
+        "ordinal": null
+      },
+      "hr_pre_bpm": null,
+      "hr_post_bpm": null,
+      "channels": {
+        "abp_mmhg": {
+          "usable": false,
+          "reasons": [
+            "first tilt not identified from markers"
+          ],
+          "stats": {}
+        },
+        "bfv_r_cm_s": {
+          "usable": false,
+          "reasons": [
+            "first tilt not identified from markers"
+          ],
+          "stats": {}
+        },
+        "bfv_l_cm_s": {
+          "usable": false,
+          "reasons": [
+            "first tilt not identified from markers"
+          ],
+          "stats": {}
+        }
+      },
+      "usable_for_primary": false
+    },
+    {
+      "subject": "S0142",
+      "group": "Control",
+      "n_marker_pulses": 14,
+      "tilt": {
+        "onset_s": 1713.504,
+        "end_s": 2004.542,
+        "duration_s": 291.038,
+        "source": "modal_14_pulse",
+        "ordinal": 10
+      },
+      "hr_pre_bpm": 60.72874493926779,
+      "hr_post_bpm": 76.53061224488766,
+      "channels": {
+        "abp_mmhg": {
+          "usable": true,
+          "reasons": [],
+          "stats": {
+            "smoothed_min": 50.80507077604921,
+            "smoothed_max": 95.10914774782924,
+            "std": 13.601027315076506
+          }
+        },
+        "bfv_r_cm_s": {
+          "usable": true,
+          "reasons": [],
+          "stats": {
+            "median": 40.9651367812967,
+            "dropout_frac": 0.0
+          }
+        },
+        "bfv_l_cm_s": {
+          "usable": true,
+          "reasons": [],
+          "stats": {
+            "median": 45.096239921374206,
+            "dropout_frac": 0.0016190476190476191
+          }
+        }
+      },
+      "usable_for_primary": true
+    },
+    {
+      "subject": "S0149",
+      "group": "DM",
+      "n_marker_pulses": 14,
+      "tilt": {
+        "onset_s": 1762.584,
+        "end_s": 2055.366,
+        "duration_s": 292.7819999999999,
+        "source": "modal_14_pulse",
+        "ordinal": 10
+      },
+      "hr_pre_bpm": 87.719298245618,
+      "hr_post_bpm": 96.77419354838639,
+      "channels": {
+        "abp_mmhg": {
+          "usable": true,
+          "reasons": [],
+          "stats": {
+            "smoothed_min": 58.186533100108804,
+            "smoothed_max": 100.77172427595359,
+            "std": 19.23268247228199
+          }
+        },
+        "bfv_r_cm_s": {
+          "usable": true,
+          "reasons": [],
+          "stats": {
+            "median": 56.67181958262319,
+            "dropout_frac": 0.0
+          }
+        },
+        "bfv_l_cm_s": {
+          "usable": true,
+          "reasons": [],
+          "stats": {
+            "median": 53.741382991483654,
+            "dropout_frac": 9.523854875499407e-05
+          }
+        }
+      },
+      "usable_for_primary": true
+    },
+    {
+      "subject": "S0150",
+      "group": "DM",
+      "n_marker_pulses": 14,
+      "tilt": {
+        "onset_s": 1249.294,
+        "end_s": 1556.688,
+        "duration_s": 307.394,
+        "source": "modal_14_pulse",
+        "ordinal": 10
+      },
+      "hr_pre_bpm": 65.50218340610157,
+      "hr_post_bpm": 69.6059431524483,
+      "channels": {
+        "abp_mmhg": {
+          "usable": true,
+          "reasons": [],
+          "stats": {
+            "smoothed_min": 92.32139910004886,
+            "smoothed_max": 115.69601327708972,
+            "std": 19.806019809629877
+          }
+        },
+        "bfv_r_cm_s": {
+          "usable": false,
+          "reasons": [
+            "median 14.4 cm/s outside (15.0, 120.0)"
+          ],
+          "stats": {
+            "median": 14.414767086939236,
+            "dropout_frac": 0.002842857142857143
+          }
+        },
+        "bfv_l_cm_s": {
+          "usable": false,
+          "reasons": [
+            "median 0.5 cm/s outside (15.0, 120.0)",
+            "100% of samples below 5 cm/s"
+          ],
+          "stats": {
+            "median": 0.5130987516872546,
+            "dropout_frac": 1.0
+          }
+        }
+      },
+      "usable_for_primary": false
+    },
+    {
+      "subject": "S0152",
+      "group": "Control",
+      "n_marker_pulses": 14,
+      "tilt": {
+        "onset_s": 1668.09,
+        "end_s": 1993.626,
+        "duration_s": 325.53600000000006,
+        "source": "modal_14_pulse",
+        "ordinal": 10
+      },
+      "hr_pre_bpm": 57.69230769230971,
+      "hr_post_bpm": 71.09004739336063,
+      "channels": {
+        "abp_mmhg": {
+          "usable": true,
+          "reasons": [],
+          "stats": {
+            "smoothed_min": 77.29934535014425,
+            "smoothed_max": 117.29456580301223,
+            "std": 15.955830242958058
+          }
+        },
+        "bfv_r_cm_s": {
+          "usable": true,
+          "reasons": [],
+          "stats": {
+            "median": 20.10798270614059,
+            "dropout_frac": 0.0
+          }
+        },
+        "bfv_l_cm_s": {
+          "usable": true,
+          "reasons": [],
+          "stats": {
+            "median": 44.81771231810607,
+            "dropout_frac": 0.0022238095238095237
+          }
+        }
+      },
+      "usable_for_primary": true
+    },
+    {
+      "subject": "S0168",
+      "group": "DM",
+      "n_marker_pulses": 14,
+      "tilt": {
+        "onset_s": 1779.412,
+        "end_s": 2088.444,
+        "duration_s": 309.0319999999999,
+        "source": "modal_14_pulse",
+        "ordinal": 10
+      },
+      "hr_pre_bpm": 58.365758754862675,
+      "hr_post_bpm": 65.07622811970457,
+      "channels": {
+        "abp_mmhg": {
+          "usable": true,
+          "reasons": [],
+          "stats": {
+            "smoothed_min": 64.34998904789718,
+            "smoothed_max": 95.77670122663551,
+            "std": 21.73275538365282
+          }
+        },
+        "bfv_r_cm_s": {
+          "usable": true,
+          "reasons": [],
+          "stats": {
+            "median": 57.932627277011996,
+            "dropout_frac": 0.0
+          }
+        },
+        "bfv_l_cm_s": {
+          "usable": true,
+          "reasons": [],
+          "stats": {
+            "median": 57.968545326329746,
+            "dropout_frac": 0.005576190476190476
+          }
+        }
+      },
+      "usable_for_primary": true
+    },
+    {
+      "subject": "S0170",
+      "group": "Control",
+      "n_marker_pulses": 14,
+      "tilt": {
+        "onset_s": 1683.018,
+        "end_s": 1990.4,
+        "duration_s": 307.38200000000006,
+        "source": "modal_14_pulse",
+        "ordinal": 10
+      },
+      "hr_pre_bpm": 61.47540983607279,
+      "hr_post_bpm": 66.07929515419217,
+      "channels": {
+        "abp_mmhg": {
+          "usable": true,
+          "reasons": [],
+          "stats": {
+            "smoothed_min": 72.03428964019332,
+            "smoothed_max": 108.35156751099154,
+            "std": 17.335704138880036
+          }
+        },
+        "bfv_r_cm_s": {
+          "usable": true,
+          "reasons": [],
+          "stats": {
+            "median": 22.64779963963468,
+            "dropout_frac": 0.0
+          }
+        },
+        "bfv_l_cm_s": {
+          "usable": true,
+          "reasons": [],
+          "stats": {
+            "median": 38.82232110538472,
+            "dropout_frac": 0.008047619047619048
+          }
+        }
+      },
+      "usable_for_primary": true
+    },
+    {
+      "subject": "S0171",
+      "group": "DM",
+      "n_marker_pulses": 10,
+      "tilt": {
+        "onset_s": null,
+        "end_s": null,
+        "duration_s": null,
+        "source": null,
+        "ordinal": null
+      },
+      "hr_pre_bpm": null,
+      "hr_post_bpm": null,
+      "channels": {
+        "abp_mmhg": {
+          "usable": false,
+          "reasons": [
+            "first tilt not identified from markers"
+          ],
+          "stats": {}
+        },
+        "bfv_r_cm_s": {
+          "usable": false,
+          "reasons": [
+            "first tilt not identified from markers"
+          ],
+          "stats": {}
+        },
+        "bfv_l_cm_s": {
+          "usable": false,
+          "reasons": [
+            "first tilt not identified from markers"
+          ],
+          "stats": {}
+        }
+      },
+      "usable_for_primary": false
+    },
+    {
+      "subject": "S0173",
+      "group": "DM",
+      "n_marker_pulses": 16,
+      "tilt": {
+        "onset_s": null,
+        "end_s": null,
+        "duration_s": null,
+        "source": null,
+        "ordinal": null
+      },
+      "hr_pre_bpm": null,
+      "hr_post_bpm": null,
+      "channels": {
+        "abp_mmhg": {
+          "usable": false,
+          "reasons": [
+            "first tilt not identified from markers"
+          ],
+          "stats": {}
+        },
+        "bfv_r_cm_s": {
+          "usable": false,
+          "reasons": [
+            "first tilt not identified from markers"
+          ],
+          "stats": {}
+        },
+        "bfv_l_cm_s": {
+          "usable": false,
+          "reasons": [
+            "first tilt not identified from markers"
+          ],
+          "stats": {}
+        }
+      },
+      "usable_for_primary": false
+    },
+    {
+      "subject": "S0198",
+      "group": "DM",
+      "n_marker_pulses": 14,
+      "tilt": {
+        "onset_s": 1710.71,
+        "end_s": 2016.884,
+        "duration_s": 306.174,
+        "source": "modal_14_pulse",
+        "ordinal": 10
+      },
+      "hr_pre_bpm": 69.60594315245751,
+      "hr_post_bpm": 76.53061224490986,
+      "channels": {
+        "abp_mmhg": {
+          "usable": true,
+          "reasons": [],
+          "stats": {
+            "smoothed_min": 72.09354116896954,
+            "smoothed_max": 105.35648062209454,
+            "std": 21.039261555161545
+          }
+        },
+        "bfv_r_cm_s": {
+          "usable": true,
+          "reasons": [],
+          "stats": {
+            "median": 67.9039540160037,
+            "dropout_frac": 0.0
+          }
+        },
+        "bfv_l_cm_s": {
+          "usable": true,
+          "reasons": [],
+          "stats": {
+            "median": 37.06369384395154,
+            "dropout_frac": 0.028676190476190477
+          }
+        }
+      },
+      "usable_for_primary": true
+    },
+    {
+      "subject": "S0202",
+      "group": "DM",
+      "n_marker_pulses": 12,
+      "tilt": {
+        "onset_s": null,
+        "end_s": null,
+        "duration_s": null,
+        "source": null,
+        "ordinal": null
+      },
+      "hr_pre_bpm": null,
+      "hr_post_bpm": null,
+      "channels": {
+        "abp_mmhg": {
+          "usable": false,
+          "reasons": [
+            "first tilt not identified from markers"
+          ],
+          "stats": {}
+        },
+        "bfv_r_cm_s": {
+          "usable": false,
+          "reasons": [
+            "first tilt not identified from markers"
+          ],
+          "stats": {}
+        },
+        "bfv_l_cm_s": {
+          "usable": false,
+          "reasons": [
+            "first tilt not identified from markers"
+          ],
+          "stats": {}
+        }
+      },
+      "usable_for_primary": false
+    }
+  ],
+  "attribution": "Derived from Novak V et al. Cerebral Vasoregulation in Diabetes (v1.0.0). PhysioNet, 2020. doi:10.13026/m40k-4758. Licensed CC BY 4.0."
+}
