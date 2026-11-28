@@ -1,0 +1,121 @@
+<div align="center">
+
+# NeuroFlight G
+
+**Human Physiology Meets Flight Intelligence**
+
+A research framework for coupled flight dynamics, cardiovascular and cerebral hemodynamics, and LLM-assisted simulation.
+
+![Status](https://img.shields.io/badge/status-research%20proposal-orange)
+![Platform](https://img.shields.io/badge/platform-Linux-blue)
+![Language](https://img.shields.io/badge/language-Python%20%2F%20C%2B%2B-blue)
+
+</div>
+
+> **Project status:** Research concept. No simulation engine, trained model, validated results, or clinical prediction capability is included in this initial repository.
+
+## Overview
+
+NeuroFlight G explores the interaction between aircraft motion and human cardiovascular regulation. Its proposed architecture combines a flight dynamics simulator, a computational model of circulation and cerebral perfusion, physics-informed machine learning, and large language model agents for research orchestration.
+
+The central question is whether a hybrid physiological model can explain individual differences in responses to simulated acceleration and characterize uncertainty more effectively than acceleration-only baselines. A secondary question is whether tool-grounded language models can improve the reproducibility and interpretability of simulation-based research workflows.
+
+The framework is intended for offline civilian aerospace medicine and biomedical engineering research, including orthostatic intolerance and simulated human–machine interaction. It is not intended for operational aircraft control, clinical diagnosis, fitness-to-fly decisions, or determining individual acceleration tolerance.
+
+## Research objectives
+
+- Couple simulated aircraft motion with a reduced-order cardiovascular and cerebrovascular model.
+- Study transient physiological responses and individual variation using documented assumptions.
+- Calibrate and evaluate physiological models against suitable public biomedical datasets.
+- Investigate hybrid mechanistic and data-driven estimation with uncertainty quantification.
+- Use Qwen-compatible agents to organize reproducible experiments, retrieve documented model information, and summarize numerical results.
+- Publish transparent evaluation protocols and reproducible simulation artifacts, subject to data and software licensing requirements.
+
+## Proposed architecture
+
+```mermaid
+flowchart TD
+    A[Offline flight simulation: JSBSim] --> B[Recorded motion telemetry]
+    B --> C[Cardiovascular model]
+    C --> D[Cerebral hemodynamics model]
+    E[Public biomedical datasets] --> F[Calibration and validation]
+    F --> C
+    F --> D
+    D --> G[Biomedical ML and uncertainty analysis]
+    G --> H[Research metrics and reports]
+    I[Qwen research agent] --> J[Validated experiment tools]
+    J --> A
+    J --> H
+    H --> I
+```
+
+The LLM is an orchestration and interpretation layer, not a physiological solver or an authoritative safety controller. Numerical outputs must originate from documented computational models; agent outputs are checked against structured schemas and independent deterministic validation.
+
+## Planned research modules
+
+| Module | Scope |
+| --- | --- |
+| Flight dynamics | Offline motion simulation and reproducible telemetry |
+| Cardiovascular model | Reduced-order circulation and pressure regulation |
+| Cerebral model | Research estimates of perfusion and oxygen delivery, where supported by data |
+| Biomedical ML | Parameter estimation, model residuals, uncertainty and generalization |
+| LLM agents | Tool-grounded experiment management and evidence-linked reporting |
+| Evaluation | Baselines, ablations, participant-level splits and reproducibility checks |
+| Visualization | Research dashboard for simulated motion and physiological time series |
+
+## Scientific evaluation
+
+The planned benchmark will distinguish physiological model validation from integrated simulation evaluation. Candidate comparisons include acceleration-only descriptive models, mechanistic models and hybrid mechanistic/ML models. The contribution of the LLM layer will be measured separately using tool validity, reporting accuracy, reproducibility and computational cost.
+
+Evaluation will report errors on available physiological measurements, uncertainty calibration, sensitivity to model assumptions and generalization to held-out participants. All synthetic outputs will be explicitly labeled. Orthostatic-response datasets do not establish validity under elevated acceleration or provide sufficient evidence for G-induced loss-of-consciousness prediction.
+
+## Ecosystem and upstream projects
+
+These are candidate upstream dependencies, not bundled or integrated software. Their licenses, interfaces and compatibility will be reviewed before adoption.
+
+| Project | Purpose | Source |
+| --- | --- | --- |
+| JSBSim | Flight dynamics | [Repository](https://github.com/JSBSim-Team/jsbsim) |
+| FlightGear | Optional flight visualization | [Repository](https://gitlab.com/flightgear/flightgear) |
+| svZeroDSolver | Reduced-order hemodynamics | [Repository](https://github.com/SimVascular/svZeroDSolver) |
+| SimVascular | Cardiovascular modeling | [Repository](https://github.com/SimVascular/SimVascular) |
+| Pulse Physiology Engine | Candidate physiological modeling engine | [Repository](https://gitlab.kitware.com/physiology/engine) |
+| Qwen | Language model family | [Repository](https://github.com/QwenLM/Qwen3) |
+| Qwen-Agent | Agent tooling | [Repository](https://github.com/QwenLM/Qwen-Agent) |
+| NeuroKit2 | Biomedical signal processing | [Repository](https://github.com/neuropsychology/NeuroKit) |
+| MNE-Python | Neurophysiological signal analysis | [Repository](https://github.com/mne-tools/mne-python) |
+| PyTorch | Machine learning | [Repository](https://github.com/pytorch/pytorch) |
+| SciPy | Numerical computing | [Repository](https://github.com/scipy/scipy) |
+
+## Public research resources
+
+- [PhysioNet: Cardiorespiratory-Cerebrovascular Response to Orthostatic Challenge](https://physionet.org/content/cardioresp-response-orthostat/1.0/) — candidate data for physiological model calibration and evaluation.
+- [PhysioNet: Cerebral Vasoregulation in Diabetes](https://physionet.org/content/cerebral-vasoreg-diabetes/1.0.0/) — candidate data for investigating individual differences in vascular regulation.
+- [FAA: Computational model of cerebral blood flow and oxygenation](https://rosap.ntl.bts.gov/view/dot/66373) — relevant background literature.
+- [Iranian Aerospace Society Conference](https://aeroconf.ias.ir/fa/) — intended research dissemination venue, subject to submission and acceptance.
+
+## Roadmap
+
+- [ ] Review literature, identify research gap and confirm dataset access.
+- [ ] Establish an offline simulation and reproducibility baseline.
+- [ ] Implement and validate the reduced-order biomedical model.
+- [ ] Evaluate hybrid ML estimation and uncertainty.
+- [ ] Integrate a tool-grounded Qwen research agent.
+- [ ] Run controlled comparisons and ablation studies.
+- [ ] Develop research visualizations and publish documented findings.
+
+## Reproducibility and responsible use
+
+The repository is currently documentation-only. Installation instructions, implementation details, experiment configurations, and benchmarks will be added as they become available. No performance claims are made at this stage. Human research requires appropriate ethical approval, consent, data governance and specialist oversight. No human acceleration exposure is proposed as part of the initial computational work.
+
+## Contributions and licensing
+
+This project is at the research planning stage. A contribution policy and software license will be established before code is released. Upstream projects retain their respective licenses. No license is implied by this README.
+
+---
+
+<div align="center">
+
+**NeuroFlight G** · Aerospace Medicine · Biomedical Engineering · Artificial Intelligence
+
+</div>
