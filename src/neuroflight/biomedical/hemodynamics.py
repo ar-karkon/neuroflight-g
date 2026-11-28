@@ -92,22 +92,15 @@ def _alpha(dt: float, tau: float) -> float:
     return 1.0 - math.exp(-dt / tau)
 
 
-def simulate(params: Params, t: np.ndarray, gz_fn, dt: float = 0.5) -> np.ndarray:
-    """Simulate from steady state at t=0 (supine) and return % change.
-
-    ``gz_fn(times) -> gz`` gives the input; ``t`` are sample times (s,
-    non-negative, increasing). Returns array (3, len(t)): HR, MAP, BFV in %
-    change from baseline.
-    """
+def integrate(params: Params, gz: np.ndarray, dt: float) -> np.ndarray:
+    """Integrate the model for an input sampled every ``dt`` seconds, starting
+    from the supine steady state. Returns relative levels (3, n): HR, MAP, BFV
+    (1 = supine baseline)."""
     p = params
-    t = np.asarray(t, dtype=float)
-    n = int(math.ceil(t[-1] / dt)) + 1
-    times = np.arange(n) * dt
-    # table transit: the recorded step input is reached linearly over ramp_s
-    gz = np.asarray(gz_fn(times), dtype=float) * np.clip(times / p.ramp_s, 0.0, 1.0)
     av, ah, ar = _alpha(dt, p.tau_v), _alpha(dt, p.tau_h), _alpha(dt, p.tau_r)
     aa, aq = _alpha(dt, p.tau_a), _alpha(dt, p.tau_q)
     v = h = r = c = q = 0.0
+    n = len(gz)
     out = np.empty((3, n))
     for i in range(n):
         g = gz[i]
@@ -123,8 +116,50 @@ def simulate(params: Params, t: np.ndarray, gz_fn, dt: float = 0.5) -> np.ndarra
         r += (-p.g_r * e + p.f_r * v - r) * ar
         c += (p.g_a * (cpp - 1.0) - c) * aa
         q += (g - q) * aq
+    return out
+
+
+def simulate(params: Params, t: np.ndarray, gz_fn, dt: float = 0.5) -> np.ndarray:
+    """Simulate a tilt from the supine steady state at t=0 and return % change.
+
+    ``gz_fn(times) -> gz`` gives the recorded input; the table transit is
+    modelled as a linear ramp over ``ramp_s``. ``t`` are sample times (s,
+    non-negative, increasing). Returns array (3, len(t)): HR, MAP, BFV in %
+    change from the supine baseline.
+    """
+    t = np.asarray(t, dtype=float)
+    n = int(math.ceil(t[-1] / dt)) + 1
+    times = np.arange(n) * dt
+    gz = np.asarray(gz_fn(times), dtype=float) * np.clip(times / params.ramp_s, 0.0, 1.0)
+    out = integrate(params, gz, dt)
     idx = np.clip(np.round(t / dt).astype(int), 0, n - 1)
     return 100.0 * (out[:, idx] - 1.0)
+
+
+def simulate_series(params: Params, t: np.ndarray, gz: np.ndarray, *, gz0: float | None = None,
+                    warmup_s: float = 900.0, dt: float = 0.05) -> np.ndarray:
+    """Drive the model with an arbitrary measured input series ``gz`` at times
+    ``t`` (e.g. flight telemetry) and return % change relative to the steady
+    state at ``gz0`` (default: the first sample).
+
+    The model first settles at ``gz0`` for ``warmup_s`` seconds (from supine,
+    through the fitted table ramp), so outputs describe deviations from an
+    already-adapted posture — e.g. a seated occupant at about 1 g. ``dt`` is
+    small enough to resolve flight inputs that change within a second.
+    """
+    t = np.asarray(t, dtype=float)
+    gz = np.asarray(gz, dtype=float)
+    g0 = float(gz[0] if gz0 is None else gz0)
+    nw = int(round(warmup_s / dt))
+    tw = np.arange(nw) * dt
+    warm = g0 * np.clip(tw / params.ramp_s, 0.0, 1.0)
+    grid = np.arange(t[0], t[-1] + dt / 2, dt)
+    drive = np.interp(grid, t, gz)
+    out = integrate(params, np.concatenate([warm, drive]), dt)
+    ref = out[:, nw - 1:nw]  # adapted steady state just before the series starts
+    rel = out[:, nw:]
+    vals = 100.0 * (rel / ref - 1.0)
+    return np.vstack([np.interp(t, grid, vals[k]) for k in range(3)])
 
 
 def step_input(level: float):
