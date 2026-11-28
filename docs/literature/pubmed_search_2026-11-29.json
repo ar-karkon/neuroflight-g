@@ -1,0 +1,320 @@
+{
+ "G-LOC prediction / monitoring": {
+  "query": "(\"loss of consciousness\"[tiab] AND (acceleration[tiab] OR \"+Gz\"[tiab] OR G-LOC[tiab])) AND (predict*[tiab] OR model*[tiab])",
+  "items": [
+   {
+    "pmid": "28613519",
+    "title": "Aerospace Gravitational Effects (Archived).",
+    "first_author": "Akparibo IY",
+    "journal": "",
+    "year": "2023",
+    "doi": ""
+   },
+   {
+    "pmid": "12207973",
+    "title": "The neurophysiology of concussion.",
+    "first_author": "Shaw NA",
+    "journal": "Prog Neurobiol",
+    "year": "2002",
+    "doi": "10.1016/s0301-0082(02)00018-7"
+   },
+   {
+    "pmid": "37256071",
+    "title": "Peripheral skin cooling during hyper-gravity: hemodynamic reactions.",
+    "first_author": "Kagelmann N",
+    "journal": "Front Physiol",
+    "year": "2023",
+    "doi": "10.3389/fphys.2023.1173171"
+   },
+   {
+    "pmid": "38158580",
+    "title": "G-Induced Loss of Consciousness Prediction Using a Support Vector Machine.",
+    "first_author": "Ohrui N",
+    "journal": "Aerosp Med Hum Perform",
+    "year": "2024",
+    "doi": "10.3357/AMHP.6301.2024"
+   },
+   {
+    "pmid": "36546554",
+    "title": "The biomechanical signature of loss of consciousness: computational modelling of elite athlete head injuries.",
+    "first_author": "Zimmerman KA",
+    "journal": "Brain",
+    "year": "2023",
+    "doi": "10.1093/brain/awac485"
+   },
+   {
+    "pmid": "37006333",
+    "title": "Biomechanical induction of mild brain trauma in larval zebrafish: effects on visual startle reflex habituation.",
+    "first_author": "Beppi C",
+    "journal": "Brain Commun",
+    "year": "2023",
+    "doi": "10.1093/braincomms/fcad062"
+   }
+  ]
+ },
+ "Mathematical models of Gz / orthostatic cardiovascular response": {
+  "query": "(mathematical model[tiab] OR lumped[tiab] OR computational model[tiab]) AND (orthostatic[tiab] OR head-up tilt[tiab] OR \"+Gz\"[tiab]) AND (baroreflex[tiab] OR cardiovascular[tiab])",
+  "items": [
+   {
+    "pmid": "35945233",
+    "title": "Computational modeling of orthostatic intolerance for travel to Mars.",
+    "first_author": "van Loon LM",
+    "journal": "NPJ Microgravity",
+    "year": "2022",
+    "doi": "10.1038/s41526-022-00219-2"
+   },
+   {
+    "pmid": "39395755",
+    "title": "Unraveling autonomic cardiovascular control complexity during orthostatic stress: Insights from a mathematical model.",
+    "first_author": "Miranda Hurtado M",
+    "journal": "Math Biosci",
+    "year": "2024",
+    "doi": "10.1016/j.mbs.2024.109306"
+   },
+   {
+    "pmid": "31343946",
+    "title": "Computational model of cardiovascular response to centrifugation and lower body cycling exercise.",
+    "first_author": "Diaz-Artiles A",
+    "journal": "J Appl Physiol (1985)",
+    "year": "2019",
+    "doi": "10.1152/japplphysiol.00314.2019"
+   },
+   {
+    "pmid": "37115348",
+    "title": "Applying systems thinking to unravel the mechanisms underlying orthostatic hypotension related fall risk.",
+    "first_author": "Wang L",
+    "journal": "Geroscience",
+    "year": "2023",
+    "doi": "10.1007/s11357-023-00802-9"
+   },
+   {
+    "pmid": "11795340",
+    "title": "Computational models of cardiovascular function for analysis of post-flight orthostatic intolerance.",
+    "first_author": "Heldt T",
+    "journal": "Comput Cardiol",
+    "year": "1999",
+    "doi": ""
+   },
+   {
+    "pmid": "39013397",
+    "title": "Computational modeling for the quantitative assessment of cardiac autonomic response to orthostatic stress.",
+    "first_author": "Wang T",
+    "journal": "Physiol Meas",
+    "year": "2024",
+    "doi": "10.1088/1361-6579/ad63ee"
+   }
+  ]
+ },
+ "Dynamic cerebral autoregulation during tilt / standing": {
+  "query": "(\"cerebral autoregulation\"[tiab]) AND (\"head-up tilt\"[tiab] OR \"sit-to-stand\"[tiab] OR \"active standing\"[tiab]) AND (transcranial doppler[tiab])",
+  "items": [
+   {
+    "pmid": "40346723",
+    "title": "APOE4 carriers display loss of anticipatory cerebrovascular regulation across the Alzheimer's disease continuum.",
+    "first_author": "Palmer JA",
+    "journal": "Alzheimers Dement",
+    "year": "2025",
+    "doi": "10.1002/alz.70229"
+   },
+   {
+    "pmid": "36325592",
+    "title": "Dynamic cerebral autoregulation is intact in chronic kidney disease.",
+    "first_author": "Sprick JD",
+    "journal": "Physiol Rep",
+    "year": "2022",
+    "doi": "10.14814/phy2.15495"
+   },
+   {
+    "pmid": "29844143",
+    "title": "Dynamic Regulation of Cerebral Blood Flow in Patients With Alzheimer Disease.",
+    "first_author": "de Heus RAA",
+    "journal": "Hypertension",
+    "year": "2018",
+    "doi": "10.1161/HYPERTENSIONAHA.118.10900"
+   },
+   {
+    "pmid": "41817852",
+    "title": "Primary cerebral autoregulation dysfunction: a distinct subtype of vasovagal syncope.",
+    "first_author": "Hou M",
+    "journal": "Acta Neurol Belg",
+    "year": "2026",
+    "doi": "10.1007/s13760-026-03026-8"
+   },
+   {
+    "pmid": "11458706",
+    "title": "Cerebral autoregulation in orthostatic intolerance.",
+    "first_author": "Schondorf R",
+    "journal": "Ann N Y Acad Sci",
+    "year": "2001",
+    "doi": "10.1111/j.1749-6632.2001.tb03702.x"
+   },
+   {
+    "pmid": "21566238",
+    "title": "Elderly women regulate brain blood flow better than men do.",
+    "first_author": "Deegan BM",
+    "journal": "Stroke",
+    "year": "2011",
+    "doi": "10.1161/STROKEAHA.110.605618"
+   }
+  ]
+ },
+ "Diabetes, orthostatic hypotension and cerebral blood flow": {
+  "query": "(diabetes[tiab]) AND (\"orthostatic hypotension\"[tiab]) AND (\"cerebral blood flow\"[tiab] OR \"transcranial doppler\"[tiab])",
+  "items": [
+   {
+    "pmid": "23656967",
+    "title": "A review of the etiology, associated comorbidities, and treatment of orthostatic hypotension.",
+    "first_author": "Perlmuter LC",
+    "journal": "Am J Ther",
+    "year": "2013",
+    "doi": "10.1097/MJT.0b013e31828bfb7f"
+   },
+   {
+    "pmid": "12581263",
+    "title": "Impairment of cerebral autoregulation in diabetic patients with cardiovascular autonomic neuropathy and orthostatic hypotension.",
+    "first_author": "Mankovsky BN",
+    "journal": "Diabet Med",
+    "year": "2003",
+    "doi": "10.1046/j.1464-5491.2003.00885.x"
+   },
+   {
+    "pmid": "10585320",
+    "title": "Hemodialysis causes severe orthostatic reduction in cerebral blood flow velocity in diabetic patients.",
+    "first_author": "Ishida I",
+    "journal": "Am J Kidney Dis",
+    "year": "1999",
+    "doi": "10.1016/s0272-6386(99)70016-8"
+   },
+   {
+    "pmid": "34024835",
+    "title": "Altered Amyloid-\u03b2 and Tau Proteins in Neural-Derived Plasma Exosomes of Type 2 Diabetes Patients with Orthostatic Hypotension.",
+    "first_author": "Zhang J",
+    "journal": "J Alzheimers Dis",
+    "year": "2021",
+    "doi": "10.3233/JAD-210216"
+   },
+   {
+    "pmid": "35254390",
+    "title": "Association of Intensive vs Standard Blood Pressure Control With Cerebral Blood Flow: Secondary Analysis of the SPRINT MIND Randomized Clinical Trial.",
+    "first_author": "Dolui S",
+    "journal": "JAMA Neurol",
+    "year": "2022",
+    "doi": "10.1001/jamaneurol.2022.0074"
+   },
+   {
+    "pmid": "17432205",
+    "title": "[Autonomic neuropathy in type-2 diabetes, lessons from Okamoto Diabetes Study].",
+    "first_author": "Kida Y",
+    "journal": "Rinsho Shinkeigaku",
+    "year": "2006",
+    "doi": ""
+   }
+  ]
+ },
+ "Hybrid physics-ML models of hemodynamics": {
+  "query": "(\"physics-informed\"[tiab] OR \"hybrid model\"[tiab] OR \"grey-box\"[tiab]) AND (hemodynamic*[tiab] OR \"blood pressure\"[tiab])",
+  "items": [
+   {
+    "pmid": "38879935",
+    "title": "Physics-informed neural networks for parameter estimation in blood flow models.",
+    "first_author": "Garay J",
+    "journal": "Comput Biol Med",
+    "year": "2024",
+    "doi": "10.1016/j.compbiomed.2024.108706"
+   },
+   {
+    "pmid": "34591275",
+    "title": "A 1D-3D Hybrid Model of Patient-Specific Coronary Hemodynamics.",
+    "first_author": "Grande Guti\u00e9rrez N",
+    "journal": "Cardiovasc Eng Technol",
+    "year": "2022",
+    "doi": "10.1007/s13239-021-00580-5"
+   },
+   {
+    "pmid": "41007203",
+    "title": "A Neural-Operator Surrogate for Platelet Deformation Across Capillary Numbers.",
+    "first_author": "Laudato M",
+    "journal": "Bioengineering (Basel)",
+    "year": "2025",
+    "doi": "10.3390/bioengineering12090958"
+   },
+   {
+    "pmid": "38372410",
+    "title": "A novel mouse model of calcific aortic valve stenosis.",
+    "first_author": "Qian N",
+    "journal": "Animal Model Exp Med",
+    "year": "2024",
+    "doi": "10.1002/ame2.12393"
+   },
+   {
+    "pmid": "37672924",
+    "title": "Synergizing the enhanced RIME with fuzzy K-nearest neighbor for diagnose of pulmonary hypertension.",
+    "first_author": "Yu X",
+    "journal": "Comput Biol Med",
+    "year": "2023",
+    "doi": "10.1016/j.compbiomed.2023.107408"
+   },
+   {
+    "pmid": "36772300",
+    "title": "Hybrid CNN-SVR Blood Pressure Estimation Model Using ECG and PPG Signals.",
+    "first_author": "Rastegar S",
+    "journal": "Sensors (Basel)",
+    "year": "2023",
+    "doi": "10.3390/s23031259"
+   }
+  ]
+ },
+ "LLM agents for scientific workflows / tool use with safety": {
+  "query": "(\"large language model\"[tiab]) AND (agent*[tiab]) AND (tool*[tiab]) AND (scientific[tiab] OR laboratory[tiab] OR experiment*[tiab])",
+  "items": [
+   {
+    "pmid": "42424436",
+    "title": "Autonomous biomedical research with an artificial intelligence agent.",
+    "first_author": "Huang K",
+    "journal": "Science",
+    "year": "2026",
+    "doi": "10.1126/science.adz4351"
+   },
+   {
+    "pmid": "40501924",
+    "title": "Biomni: A General-Purpose Biomedical AI Agent.",
+    "first_author": "Huang K",
+    "journal": "bioRxiv",
+    "year": "2025",
+    "doi": "10.1101/2025.05.30.656746"
+   },
+   {
+    "pmid": "40909853",
+    "title": "AI Agents in Clinical Medicine: A Systematic Review.",
+    "first_author": "Gorenshtein A",
+    "journal": "medRxiv",
+    "year": "2025",
+    "doi": "10.1101/2025.08.22.25334232"
+   },
+   {
+    "pmid": "36730192",
+    "title": "Using cognitive psychology to understand GPT-3.",
+    "first_author": "Binz M",
+    "journal": "Proc Natl Acad Sci U S A",
+    "year": "2023",
+    "doi": "10.1073/pnas.2218523120"
+   },
+   {
+    "pmid": "42387167",
+    "title": "Towards the construction of a virtual yeast.",
+    "first_author": "Qian L",
+    "journal": "Nature",
+    "year": "2026",
+    "doi": "10.1038/s41586-026-10574-9"
+   },
+   {
+    "pmid": "41758164",
+    "title": "LLM Agent Based Protein Function Prediction.",
+    "first_author": "Zhapa-Camacho F",
+    "journal": "Pac Symp Biocomput",
+    "year": "2026",
+    "doi": "10.1142/9789819824755_0036"
+   }
+  ]
+ }
+}
