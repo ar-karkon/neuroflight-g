@@ -20,6 +20,7 @@ dependencies = [
 [project.optional-dependencies]
 dev = ["pytest>=8"]
 plot = ["matplotlib>=3.8"]
+agents = ["llama-cpp-python>=0.3"]  # local Qwen inference (compiles llama.cpp)
 
 [project.scripts]
 neuroflight-fly = "neuroflight.flight.cli:main"

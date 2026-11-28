@@ -39,7 +39,8 @@ class ResearchStore:
 
     # ------------------------------------------------------------- reading
     def run_ids(self) -> list[str]:
-        return sorted(p.parent.name for p in self.root.glob("*/physiology/metadata.json"))
+        # <root>/<run_id>/physiology/metadata.json
+        return sorted(p.parent.parent.name for p in self.root.glob("*/physiology/metadata.json"))
 
     def exists(self, run_id: str) -> bool:
         return run_id in self.run_ids()

@@ -26,7 +26,19 @@ def main(argv: list[str] | None = None) -> int:
     c = sub.add_parser("couple", help="couple one recorded flight run to the physiology model")
     c.add_argument("run_dir")
     c.add_argument("--model", default="configs/models/tilt_physical_v1.json")
+    cc = sub.add_parser("exp-c", help="Qwen agents vs fixed workflow")
+    cc.add_argument("--config", default="configs/experiments/exp_c_agents.toml")
+    cc.add_argument("--out", default="results/experiments/exp_c_agents_v1")
     args = p.parse_args(argv)
+
+    if args.cmd == "exp-c":
+        from neuroflight.agents import exp_c
+
+        t0 = time.time()
+        res = exp_c.run(args.config, log=lambda m: print(f"[{time.time() - t0:7.1f}s] {m}", flush=True))
+        for path in exp_c.write(res, args.out):
+            print(f"wrote {path}")
+        return 0
 
     if args.cmd == "couple":
         from neuroflight.coupling import flight_physiology as fp
