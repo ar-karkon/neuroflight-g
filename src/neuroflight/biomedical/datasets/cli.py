@@ -1,27 +1,38 @@
-"""``neuroflight-data``: fetch and verify registered public datasets."""
+"""``neuroflight-data``: fetch, verify and QC registered public datasets."""
 
 from __future__ import annotations
 
 import argparse
 import sys
 
-from neuroflight.biomedical.datasets import orthostat
+from neuroflight.biomedical.datasets import orthostat, vasoreg
+
+DATASETS = {"orthostat": orthostat, "vasoreg": vasoreg}
+
+
+def _progress(i: int, n: int, msg: str) -> None:
+    print(f"[{i}/{n}] {msg}", flush=True)
 
 
 def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(prog="neuroflight-data")
     sub = p.add_subparsers(dest="cmd", required=True)
 
-    d = sub.add_parser("download", help="download the orthostatic dataset (v1.0)")
-    d.add_argument("--dir", default=str(orthostat.DEFAULT_DIR))
-    d.add_argument(
-        "--accept-license",
-        action="store_true",
-        help=f"confirm you have read and accept: {orthostat.LICENSE_NAME}",
-    )
-    v = sub.add_parser("verify", help="check SHA-256 of downloaded files")
-    v.add_argument("--dir", default=str(orthostat.DEFAULT_DIR))
-    q = sub.add_parser("qc", help="rule-based QC report around the stand-up")
+    for name, help_ in (("download", "download a dataset"), ("verify", "check SHA-256")):
+        sp = sub.add_parser(name, help=help_)
+        sp.add_argument("dataset", nargs="?", default="orthostat", choices=sorted(DATASETS))
+        sp.add_argument("--dir", default=None, help="dataset directory (default: data/raw/...)")
+        sp.add_argument(
+            "--subset",
+            action="append",
+            choices=sorted(vasoreg.SUBSETS),
+            help="vasoreg only; repeatable (default: description + tilt_day2)",
+        )
+        if name == "download":
+            sp.add_argument("--accept-license", action="store_true",
+                            help="confirm you have read and accept the dataset licence")
+
+    q = sub.add_parser("qc", help="rule-based QC report (orthostat)")
     q.add_argument("--dir", default=str(orthostat.DEFAULT_DIR))
     q.add_argument("--out", default="results/qc")
     args = p.parse_args(argv)
@@ -36,19 +47,31 @@ def main(argv: list[str] | None = None) -> int:
         print(f"wrote {jpath} and {mpath}")
         return 0
 
+    mod = DATASETS[args.dataset]
+    root = args.dir or str(mod.DEFAULT_DIR)
+    extra = {}
+    if args.dataset == "vasoreg":
+        extra["subsets"] = tuple(args.subset) if args.subset else vasoreg.DEFAULT_SUBSETS
+    elif args.subset:
+        p.error("--subset applies only to vasoreg")
+
     if args.cmd == "download":
+        if args.dataset == "vasoreg":
+            extra["progress"] = _progress
         try:
-            root = orthostat.download(args.dir, accept_license=args.accept_license)
+            out = mod.download(root, accept_license=args.accept_license, **extra)
         except PermissionError as e:
             print(e, file=sys.stderr)
             return 1
-        print(f"downloaded and verified into {root}")
+        print(f"downloaded and verified into {out}")
         return 0
 
-    result = orthostat.verify(args.dir)
-    missing = sorted(set(orthostat.SHA256) - set(result))
-    bad = sorted(n for n, ok in result.items() if not ok)
-    print(f"ok: {sum(result.values())}  bad: {len(bad)}  missing: {len(missing)}")
+    result = mod.verify(root, **extra)
+    expected = set(orthostat.SHA256) if args.dataset == "orthostat" else set(result)
+    missing = sorted(n for n in expected if result.get(n) is None)
+    bad = sorted(n for n, ok in result.items() if ok is False)
+    good = sum(1 for ok in result.values() if ok)
+    print(f"ok: {good}  bad: {len(bad)}  missing: {len(missing)}")
     for n in bad:
         print(f"  BAD     {n}")
     for n in missing:
