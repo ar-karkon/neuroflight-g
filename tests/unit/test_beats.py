@@ -61,3 +61,30 @@ def test_grid_interpolates_but_not_across_gaps():
     # beats valid up to ~20.5 s and from ~30.5 s; > 3 s away only for 24-27 s
     assert g.loc[g.t_s.between(24, 27), "map_mmhg"].isna().all()
     assert g.loc[g.t_s.between(5, 15), "map_mmhg"].notna().all()
+
+
+def test_post_tilt_samples_excluded_from_response_and_gz():
+    """Regression: a tilt ending before +300 s must not leak recovery samples
+    into late windows or carry the tilted hydrostatic input."""
+    import pandas as pd
+
+    from neuroflight.biomedical import features_vasoreg as feat
+
+    t = np.arange(-120.0, 301.0, 1.0)
+    end_rel = 291.0
+    hr = np.where(t < 0, 60.0, 72.0)
+    hr[t >= end_rel] = 30.0  # recovery values that must not be averaged in
+    grid = pd.DataFrame({"t_s": t, "hr_bpm": hr})
+    for v in feat.VARIABLES:
+        if v != "hr_bpm":
+            grid[v] = 1.0
+    grid["tilted"] = feat.tilted_mask(t, end_rel)
+    grid["gz_body_g"] = feat.gz_body(t, end_rel)
+
+    assert grid.loc[grid.t_s >= end_rel, "gz_body_g"].eq(0).all()
+    assert grid.loc[grid.t_s.between(0, end_rel - 1), "gz_body_g"].gt(0.98).all()
+
+    beats_df = pd.DataFrame({"valid_hemo": [True]})
+    row = feat.response_summary("S0000", "Control", grid, beats_df)
+    assert row["hr_bpm_late_240_300_pct"] == pytest.approx(20.0)
+    assert row["tilt_end_rel_s"] == pytest.approx(end_rel)

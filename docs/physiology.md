@@ -21,8 +21,10 @@ outputs of the pipeline, not model results.
    5–200 cm/s. Valid-beat fraction: 95–100 % in all 36 subjects.
 4. **Features** (`biomedical/features_vasoreg.py`): valid beats on a 1 Hz
    grid (no interpolation across gaps > 3 s), bilateral mean BFV, and the
-   hydrostatic input `gz_body_g` = sin(80°) = 0.985 from onset (step; table
-   transit time is not recorded). Per-subject files go to
+   hydrostatic input `gz_body_g` = sin(80°) = 0.985 from onset to the
+   tilt-end marker, 0 otherwise (step; table transit time is not recorded),
+   and a `tilted` flag. Return-to-supine samples are excluded from tilt
+   response summaries and the figure (3 subjects end before +300 s). Per-subject files go to
    `data/processed/vasoreg_tilt/` (not committed); aggregated tables to
    `results/features/`; figure to `paper/figures/vasoreg_tilt_time_course.png`.
 

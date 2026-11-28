@@ -11,7 +11,10 @@ and an aggregated, committable summary under ``results/features/``.
 
 Hydrostatic input: the table moves from supine (0 deg) to 80 deg. The table
 transit time is not recorded, so the input is modelled as a step at the
-marker: gz_body_g = sin(80 deg) = 0.985 for t >= 0, else 0. Finger ABP is
+marker: gz_body_g = sin(80 deg) = 0.985 from onset until the recorded tilt
+end marker, 0 otherwise. Each grid row carries ``tilted`` (bool); samples
+after the tilt end (return to supine) are excluded from tilt-response
+summaries and the time-course figure. Finger ABP is
 reported as recorded; whether Finapres height correction was active during
 tilt is not documented.
 """
@@ -38,11 +41,16 @@ MIN_VALID_BEAT_FRAC = 0.8
 DEFAULT_OUT = Path("data/processed/vasoreg_tilt")
 
 
-def gz_body(t_rel: np.ndarray) -> np.ndarray:
-    return np.where(t_rel >= 0.0, math.sin(math.radians(TILT_ANGLE_DEG)), 0.0)
+def tilted_mask(t_rel: np.ndarray, tilt_end_rel: float) -> np.ndarray:
+    """True while the table is at 80 deg: onset (t=0) up to the end marker."""
+    return (t_rel >= 0.0) & (t_rel < tilt_end_rel)
 
 
-def extract_subject(sid: str, onset_s: float, usable_r: bool, usable_l: bool,
+def gz_body(t_rel: np.ndarray, tilt_end_rel: float = math.inf) -> np.ndarray:
+    return np.where(tilted_mask(t_rel, tilt_end_rel), math.sin(math.radians(TILT_ANGLE_DEG)), 0.0)
+
+
+def extract_subject(sid: str, onset_s: float, end_s: float, usable_r: bool, usable_l: bool,
                     root=ds.DEFAULT_DIR) -> tuple[pd.DataFrame, pd.DataFrame]:
     rec = ds.load_tilt_record(sid, root)
     fs = rec["fs"]
@@ -62,7 +70,9 @@ def extract_subject(sid: str, onset_s: float, usable_r: bool, usable_l: bool,
     grid = beats.to_grid(bt, WINDOW_S[0], WINDOW_S[1], 1.0)
     # bilateral mean where both sides are usable, else the usable side
     grid["bfv_mean_cm_s"] = grid[["bfv_r_mean_cm_s", "bfv_l_mean_cm_s"]].mean(axis=1, skipna=True)
-    grid["gz_body_g"] = gz_body(grid["t_s"].to_numpy())
+    t_rel = grid["t_s"].to_numpy()
+    grid["tilted"] = tilted_mask(t_rel, end_s - onset_s)
+    grid["gz_body_g"] = gz_body(t_rel, end_s - onset_s)
     return bt, grid
 
 
@@ -71,11 +81,13 @@ def response_summary(sid: str, group: str, grid: pd.DataFrame, beats_df: pd.Data
                  "n_beats": int(len(beats_df)),
                  "valid_beat_frac": float(beats_df["valid_hemo"].mean()) if len(beats_df) else 0.0}
     base = grid[(grid.t_s >= BASELINE_S[0]) & (grid.t_s < BASELINE_S[1])]
+    tilt = grid[grid.tilted]  # never average return-to-supine samples into a tilt window
+    row["tilt_end_rel_s"] = float(tilt.t_s.max() + 1.0) if len(tilt) else np.nan
     for v in VARIABLES:
         b = float(base[v].mean())
         row[f"{v}_baseline"] = b
         for name, (lo, hi) in RESPONSE_WINDOWS_S.items():
-            w = grid[(grid.t_s >= lo) & (grid.t_s < hi)][v]
+            w = tilt[(tilt.t_s >= lo) & (tilt.t_s < hi)][v]
             m = float(w.mean())
             row[f"{v}_{name}"] = m
             row[f"{v}_{name}_pct"] = 100.0 * (m - b) / b if b and np.isfinite(b) else np.nan
@@ -93,7 +105,7 @@ def run(qc_json: str | Path = "results/qc/vasoreg_tilt_qc.json", out_dir=DEFAULT
             continue
         sid = s["subject"]
         ch = s["channels"]
-        bt, grid = extract_subject(sid, s["tilt"]["onset_s"],
+        bt, grid = extract_subject(sid, s["tilt"]["onset_s"], s["tilt"]["end_s"],
                                    ch["bfv_r_cm_s"]["usable"], ch["bfv_l_cm_s"]["usable"], root)
         bt.to_csv(out / f"{sid}_beats.csv", index=False, float_format="%.5g")
         grid.to_csv(out / f"{sid}_grid1hz.csv", index=False, float_format="%.5g")
@@ -136,7 +148,10 @@ def write_results(summary: pd.DataFrame, out_dir="results/features") -> tuple[Pa
         f"{int(summary.included.sum())}"
         + (f"; excluded: {', '.join(excluded.subject)}" if len(excluded) else "") + ".",
         f"Baseline: mean over [{BASELINE_S[0]:.0f}, {BASELINE_S[1]:.0f}) s before tilt onset. "
-        "Values: median % change from baseline (IQR) across subjects.",
+        "Values: median % change from baseline (IQR) across subjects. Response windows "
+        "use only samples recorded while tilted (onset to the tilt-end marker); for "
+        f"{int((summary.tilt_end_rel_s < RESPONSE_WINDOWS_S['late_240_300'][1]).sum())} "
+        "subjects the tilt ended before +300 s, so their 240–300 s window is shorter.",
         "",
         "Descriptive only — no hypothesis test, no model. BFV absolute values depend on the "
         f"{ds.MCA_CM_S_PER_V} cm/s/V calibration; % changes do not.",
@@ -172,10 +187,12 @@ def plot_time_course(out_dir_processed=DEFAULT_OUT, summary: pd.DataFrame | None
         g = pd.read_csv(f)
         t = g.t_s.to_numpy()
         base = g[(g.t_s >= BASELINE_S[0]) & (g.t_s < BASELINE_S[1])]
+        post = (g.t_s >= 0) & ~g.tilted  # returned to supine: not part of the tilt response
         grp = "Control" if groups.get(sid) == "Control" else "DM/DMOH"
         for v in ("hr_bpm", "map_mmhg", "bfv_mean_cm_s", "etco2_mmhg"):
-            series.setdefault(v, {}).setdefault(grp, []).append(
-                100 * (g[v].to_numpy() - base[v].mean()) / base[v].mean())
+            pct = 100 * (g[v].to_numpy() - base[v].mean()) / base[v].mean()
+            pct[post.to_numpy()] = np.nan
+            series.setdefault(v, {}).setdefault(grp, []).append(pct)
     labels = {"hr_bpm": "Heart rate", "map_mmhg": "Finger MAP",
               "bfv_mean_cm_s": "MCA BFV (mean)", "etco2_mmhg": "End-tidal CO$_2$"}
     fig, axes = plt.subplots(4, 1, figsize=(7, 9), sharex=True)
