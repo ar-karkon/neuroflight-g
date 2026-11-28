@@ -24,3 +24,6 @@ results/runs/
 .vscode/
 .idea/
 .DS_Store
+
+# Local LLM weights (licensed separately, large)
+models/

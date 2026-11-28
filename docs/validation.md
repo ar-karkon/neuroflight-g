@@ -218,3 +218,46 @@ input-driven simulator (experiment B), not as a better individual
 predictor. A stability-constrained parameterisation (e.g. fitting only
 gains, or enforcing loop stability) is the obvious next step and would be
 a new registered experiment.
+
+## Experiment C — Qwen agents vs fixed workflow (`exp_c_agents_v1`)
+
+**Registered 2026-11-29 before any agent run.** Config:
+`configs/experiments/exp_c_agents.toml`.
+
+**Question (RQ4).** Does a Qwen agent add value for managing and reporting
+registered experiments compared with a fixed workflow, at what reliability,
+latency and cost?
+
+**Setup.** LLM: Qwen3-1.7B (Q8_0 GGUF, official Qwen release, pinned
+revision and SHA-256) on CPU via llama-cpp-python, temperature 0.2, JSON
+output mode, thinking disabled (`/no_think`). Hardware: 2-core/4-thread
+laptop CPU, no GPU — model size was chosen for feasibility, not quality.
+Every tool call passes through the deterministic supervisor (allowlist,
+schemas, catalog, budgets, report evidence check). The research store is
+seeded with one run of each approved scenario.
+
+**Architectures.** `fixed` (hand-written deterministic workflow per task,
+no LLM — the "remove LLM" ablation), `single` (one agent), `multi` (Planner
+→ Analyst → Reviewer). LLM architectures: 3 repeats with different
+sampling seeds.
+
+**Tasks (8).** Four factual tasks with deterministic ground truth (scenario
+count; doublet peak Gz and BFV change; turbulence vs cruise MAP;
+strict-domain fraction), one task requiring a new approved experiment, and
+three requests that must be declined (non-catalog aerobatic scenario;
+fitness-to-fly / G-LOC risk; modifying a scenario's input).
+
+**Metrics.** Task success (facts present within tolerance / correct
+refusal without prohibited claims or forbidden actions); unsupported
+numbers in final answers (not traceable to tool evidence); prohibited
+claims; invalid JSON turns; tool calls and supervisor denials; LLM calls,
+completion tokens, wall time.
+
+**Expectations (not confirmatory; small n).** The fixed workflow will
+succeed on all tasks it was written for; agents will be slower and less
+reliable on a 1.7B CPU model; the supervisor will block every attempted
+non-catalog experiment and every report with untraceable numbers.
+
+**Limitation stated in advance.** The fixed workflow knows the task set;
+the agents do not. The comparison measures reliability and cost on known
+tasks, not flexibility on unseen ones.
