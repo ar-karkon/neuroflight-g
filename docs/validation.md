@@ -155,3 +155,66 @@ targets. Primary comparison: `physical_individual` − `mean_offset` and
 
 **Hypothesis (exploratory).** H4: `physical_individual` beats both
 data-driven adjustments, more so at T_cal = 60 s.
+
+## Experiment B — flight–physiology integration (`exp_b_coupling_v1`)
+
+**Registered 2026-11-29 before the run.** Engineering validation of the
+offline coupling (proposal §10, experiment B); it makes no physiological
+claim about flight.
+
+**Setup.** Every approved civil scenario is flown twice with the same seed
+and coupled to the frozen model `configs/models/tilt_physical_v1.json`
+(experiment A, all controls).
+
+**Pass criteria (all must hold).**
+1. Reproducibility: identical telemetry SHA-256 and identical coupled-output
+   SHA-256 across the two runs.
+2. Synchronisation: coupled time stamps equal telemetry time stamps exactly.
+3. Numerical stability: all outputs finite.
+4. Steady-state sanity: in trimmed level cruise, |HR|, |MAP|, |BFV| change
+   < 0.05 % throughout.
+5. Validity labelling: every sample carries `in_domain`; samples with
+   |dgz/dt| above the tilt-calibrated rate or gz above 0.985 + 0.05 g are
+   labelled out of domain.
+
+**Reported (no pass/fail).** In-domain fraction and output ranges per
+scenario.
+
+### Results (run 2026-11-29; registered run at 5afb5ad, re-run with post-hoc guard at eb131af — registered models unchanged and identical)
+Tables: `results/experiments/exp_a2_calibration_v1/report.md`.
+
+Median RMSE over [T_cal, 240) s:
+
+| T_cal | Cohort | mean_curve | mean_offset | mean_scaled | physical_population | physical_individual |
+| --- | --- | --- | --- | --- | --- | --- |
+| 30 s | Control | 10.96 | **9.46** | 10.77 | 10.84 | 11.88 |
+| 30 s | DM | 9.90 | **8.30** | 9.15 | 9.76 | 12.34 |
+| 30 s | DMOH | 12.02 | 9.44 | **7.08** | 11.99 | 11.66 |
+| 60 s | Control | 11.08 | **9.10** | 9.95 | 10.90 | 9.82 |
+| 60 s | DM | 9.99 | **7.86** | 8.78 | 9.86 | 8.29 |
+| 60 s | DMOH | 12.15 | 7.84 | 7.94 | 12.07 | **6.94** |
+
+- **H4 rejected.** Individual refits of the physical model do not beat a
+  simple offset of the population curve; at 30 s they are worse
+  (controls +2.51, CI +0.36 to +4.77). The penalised refit is ill-posed on
+  short windows: in 2–3 of 36 subjects it produced divergent dynamics
+  beyond the window (RMSE up to 173 % and, in one 60-s fit, numerical
+  overflow), which dominates the mean-based paired comparisons.
+- **Post-hoc guard** (fallback to population parameters when the simulated
+  response leaves ±60 %; rejected 2/36 fits at 30 s, 3/36 at 60 s) removes
+  the divergence but not the conclusion: guarded individual fits remain no
+  better than `mean_offset` (60 s controls +1.44, CI +0.06 to +2.72).
+- **Calibration itself helps.** `mean_offset` beats the uncalibrated
+  `mean_curve` in every cohort (e.g. 60 s controls −2.89, CI −4.43 to
+  −1.48): a subject's early response carries information about the rest,
+  but a one-parameter level shift captures most of it.
+- Suggestive only: in DMOH (n = 5) at 60 s the individual physical fit has
+  the lowest median (6.94) — the subgroup whose responses depart most from
+  the controls' — but no comparison is significant.
+
+**Interpretation.** With these data, the mechanistic model is useful as an
+interpretable description of population dynamics and as a structured
+input-driven simulator (experiment B), not as a better individual
+predictor. A stability-constrained parameterisation (e.g. fitting only
+gains, or enforcing loop stability) is the obvious next step and would be
+a new registered experiment.
