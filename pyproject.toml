@@ -1,0 +1,39 @@
+[build-system]
+requires = ["setuptools>=69", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "neuroflight-g"
+version = "0.1.0.dev0"
+description = "Research framework for coupled civil flight simulation and reduced-order cardiovascular/cerebral hemodynamics (offline research only)."
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "jsbsim>=1.2,<2",
+    "numpy>=1.26",
+    "scipy>=1.11",
+    "pandas>=2.1",
+    "pydantic>=2.5,<3",
+    "wfdb>=4.1",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8"]
+plot = ["matplotlib>=3.8"]
+
+[project.scripts]
+neuroflight-fly = "neuroflight.flight.cli:main"
+neuroflight-data = "neuroflight.biomedical.datasets.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+"neuroflight.flight" = ["*.toml"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra"
+markers = [
+    "integration: runs the JSBSim engine (slower)",
+]
