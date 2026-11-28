@@ -17,7 +17,16 @@ from neuroflight.ml.dataset import SubjectCurves, TaskConfig, load_dataset
 from neuroflight.ml.evaluation import _git_commit, paired_bootstrap
 
 COMPARISONS = (("physical_individual", "mean_offset"), ("physical_individual", "mean_scaled"),
-               ("physical_individual", "physical_population"), ("mean_offset", "mean_curve"))
+               ("physical_individual", "physical_population"), ("mean_offset", "mean_curve"),
+               # post-hoc (added after the registered run; see docs/validation.md)
+               ("physical_individual_guarded", "mean_offset"),
+               ("physical_individual_guarded", "mean_scaled"),
+               ("physical_individual_guarded", "physical_population"))
+
+# Post-hoc stability guard: an individual fit is rejected (population
+# parameters used instead) if its simulated response over the full horizon
+# leaves +/-GUARD_MAX_PCT or is non-finite.
+GUARD_MAX_PCT = 60.0
 
 
 def _scale(curve: np.ndarray) -> np.ndarray:
@@ -73,7 +82,7 @@ def run(config: str | Path, workers: int = 4, log=print) -> dict:
     for k, arr in zip(keys, res):
         pop_params[k] = hm.Params.from_array(arr)
 
-    rows, preds = [], {}
+    rows, preds, guard_log = [], {}, []
     for t_cal in cfg_a2["task"]["calibration_s"]:
         cal = t < t_cal
         ev = (t >= t_cal) & (t < cfg_a2["task"]["evaluate_to_s"])
@@ -101,8 +110,14 @@ def run(config: str | Path, workers: int = 4, log=print) -> dict:
             fits = list(ex.map(_individual_job, ind_jobs, chunksize=2))
         for (s, lam, g), arr in zip(meta, fits):
             name = "physical_individual" if lam == lams[0] else f"physical_individual_l{lam:g}"
-            preds[(t_cal, name, s.subject)] = hm.simulate(hm.Params.from_array(arr), t,
-                                                          hm.step_input(g))
+            with np.errstate(all="ignore"):
+                p_ind = hm.simulate(hm.Params.from_array(arr), t, hm.step_input(g))
+            preds[(t_cal, name, s.subject)] = p_ind
+            if lam == lams[0]:
+                ok = np.all(np.isfinite(p_ind)) and np.nanmax(np.abs(p_ind)) <= GUARD_MAX_PCT
+                guard_log.append({"t_cal_s": t_cal, "subject": s.subject, "accepted": bool(ok)})
+                preds[(t_cal, "physical_individual_guarded", s.subject)] = (
+                    p_ind if ok else preds[(t_cal, "physical_population", s.subject)])
         for s in data:
             for (tc, m, sid), p in preds.items():
                 if tc != t_cal or sid != s.subject:
@@ -125,7 +140,7 @@ def run(config: str | Path, workers: int = 4, log=print) -> dict:
                           "reference": b})
                 stats.append(r)
     return {"config": cfg_a2, "per_subject": ps, "comparisons": stats, "targets": base.targets,
-            "lambdas": lams}
+            "lambdas": lams, "guard": guard_log}
 
 
 def _population_job(args):
@@ -150,14 +165,25 @@ def write(result: dict, out_dir: str | Path) -> list[Path]:
     meta = {"experiment": result["config"]["experiment"]["id"],
             "generated_utc": datetime.now(timezone.utc).isoformat(timespec="seconds"),
             "git_commit": _git_commit(), "lambdas": result["lambdas"],
+            "guard_max_pct": GUARD_MAX_PCT, "guard": result["guard"],
             "comparisons": result["comparisons"]}
     (out / "metrics.json").write_text(json.dumps(meta, indent=2) + "\n", encoding="utf-8")
 
-    order = ["mean_curve", "mean_offset", "mean_scaled", "physical_population",
-             "physical_individual"] + [f"physical_individual_l{l:g}" for l in result["lambdas"][1:]]
+    order = (["mean_curve", "mean_offset", "mean_scaled", "physical_population",
+              "physical_individual"] + [f"physical_individual_l{l:g}" for l in result["lambdas"][1:]]
+             + ["physical_individual_guarded"])
     lines = [f"# Experiment A2 (exploratory) — `{meta['experiment']}`", "",
              f"Commit `{(meta['git_commit'] or 'unknown')[:10]}`. RMSE of % change over "
-             "[T_cal, 240) s, mean of HR, MAP, BFV; median (IQR) over subjects. Lower is better.", ""]
+             "[T_cal, 240) s, mean of HR, MAP, BFV; median over subjects. Lower is better.", "",
+             "`physical_individual_guarded` is a **post-hoc** variant (added after the "
+             "registered run showed unstable individual fits): fits whose simulated response "
+             f"leaves ±{GUARD_MAX_PCT:.0f} % fall back to population parameters. Paired "
+             "comparisons use means, which unstable fits dominate; medians are robust.", ""]
+    g = pd.DataFrame(result["guard"])
+    for t_cal, gg in g.groupby("t_cal_s"):
+        lines.append(f"Guard at T_cal = {t_cal:.0f} s: {int((~gg.accepted).sum())} of {len(gg)} "
+                     f"individual fits rejected ({', '.join(gg[~gg.accepted].subject) or 'none'}).")
+    lines.append("")
     for t_cal, g1 in summ.groupby("t_cal_s"):
         lines += [f"## T_cal = {t_cal:.0f} s", "",
                   "| Cohort | " + " | ".join(order) + " |",
