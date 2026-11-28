@@ -14,5 +14,8 @@ retain their own licences. This file is not legal advice; verify before release.
 
 ## Datasets
 
-None downloaded or redistributed yet. Each dataset's licence and data-use
-terms must be recorded here before use (see `data/README.md`).
+Datasets are never redistributed in this repository. Details in `data/README.md`.
+
+| Dataset | Licence | Notes |
+| --- | --- | --- |
+| PhysioNet `cardioresp-response-orthostat` v1.0, doi:10.13026/73w7-x881 | CC BY-NC-SA 4.0 (`LICENSE.txt`); page also lists PhysioNet Contributor Review Health Data License 1.5.0 | Non-commercial. Any shared derived data must carry attribution and ShareAlike. Cite the dataset and PhysioNet in publications. |
