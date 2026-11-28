@@ -19,7 +19,29 @@ def main(argv: list[str] | None = None) -> int:
     a2.add_argument("--config", default="configs/experiments/exp_a2_calibration.toml")
     a2.add_argument("--out", default=None)
     a2.add_argument("--workers", type=int, default=4)
+    b = sub.add_parser("exp-b", help="flight-physiology coupling validation")
+    b.add_argument("--model", default="configs/models/tilt_physical_v1.json")
+    b.add_argument("--out", default="results/experiments/exp_b_coupling_v1")
+    b.add_argument("--figure", default="paper/figures/exp_b_coupling.png")
+    c = sub.add_parser("couple", help="couple one recorded flight run to the physiology model")
+    c.add_argument("run_dir")
+    c.add_argument("--model", default="configs/models/tilt_physical_v1.json")
     args = p.parse_args(argv)
+
+    if args.cmd == "couple":
+        from neuroflight.coupling import flight_physiology as fp
+
+        out, summary = fp.couple_run(args.run_dir, args.model)
+        print(f"wrote {out}/coupled.csv; in-domain {summary['in_domain_fraction']:.1%}")
+        return 0
+
+    if args.cmd == "exp-b":
+        from neuroflight.coupling import exp_b
+
+        res = exp_b.run(args.model)
+        for path in exp_b.write(res, args.out, args.figure):
+            print(f"wrote {path}")
+        return 0 if all(r["passed"] for r in res["rows"]) else 2
 
     if args.cmd == "exp-a2":
         from neuroflight.ml import calibration
