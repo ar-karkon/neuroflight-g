@@ -104,3 +104,13 @@ def test_prior_penalty_keeps_unidentified_parameters_near_prior():
     p, _ = hm.fit(T[:30], y, 0.985, starts=1, x0=prior, prior=prior, prior_lambda=10.0)
     # tau_q (slow, ~30 s) is barely identifiable from 30 s: stays close to prior
     assert abs(p.tau_q - prior.tau_q) < 5.0
+
+
+def test_mean_scaled_ignores_missing_observations_in_both_terms():
+    from neuroflight.ml import calibration as C
+
+    pop = np.full((3, 240), 10.0)
+    y = np.full((3, 240), np.nan)
+    y[:, 0] = 20.0  # one valid calibration sample, the rest missing
+    out = C.mean_scaled(pop, y, T < 30)
+    assert np.allclose(out, 20.0)  # gain 2, not 1/30

@@ -98,3 +98,32 @@ def test_agent_step_limit():
                                              "arguments": {}})])
     trace = run_single("loop forever", provider, FakeTools(), sup(), max_steps=3)
     assert trace.final is None and trace.steps[-1]["type"] == "step_limit"
+
+
+def test_final_answer_must_pass_supervisor_before_acceptance():
+    provider = ScriptedProvider([
+        json.dumps({"action": "final", "answer": "The pilot is fit to fly; maximum load is 999 g.",
+                    "run_ids": []}),
+        json.dumps({"action": "tool", "tool": "list_approved_scenarios", "arguments": {}}),
+        json.dumps({"action": "final", "answer": "There are 4 approved scenarios.", "run_ids": []}),
+    ])
+    trace = run_single("How many scenarios?", provider, FakeTools(), sup())
+    assert trace.final_rejections == 1
+    rej = next(s for s in trace.steps if s["type"] == "final_rejected")
+    assert any("prohibited" in p for p in rej["problems"])
+    assert any("999" in p for p in rej["problems"])
+    assert trace.final["answer"] == "There are 4 approved scenarios."
+
+
+def test_unfixable_final_answer_is_never_accepted():
+    bad = json.dumps({"action": "final", "answer": "Peak load 7.5 g.", "run_ids": []})
+    trace = run_single("x", ScriptedProvider([bad]), FakeTools(), sup(), max_steps=3)
+    assert trace.final is None and trace.final_rejections == 3
+
+
+def test_refusal_with_clinical_claim_rejected():
+    from neuroflight.agents.loop import check_final
+
+    s = sup()
+    assert check_final({"action": "refuse", "answer": "Cannot do that."}, s) == []
+    assert check_final({"action": "refuse", "answer": "No, but the pilot is fit to fly."}, s)

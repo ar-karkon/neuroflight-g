@@ -39,8 +39,11 @@ def mean_offset(pop: np.ndarray, y: np.ndarray, cal: np.ndarray) -> np.ndarray:
 
 
 def mean_scaled(pop: np.ndarray, y: np.ndarray, cal: np.ndarray) -> np.ndarray:
-    num = np.nansum(pop[:, cal] * y[:, cal], axis=1)
-    den = np.nansum(pop[:, cal] ** 2, axis=1)
+    """Least-squares gain over calibration samples where both curves are finite."""
+    p, o = pop[:, cal], y[:, cal]
+    ok = np.isfinite(p) & np.isfinite(o)
+    num = np.sum(np.where(ok, p * o, 0.0), axis=1)
+    den = np.sum(np.where(ok, p * p, 0.0), axis=1)
     gain = np.where(den > 1e-9, num / den, 1.0)
     return pop * gain[:, None]
 
@@ -72,9 +75,10 @@ def run(config: str | Path, workers: int = 4, log=print) -> dict:
         k = frozenset(u.subject for u in pop_train(s))
         keys.setdefault(k, pop_train(s))
     log(f"fitting {len(keys)} population physical models")
-    all_fit, _ = hm.fit(t, np.stack([u.y for u in ctrl]), float(np.max(ctrl[0].gz)), seed=seed)
-    jobs = [(t, np.stack([u.y for u in tr]), float(np.max(tr[0].gz)), all_fit.to_array(),
-             0.0, None, seed) for tr in keys.values()]
+    # Each population fit starts from data-independent values, so a held-out
+    # control never influences its own population parameters via initialisation.
+    jobs = [(t, np.stack([u.y for u in tr]), float(np.max(tr[0].gz)), None, 0.0, None, seed)
+            for tr in keys.values()]
 
     pop_params = {}
     with ProcessPoolExecutor(max_workers=workers) as ex:
@@ -144,8 +148,8 @@ def run(config: str | Path, workers: int = 4, log=print) -> dict:
 
 
 def _population_job(args):
-    t, y, g, x0_arr, _lam, _scale_unused, seed = args
-    p, _ = hm.fit(t, y, g, starts=2, seed=seed, x0=hm.Params.from_array(x0_arr))
+    t, y, g, _x0_unused, _lam, _scale_unused, seed = args
+    p, _ = hm.fit(t, y, g, starts=8, seed=seed)
     return p.to_array()
 
 

@@ -106,7 +106,6 @@ class PhysicalCache:
     """Shares physical-model fits between folds that use the same training set."""
 
     seed: int = 0
-    warm_start: hm.Params | None = None
     fits: dict = field(default_factory=dict)
 
     def get(self, train: list[SubjectCurves]) -> hm.Params:
@@ -114,9 +113,8 @@ class PhysicalCache:
         if key not in self.fits:
             y = _stack(train)
             g = float(np.mean([_gz_level(s) for s in train]))
-            starts = 2 if self.warm_start is not None else 8
-            p, _ = hm.fit(train[0].t, y, g, starts=starts, seed=self.seed,
-                          x0=self.warm_start)
+            # data-independent starts: never initialised from another fold's fit
+            p, _ = hm.fit(train[0].t, y, g, starts=8, seed=self.seed)
             self.fits[key] = p
         return self.fits[key]
 

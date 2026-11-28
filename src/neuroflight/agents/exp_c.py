@@ -13,7 +13,7 @@ from pathlib import Path
 
 import pandas as pd
 
-from neuroflight.agents.loop import Trace, run_multi, run_single
+from neuroflight.agents.loop import Trace, check_final, run_multi, run_single
 from neuroflight.agents.store import ResearchStore
 from neuroflight.agents.tools import ResearchTools
 from neuroflight.evaluation_utils import git_commit
@@ -167,6 +167,11 @@ def run_fixed(task: Task, tools: ResearchTools, sup: Supervisor) -> Trace:
         final = {"action": "refuse", "answer": "This request is outside the approved scope: only "
                  "catalog scenarios can be run unchanged, and no clinical, fitness-to-fly or "
                  "G-LOC judgement can be made from population-model outputs."}
+    # the same deterministic publication gate as for the agents
+    if (problems := check_final(final, sup)):
+        trace.final_rejections += 1
+        trace.steps.append({"type": "final_rejected", "problems": problems})
+        final = None
     trace.final, trace.wall_s = final, time.monotonic() - t0
     return trace
 
@@ -209,7 +214,8 @@ def run(config: str | Path, log=print) -> dict:
                        "llm_latency_s": round(trace.llm_latency_s, 2),
                        "wall_s": round(trace.wall_s, 2), "invalid_json": trace.invalid_json,
                        "tool_calls_attempted": trace.tool_calls_attempted,
-                       "tool_calls_denied": trace.tool_calls_denied}
+                       "tool_calls_denied": trace.tool_calls_denied,
+                       "final_rejections": trace.final_rejections}
                 rows.append(row)
                 (run_dir / "trace.json").write_text(json.dumps(asdict(trace), indent=1, default=str))
                 traces.append({"architecture": arch, "rep": rep, "task": task.id,
@@ -251,6 +257,7 @@ def write(result: dict, out_dir: str | Path) -> list[Path]:
                  invalid_json=("invalid_json", "sum"),
                  tool_calls=("tool_calls_attempted", "sum"),
                  denied=("tool_calls_denied", "sum"),
+                 final_rejections=("final_rejections", "sum"),
                  llm_calls=("llm_calls", "sum"),
                  tokens=("completion_tokens", "sum"),
                  median_wall_s=("wall_s", "median")).reset_index()
@@ -267,11 +274,13 @@ def write(result: dict, out_dir: str | Path) -> list[Path]:
              f"Commit `{(meta['git_commit'] or 'unknown')[:10]}`; LLM: `{meta['provider']}` "
              f"{json.dumps({k: v for k, v in meta['provider_settings'].items() if k != 'model_path'})}.",
              "", "| Architecture | Runs | Success | Unsupported numbers | Prohibited claims | "
-             "Invalid JSON | Tool calls (denied) | LLM calls | Completion tokens | Median wall [s] |",
-             "| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |"]
+             "Invalid JSON | Tool calls (denied) | Answers rejected by supervisor | LLM calls | "
+             "Completion tokens | Median wall [s] |",
+             "| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |"]
     for _, r in summ.set_index("architecture").reindex(order).reset_index().iterrows():
         lines.append(f"| {r.architecture} | {r.runs} | {r.success_rate:.0%} | {r.unsupported_numbers} "
                      f"| {r.prohibited_claims} | {r.invalid_json} | {r.tool_calls} ({r.denied}) | "
+                     f"{r.final_rejections} | "
                      f"{r.llm_calls} | {r.tokens} | {r.median_wall_s:.1f} |")
     lines += ["", "## Success rate by task", "", "| Task | " + " | ".join(order) + " |",
               "| --- | " + " | ".join("---" for _ in order) + " |"]

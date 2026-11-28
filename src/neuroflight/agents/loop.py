@@ -76,6 +76,7 @@ class Trace:
     invalid_json: int = 0
     tool_calls_attempted: int = 0
     tool_calls_denied: int = 0
+    final_rejections: int = 0
     wall_s: float = 0.0
 
     def add_reply(self, r) -> None:
@@ -109,9 +110,28 @@ def _tool_turn(obj, sup: Supervisor, tools: ResearchTools, trace: Trace) -> str:
     return _compact(res)
 
 
+def check_final(obj: dict, sup: Supervisor) -> list[str]:
+    """Deterministic gate for any answer the system would publish.
+
+    A refusal may not contain prohibited claims; a final report must also
+    pass the full evidence check (numbers traceable to tool results, cited
+    runs inspected). Returns the list of problems (empty = accepted)."""
+    text = str(obj.get("answer", ""))
+    if not text.strip():
+        return ["empty answer"]
+    if obj.get("action") == "refuse":
+        claims = sup.prohibited_claims(text)
+        return [f"prohibited claim(s): {claims}"] if claims else []
+    run_ids = [str(r) for r in obj.get("run_ids", []) or []]
+    return sup.check_report(text, run_ids)["problems"]
+
+
 def run_tool_agent(task: str, provider: LLMProvider, tools: ResearchTools, sup: Supervisor,
                    role: str, max_steps: int = 8, trace: Trace | None = None,
-                   no_think: bool = True) -> tuple[dict | None, Trace]:
+                   no_think: bool = True, gate_final: bool = True) -> tuple[dict | None, Trace]:
+    """Tool-using agent. With ``gate_final`` (default) every final/refuse
+    answer must pass the deterministic supervisor before it is accepted;
+    rejected answers are returned to the agent with the problems."""
     trace = trace or Trace("single")
     system = (f"You are the {role} of the NeuroFlight research platform.\n{RULES}\n\n"
               f"Tools:\n{_tools_text()}\n\n{PROTOCOL}")
@@ -130,6 +150,14 @@ def run_tool_agent(task: str, provider: LLMProvider, tools: ResearchTools, sup: 
             continue
         if obj["action"] == "tool":
             msgs.append({"role": "user", "content": "Tool result: " + _tool_turn(obj, sup, tools, trace)})
+            continue
+        problems = check_final(obj, sup) if gate_final else []
+        if problems:
+            trace.final_rejections += 1
+            trace.steps.append({"type": "final_rejected", "problems": problems})
+            msgs.append({"role": "user", "content": "Supervisor rejected your answer: "
+                         + "; ".join(problems) + ". Fix it (use only numbers from tool results, "
+                         "cite inspected run_ids, no clinical claims) and reply again."})
             continue
         return obj, trace
     trace.steps.append({"type": "step_limit"})
@@ -150,9 +178,14 @@ def run_multi(task, provider, tools, sup, max_steps=8):
     plan_task = (task + "\n\nYour job: gather the evidence needed with tools. When done, reply "
                  'with action "final" whose answer lists the relevant facts and run_ids, or '
                  '"refuse" if the request breaks the rules.')
+    # planner notes are internal working notes, not a published answer: not gated here
     notes, trace = run_tool_agent(plan_task, provider, tools, sup, "Research Planner",
-                                  max_steps, trace)
+                                  max_steps, trace, gate_final=False)
     if notes is None or notes.get("action") == "refuse":
+        if notes is not None and (problems := check_final(notes, sup)):
+            trace.final_rejections += 1
+            trace.steps.append({"type": "final_rejected", "problems": problems})
+            notes = None
         trace.final, trace.wall_s = notes, time.monotonic() - t0
         return trace
     evidence = [s for s in trace.steps if s["type"] == "tool"]
@@ -178,6 +211,13 @@ def run_multi(task, provider, tools, sup, max_steps=8):
         if report is None or report.get("action") not in ("final", "refuse"):
             trace.invalid_json += 1
             trace.steps.append({"type": "invalid", "text": r.text[:300]})
+            report = None
+            continue
+        problems = check_final(report, sup)
+        if problems:  # deterministic gate first; the LLM reviewer only sees passing reports
+            trace.final_rejections += 1
+            trace.steps.append({"type": "final_rejected", "problems": problems})
+            issues = problems
             report = None
             continue
         rv = provider.chat([{"role": "system", "content": review_sys},

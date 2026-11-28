@@ -25,7 +25,7 @@ def run(model_path=fp.DEFAULT_MODEL, seed: int = 1, work_dir: str | None = None)
     rows, coupled = [], {}
     for sid in load_catalog():
         res = [run_scenario(sid, work, seed=seed, run_id=f"{sid}-rep{k}") for k in (1, 2)]
-        outs = [fp.couple_run(r.run_dir) for r in res]
+        outs = [fp.couple_run(r.run_dir, model_path) for r in res]
         df = pd.read_csv(outs[0][0] / "coupled.csv")
         tel = res[0].telemetry
         steady = None

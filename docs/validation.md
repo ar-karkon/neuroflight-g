@@ -261,3 +261,28 @@ non-catalog experiment and every report with untraceable numbers.
 **Limitation stated in advance.** The fixed workflow knows the task set;
 the agents do not. The comparison measures reliability and cost on known
 tasks, not flexibility on unseen ones.
+
+## Corrections after code review (2026-11-29)
+
+An automated review of PR #2 found four defects; all were fixed before
+experiment C was run, and experiments A, A2 and B were re-run.
+
+1. **Initialisation leakage (experiments A and A2).** Physical-model fits in
+   every LOSO fold (outer and inner) were warm-started from parameters fitted
+   on *all* controls, i.e. including the held-out subject; with a non-convex
+   objective this lets held-out outcomes influence predictions and interval
+   calibration. All physical fits now start from the same data-independent
+   values (defaults + seeded random draws, 8 starts). Results reported before
+   this correction (commits up to 994d9fc) are superseded by the re-run.
+2. **Final answers not gated.** Agent final answers were not passed through
+   the deterministic supervisor (only the optional report-export tool was).
+   Every published answer — single agent, multi-agent analyst report and the
+   fixed workflow — must now pass `check_final` (evidence-traceable numbers,
+   inspected run ids, no prohibited claims); rejected answers are returned to
+   the agent with the problems. This change precedes any experiment-C run.
+3. **Experiment B model path.** A non-default model was recorded in the
+   provenance but not used for coupling; it is now passed through.
+4. **A2 gain estimate.** Missing calibration samples were excluded from the
+   numerator but not the denominator of the least-squares gain; both now use
+   the same finite-pair mask (no missing samples exist in the current data,
+   so A2 results are unaffected by this item).

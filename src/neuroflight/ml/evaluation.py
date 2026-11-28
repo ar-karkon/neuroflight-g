@@ -49,7 +49,7 @@ def prefill_physical(cache: M.PhysicalCache, sets: list[list[SubjectCurves]], wo
         key = frozenset(s.subject for s in train)
         if key not in cache.fits and key not in todo:
             todo[key] = train
-    x0 = cache.warm_start.to_array() if cache.warm_start is not None else None
+    x0 = None  # data-independent initialisation (see run())
     jobs = [(tr[0].t, np.stack([s.y for s in tr]), float(np.mean([np.nanmax(s.gz) for s in tr])),
              cache.seed, x0) for tr in todo.values()]
     log(f"fitting physical model for {len(jobs)} training sets on {workers} workers")
@@ -123,13 +123,13 @@ def run(config: str | Path, workers: int = 4, log=print) -> dict:
     ood = [s for s in data if s.group in raw["split"]["ood_groups"]]
     log(f"subjects: {len(ctrl)} controls, {len(ood)} out-of-domain")
 
-    # Physical fits: all controls first (8 starts), then warm-started subsets.
+    # Physical fits: every training set is fitted from the same data-independent
+    # starts (defaults + seeded random draws). No fit is initialised from
+    # parameters that saw a held-out subject (outer or inner).
     cache = M.PhysicalCache(seed=seed)
-    prefill_physical(cache, [ctrl], 1, log)
-    cache.warm_start = cache.get(ctrl)
     outer = [ctrl[:i] + ctrl[i + 1:] for i in range(len(ctrl))]
     inner = [o[:j] + o[j + 1:] for o in outer for j in range(len(o))]
-    prefill_physical(cache, outer + inner, workers, log)
+    prefill_physical(cache, [ctrl] + outer + inner, workers, log)
 
     preds: list[Prediction] = []
     # Primary: LOSO over controls; intervals from inner-LOSO residuals.
