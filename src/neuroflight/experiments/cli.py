@@ -1,0 +1,35 @@
+"""``neuroflight-exp``: run registered experiments."""
+
+from __future__ import annotations
+
+import argparse
+import sys
+import time
+
+
+def main(argv: list[str] | None = None) -> int:
+    p = argparse.ArgumentParser(prog="neuroflight-exp")
+    sub = p.add_subparsers(dest="cmd", required=True)
+    a = sub.add_parser("exp-a", help="tilt-response models (docs/validation.md)")
+    a.add_argument("--config", default="configs/experiments/exp_a_tilt.toml")
+    a.add_argument("--out", default=None, help="default: results/experiments/<experiment id>")
+    a.add_argument("--workers", type=int, default=4)
+    a.add_argument("--figure", default="paper/figures/exp_a_predictions.png")
+    args = p.parse_args(argv)
+
+    from neuroflight.ml import evaluation
+    from neuroflight.reporting import exp_a
+
+    t0 = time.time()
+    res = evaluation.run(args.config, workers=args.workers,
+                         log=lambda m: print(f"[{time.time() - t0:7.1f}s] {m}", flush=True))
+    out = args.out or f"results/experiments/{res['config']['experiment']['id']}"
+    for path in evaluation.write(res, out):
+        print(f"wrote {path}")
+    print(f"wrote {exp_a.write_report(out, res['cfg'].targets)}")
+    print(f"wrote {exp_a.plot_predictions(out, res['data'], res['cfg'].targets, args.figure)}")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -24,6 +24,7 @@ plot = ["matplotlib>=3.8"]
 [project.scripts]
 neuroflight-fly = "neuroflight.flight.cli:main"
 neuroflight-data = "neuroflight.biomedical.datasets.cli:main"
+neuroflight-exp = "neuroflight.experiments.cli:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]
