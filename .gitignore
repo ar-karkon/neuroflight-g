@@ -1,0 +1,26 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+build/
+dist/
+.pytest_cache/
+
+# Environment / secrets
+.env
+
+# Data: raw biomedical data is never committed (licence and privacy)
+data/raw/*
+!data/raw/.gitkeep
+data/processed/*
+!data/processed/.gitkeep
+
+# Generated run outputs (commit only curated, non-personal results deliberately)
+results/runs/
+
+# Editors / OS
+.vscode/
+.idea/
+.DS_Store
