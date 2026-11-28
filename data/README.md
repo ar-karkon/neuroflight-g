@@ -131,3 +131,6 @@ core; the orthostatic dataset is kept as a small external check.
    36 subjects (16 control, 15 DM, 5 DMOH)** with usable ABP and ≥1 BFV
    in [−120 s, +300 s]. Independent timing check: HR rose after the
    identified onset in 33/36.
+6. **Beat-to-beat features** (`neuroflight-data features vasoreg`):
+   95–100 % valid beats in all 36 subjects; orthostatic response directions
+   as expected (see `docs/physiology.md`, `results/features/`).

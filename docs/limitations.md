@@ -1,7 +1,8 @@
 # Limitations (current state)
 
-- Only the flight-simulation baseline exists. There is no physiological
-  model, ML model or LLM agent yet; no biomedical results of any kind.
+- Implemented: flight baseline and a physiological data pipeline (download,
+  QC, beat-to-beat features). There is no physiological model, ML model or
+  LLM agent yet; biomedical outputs so far are descriptive only.
 - Telemetry is simulated output of a generic light-aircraft model. It is not
   a measurement of any aircraft or person.
 - Control inputs are open-loop pulses around trim; there is no autopilot or
