@@ -43,3 +43,16 @@ def test_primary_set_is_stable():
     # Locks the documented outcome; a change must be explained in data/README.md
     assert len(results) == 57 and len(primary) == 36
     assert groups == {"Control": 16, "DM": 15, "DMOH": 5}
+
+
+def test_tilt_features_show_expected_orthostatic_direction(tmp_path):
+    """Face validity on real data: HR up, MCA BFV down after 80° tilt (all subjects)."""
+    from neuroflight.biomedical import features_vasoreg as feat
+
+    qc.write(qc.run(), tmp_path)
+    summary = feat.run(tmp_path / "vasoreg_tilt_qc.json", tmp_path / "proc")
+    assert len(summary) == 36 and summary.included.all()
+    assert summary["hr_bpm_w120_180_pct"].median() > 5
+    assert summary["bfv_mean_cm_s_w30_60_pct"].median() < -3
+    g = (tmp_path / "proc" / "S0030_grid1hz.csv")
+    assert g.exists()

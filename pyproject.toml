@@ -19,6 +19,7 @@ dependencies = [
 
 [project.optional-dependencies]
 dev = ["pytest>=8"]
+plot = ["matplotlib>=3.8"]
 
 [project.scripts]
 neuroflight-fly = "neuroflight.flight.cli:main"

@@ -36,7 +36,27 @@ def main(argv: list[str] | None = None) -> int:
     q.add_argument("dataset", nargs="?", default="orthostat", choices=sorted(DATASETS))
     q.add_argument("--dir", default=None)
     q.add_argument("--out", default="results/qc")
+    f = sub.add_parser("features", help="beat-to-beat tilt features")
+    f.add_argument("dataset", nargs="?", default="vasoreg", choices=["vasoreg"])
+    f.add_argument("--qc", default="results/qc/vasoreg_tilt_qc.json")
+    f.add_argument("--processed", default="data/processed/vasoreg_tilt")
+    f.add_argument("--out", default="results/features")
+    f.add_argument("--figure", default="paper/figures/vasoreg_tilt_time_course.png",
+                   help="figure path; requires matplotlib (pip install -e '.[plot]')")
+    f.add_argument("--no-figure", action="store_true")
     args = p.parse_args(argv)
+
+    if args.cmd == "features":
+        from neuroflight.biomedical import features_vasoreg as feat
+
+        summary = feat.run(args.qc, args.processed)
+        paths = feat.write_results(summary, args.out)
+        print(f"subjects: {len(summary)}, included: {int(summary.included.sum())}")
+        for pth in paths:
+            print(f"wrote {pth}")
+        if not args.no_figure:
+            print(f"wrote {feat.plot_time_course(args.processed, summary, args.figure)}")
+        return 0
 
     if args.cmd == "qc":
         if args.dataset == "vasoreg":
