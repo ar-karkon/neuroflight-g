@@ -22,7 +22,7 @@ dependencies = [
 [project.optional-dependencies]
 dev = ["pytest>=8"]
 plot = ["matplotlib>=3.8"]
-agents = ["llama-cpp-python>=0.3"]
+agents = ["llama-cpp-python==0.3.38"]
 dashboard = ["streamlit>=1.30", "plotly>=5.18", "matplotlib>=3.8"]  # local Qwen inference (compiles llama.cpp)
 
 [project.scripts]
