@@ -1,0 +1,439 @@
+{
+  "dataset": {
+    "slug": "cardioresp-response-orthostat",
+    "version": "1.0",
+    "doi": "10.13026/73w7-x881"
+  },
+  "generated_utc": "2026-11-28T21:17:36+00:00",
+  "neuroflight_version": "0.1.0.dev0",
+  "rules": {
+    "window_s": [
+      -120.0,
+      60.0
+    ],
+    "smooth_s": 5.0,
+    "abp_level_mmhg": [
+      50.0,
+      150.0
+    ],
+    "abp_min_std_mmhg": 1.0,
+    "bfv_level_cm_s": [
+      20.0,
+      120.0
+    ],
+    "bfv_max_dropout_frac": 0.05,
+    "bfv_dropout_cm_s": 5.0,
+    "max_gap_s": 1.0
+  },
+  "primary_subjects": [
+    "02",
+    "03",
+    "07",
+    "08",
+    "09"
+  ],
+  "subjects": [
+    {
+      "subject": "01",
+      "excluded_by_authors": false,
+      "stand_t_s": null,
+      "n_samples_window": 0,
+      "median_fs_hz": null,
+      "max_gap_s": null,
+      "channels": {
+        "abp_mmhg": {
+          "usable": false,
+          "reasons": [
+            "no stand-up marker in search window"
+          ],
+          "stats": {}
+        },
+        "bfv_r_cm_s": {
+          "usable": false,
+          "reasons": [
+            "no stand-up marker in search window"
+          ],
+          "stats": {}
+        },
+        "bfv_l_cm_s": {
+          "usable": false,
+          "reasons": [
+            "no stand-up marker in search window"
+          ],
+          "stats": {}
+        }
+      },
+      "usable_for_primary": false
+    },
+    {
+      "subject": "02",
+      "excluded_by_authors": false,
+      "stand_t_s": 1861.397,
+      "n_samples_window": 595,
+      "median_fs_hz": 3.3222591362133875,
+      "max_gap_s": 0.3309999999999036,
+      "channels": {
+        "abp_mmhg": {
+          "usable": true,
+          "reasons": [],
+          "stats": {
+            "smoothed_min": 63.29009940117647,
+            "smoothed_max": 93.80013021823528,
+            "median": 78.43118241,
+            "std": 15.693777140080782
+          }
+        },
+        "bfv_r_cm_s": {
+          "usable": true,
+          "reasons": [],
+          "stats": {
+            "median": 35.54002075,
+            "dropout_frac": 0.0033613445378151263,
+            "p5": 22.158863219,
+            "p95": 63.723460999000004
+          }
+        },
+        "bfv_l_cm_s": {
+          "usable": true,
+          "reasons": [],
+          "stats": {
+            "median": 35.61799316,
+            "dropout_frac": 0.0,
+            "p5": 24.528756715,
+            "p95": 64.06513610799999
+          }
+        }
+      },
+      "usable_for_primary": true
+    },
+    {
+      "subject": "03",
+      "excluded_by_authors": false,
+      "stand_t_s": 1862.278,
+      "n_samples_window": 595,
+      "median_fs_hz": 3.3222591362133875,
+      "max_gap_s": 0.31999999999993634,
+      "channels": {
+        "abp_mmhg": {
+          "usable": true,
+          "reasons": [],
+          "stats": {
+            "smoothed_min": 81.99438923352942,
+            "smoothed_max": 123.85691377294118,
+            "median": 92.71881425,
+            "std": 15.579224901783077
+          }
+        },
+        "bfv_r_cm_s": {
+          "usable": true,
+          "reasons": [],
+          "stats": {
+            "median": 49.63431396,
+            "dropout_frac": 0.0,
+            "p5": 33.665875858,
+            "p95": 78.52012969799999
+          }
+        },
+        "bfv_l_cm_s": {
+          "usable": true,
+          "reasons": [],
+          "stats": {
+            "median": 53.55476685,
+            "dropout_frac": 0.0,
+            "p5": 40.073024903,
+            "p95": 89.99720092599998
+          }
+        }
+      },
+      "usable_for_primary": true
+    },
+    {
+      "subject": "04",
+      "excluded_by_authors": false,
+      "stand_t_s": 1860.976,
+      "n_samples_window": 589,
+      "median_fs_hz": 3.225806451613471,
+      "max_gap_s": 0.32100000000014006,
+      "channels": {
+        "abp_mmhg": {
+          "usable": false,
+          "reasons": [
+            "5-s level 28-114 mmHg outside 50-150"
+          ],
+          "stats": {
+            "smoothed_min": 27.599764929375,
+            "smoothed_max": 114.3802341325,
+            "median": 96.93255638,
+            "std": 27.246290886821416
+          }
+        },
+        "bfv_r_cm_s": {
+          "usable": true,
+          "reasons": [],
+          "stats": {
+            "median": 47.72554932,
+            "dropout_frac": 0.0,
+            "p5": 30.013024292,
+            "p95": 83.480890504
+          }
+        },
+        "bfv_l_cm_s": {
+          "usable": true,
+          "reasons": [],
+          "stats": {
+            "median": 54.01012573,
+            "dropout_frac": 0.0,
+            "p5": 34.362013552,
+            "p95": 105.50996824000003
+          }
+        }
+      },
+      "usable_for_primary": false
+    },
+    {
+      "subject": "05",
+      "excluded_by_authors": true,
+      "stand_t_s": null,
+      "n_samples_window": 0,
+      "median_fs_hz": null,
+      "max_gap_s": null,
+      "channels": {
+        "abp_mmhg": {
+          "usable": false,
+          "reasons": [
+            "no stand-up marker in search window"
+          ],
+          "stats": {}
+        },
+        "bfv_r_cm_s": {
+          "usable": false,
+          "reasons": [
+            "no stand-up marker in search window"
+          ],
+          "stats": {}
+        },
+        "bfv_l_cm_s": {
+          "usable": false,
+          "reasons": [
+            "no stand-up marker in search window"
+          ],
+          "stats": {}
+        }
+      },
+      "usable_for_primary": false
+    },
+    {
+      "subject": "06",
+      "excluded_by_authors": false,
+      "stand_t_s": 1860.616,
+      "n_samples_window": 593,
+      "median_fs_hz": 3.3222591362133875,
+      "max_gap_s": 0.3209999999999127,
+      "channels": {
+        "abp_mmhg": {
+          "usable": false,
+          "reasons": [
+            "5-s level 13-45 mmHg outside 50-150"
+          ],
+          "stats": {
+            "smoothed_min": 12.747703224705882,
+            "smoothed_max": 44.89744446,
+            "median": 30.82602369,
+            "std": 15.461871740626496
+          }
+        },
+        "bfv_r_cm_s": {
+          "usable": true,
+          "reasons": [],
+          "stats": {
+            "median": 50.16764526,
+            "dropout_frac": 0.0,
+            "p5": 37.386407471999995,
+            "p95": 81.82007812799999
+          }
+        },
+        "bfv_l_cm_s": {
+          "usable": true,
+          "reasons": [],
+          "stats": {
+            "median": 51.70993958,
+            "dropout_frac": 0.0,
+            "p5": 38.643322758,
+            "p95": 88.96079162599999
+          }
+        }
+      },
+      "usable_for_primary": false
+    },
+    {
+      "subject": "07",
+      "excluded_by_authors": false,
+      "stand_t_s": 1863.099,
+      "n_samples_window": 596,
+      "median_fs_hz": 3.3222591362133875,
+      "max_gap_s": 0.31999999999993634,
+      "channels": {
+        "abp_mmhg": {
+          "usable": true,
+          "reasons": [],
+          "stats": {
+            "smoothed_min": 64.74953599117646,
+            "smoothed_max": 83.33996647647058,
+            "median": 73.433330705,
+            "std": 10.36186347194635
+          }
+        },
+        "bfv_r_cm_s": {
+          "usable": true,
+          "reasons": [],
+          "stats": {
+            "median": 58.526287839999995,
+            "dropout_frac": 0.0,
+            "p5": 43.520497129999995,
+            "p95": 81.2973510725
+          }
+        },
+        "bfv_l_cm_s": {
+          "usable": false,
+          "reasons": [
+            "6% of samples below 5 cm/s"
+          ],
+          "stats": {
+            "median": 47.1489441,
+            "dropout_frac": 0.0587248322147651,
+            "p5": 3.944430543,
+            "p95": 79.03420256999999
+          }
+        }
+      },
+      "usable_for_primary": true
+    },
+    {
+      "subject": "08",
+      "excluded_by_authors": false,
+      "stand_t_s": 1861.887,
+      "n_samples_window": 594,
+      "median_fs_hz": 3.3222591362133875,
+      "max_gap_s": 0.4700000000000273,
+      "channels": {
+        "abp_mmhg": {
+          "usable": true,
+          "reasons": [],
+          "stats": {
+            "smoothed_min": 61.55455740352941,
+            "smoothed_max": 98.91670550764707,
+            "median": 83.828199215,
+            "std": 16.368930072802463
+          }
+        },
+        "bfv_r_cm_s": {
+          "usable": true,
+          "reasons": [],
+          "stats": {
+            "median": 50.89668732,
+            "dropout_frac": 0.0,
+            "p5": 37.97494324,
+            "p95": 79.61221130300001
+          }
+        },
+        "bfv_l_cm_s": {
+          "usable": true,
+          "reasons": [],
+          "stats": {
+            "median": 51.940737915,
+            "dropout_frac": 0.0,
+            "p5": 38.6330303955,
+            "p95": 84.422173458
+          }
+        }
+      },
+      "usable_for_primary": true
+    },
+    {
+      "subject": "09",
+      "excluded_by_authors": false,
+      "stand_t_s": 1862.859,
+      "n_samples_window": 593,
+      "median_fs_hz": 3.3222591362133875,
+      "max_gap_s": 0.32100000000014006,
+      "channels": {
+        "abp_mmhg": {
+          "usable": true,
+          "reasons": [],
+          "stats": {
+            "smoothed_min": 77.78798483058824,
+            "smoothed_max": 124.36531900588234,
+            "median": 107.6223157,
+            "std": 16.784400724665698
+          }
+        },
+        "bfv_r_cm_s": {
+          "usable": true,
+          "reasons": [],
+          "stats": {
+            "median": 56.86079712,
+            "dropout_frac": 0.01011804384485666,
+            "p5": 29.298485108,
+            "p95": 83.34147583
+          }
+        },
+        "bfv_l_cm_s": {
+          "usable": true,
+          "reasons": [],
+          "stats": {
+            "median": 40.86085815,
+            "dropout_frac": 0.0016863406408094434,
+            "p5": 30.142770388,
+            "p95": 56.353664552000005
+          }
+        }
+      },
+      "usable_for_primary": true
+    },
+    {
+      "subject": "10",
+      "excluded_by_authors": false,
+      "stand_t_s": 1860.705,
+      "n_samples_window": 593,
+      "median_fs_hz": 3.3222591362133875,
+      "max_gap_s": 0.47100000000000364,
+      "channels": {
+        "abp_mmhg": {
+          "usable": false,
+          "reasons": [
+            "flat signal (std 0.38 mmHg)",
+            "5-s level -95--94 mmHg outside 50-150"
+          ],
+          "stats": {
+            "smoothed_min": -94.74333569588237,
+            "smoothed_max": -94.01237620294118,
+            "median": -94.44397038,
+            "std": 0.3810330235325364
+          }
+        },
+        "bfv_r_cm_s": {
+          "usable": true,
+          "reasons": [],
+          "stats": {
+            "median": 53.76217346,
+            "dropout_frac": 0.0016863406408094434,
+            "p5": 39.132989498,
+            "p95": 83.231690672
+          }
+        },
+        "bfv_l_cm_s": {
+          "usable": true,
+          "reasons": [],
+          "stats": {
+            "median": 49.10410156,
+            "dropout_frac": 0.01854974704890388,
+            "p5": 31.373486938,
+            "p95": 83.146232908
+          }
+        }
+      },
+      "usable_for_primary": false
+    }
+  ],
+  "attribution": "Derived from Eke A, Mukli P, Stylianou O, Hartmann A. Two-tiered response of cardiorespiratory-cerebrovascular networks to orthostatic challenge (v1.0). PhysioNet, 2021. doi:10.13026/73w7-x881. Licensed CC BY-NC-SA 4.0; this summary is shared under the same licence."
+}

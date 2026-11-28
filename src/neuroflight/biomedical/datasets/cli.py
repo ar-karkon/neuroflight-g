@@ -21,7 +21,20 @@ def main(argv: list[str] | None = None) -> int:
     )
     v = sub.add_parser("verify", help="check SHA-256 of downloaded files")
     v.add_argument("--dir", default=str(orthostat.DEFAULT_DIR))
+    q = sub.add_parser("qc", help="rule-based QC report around the stand-up")
+    q.add_argument("--dir", default=str(orthostat.DEFAULT_DIR))
+    q.add_argument("--out", default="results/qc")
     args = p.parse_args(argv)
+
+    if args.cmd == "qc":
+        from neuroflight.biomedical import qc_report
+
+        results = qc_report.run(args.dir)
+        jpath, mpath = qc_report.write(results, args.out)
+        primary = [r.subject for r in results if r.usable_for_primary]
+        print(f"primary analysis set: {len(primary)}/{len(results)} -> {primary}")
+        print(f"wrote {jpath} and {mpath}")
+        return 0
 
     if args.cmd == "download":
         try:
