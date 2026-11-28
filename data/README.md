@@ -54,4 +54,53 @@ service.
    (0.29–0.54 s, ~3.3 Hz); marker codes are reused inconsistently across
    subjects, so the stand-up is located by time (1840–1885 s).
 7. Consider adding a second dataset with beat-to-beat data (e.g. PhysioNet
-   "Cerebral Vasoregulation in Diabetes") once licences are reviewed.
+   "Cerebral Vasoregulation in Diabetes") once licences are reviewed —
+   assessed below.
+
+### PhysioNet `cerebral-vasoreg-diabetes` v1.0.0 (candidate, assessed 2026-11-29)
+
+Assessed from the project page, `Data_Description/*.csv`, `LICENSE.txt`
+and WFDB headers only; no signal data downloaded yet.
+
+| Field | Value |
+| --- | --- |
+| Citation | Novak V et al. Cerebral Vasoregulation in Diabetes (v1.0.0). PhysioNet, 2020. doi:10.13026/m40k-4758 (cite exact author list from the page) |
+| Access | Open access; 3.0 GB total (2.0 GB zip) |
+| Licence | **CC BY 4.0** (page and `LICENSE.txt` agree) — attribution only, commercial use allowed |
+| Cohort | 86 adults aged 55–75: 49 control, 31 type-2 diabetes (DM), 6 DM with orthostatic hypotension (DMOH) |
+| Format | WFDB (`.dat` + `.hea`), 16-bit, readable with the `wfdb` package |
+| Head-up tilt, day 1 (`Head-up-tilt_Day1`) | 59 subjects (30 C / 25 DM / 4 DMOH); 1000 Hz, ~8 min; marker, ECG, **finger ABP waveform (Finapres)**, respiration, O₂, CO₂. **No TCD.** |
+| Head-up tilt, day 2 (`Head-up-tilt_Day2`) | 57 subjects (28 C / 24 DM / 5 DMOH); 1000 Hz, ~25 min; marker, ECG, finger ABP waveform, **right/left MCA BFV waveforms**, radial flow, respiration, end-tidal O₂/CO₂. Protocol: supine rest, Valsalva, hyperventilation, CO₂ rebreathing, **80° head-up tilt** ×2 (second with CO₂ rebreathing). ≈30 MB/subject, ≈1.7 GB |
+| Sit-to-stand (`Sit-to-stand`) | 31 subjects (17 C / 12 DM / 2 DMOH); 1000 Hz, ~17 min; same cardiovascular + TCD channels plus force-plate sway; 5 min sit → 3 min stand (eyes open) → 5 min sit → 3 min stand (eyes closed). ≈32 MB/subject, ≈1 GB |
+| Markers | Channel 1 of each record plus per-subject marker CSVs (day 1/day 2) |
+
+**Fit for the research questions — clearly better than the first dataset:**
+
+1. **Beat-to-beat data.** 1000 Hz finger ABP and MCA BFV waveforms allow
+   per-beat MAP, systolic/diastolic, HR (from ECG) and mean BFV — the
+   transient-response targets RQ1 needs.
+2. **Passive 80° tilt is a controlled hydrostatic load.** The head-to-foot
+   gravity component is g·sin(80°) ≈ 0.98 g, a known, quantitative input
+   for a physics model. This is the closest public analogue to a +Gz
+   change and maps directly onto `gz_pilot_g` in the flight telemetry
+   (still 1 g, so no claim beyond normal gravity).
+3. **Size.** ~28 controls with tilt + TCD (day 2) instead of 5 usable
+   subjects; two tilts per subject and two stands per subject in
+   sit-to-stand give within-subject repeats.
+4. **Built-in out-of-domain test for RQ2.** Train on controls, test
+   uncertainty/OOD detection on DM and DMOH subjects. This is a
+   population shift, not a diagnostic task; no diabetes classification.
+5. **CO₂ channel** allows controlling for end-tidal CO₂, a major driver of
+   cerebral blood flow that would otherwise confound BFV responses.
+
+**Caveats:** older adults (55–75), not a pilot population; finger ABP
+(Finapres) needs hydrostatic height correction during tilt and may
+contain physiocal/recalibration gaps; MCA channels may be empty for some
+subjects ("empty channels not recorded"); signal quality and marker
+consistency are unknown until data are inspected; Portapress and MRI data
+were not uploaded.
+
+**Recommendation:** make `Head-up-tilt_Day2` the primary dataset for the
+medical core, keep the orthostatic dataset as a small external check, and
+download a 3-subject pilot first to validate markers and signal quality
+before fetching ≈1.7 GB.
