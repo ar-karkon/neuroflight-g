@@ -43,6 +43,7 @@ def run(model_path=fp.DEFAULT_MODEL, seed: int = 1, work_dir: str | None = None)
             checks["steady_state_sanity"] = steady
         rows.append({"scenario": sid, **checks, "passed": all(checks.values()),
                      "in_domain_fraction": outs[0][1]["in_domain_fraction"],
+                     "in_domain_strict_fraction": outs[0][1]["in_domain_strict_fraction"],
                      "out_of_domain_reasons": outs[0][1]["out_of_domain_reasons"],
                      "ranges": outs[0][1]["ranges"]})
         coupled[sid] = df
@@ -64,7 +65,7 @@ def write(result: dict, out_dir: str | Path, figure: str | Path | None = None) -
              f"(sha256 `{meta['model_sha256'][:12]}`). **All criteria passed: "
              f"{'yes' if meta['all_passed'] else 'NO'}.**", "",
              "| Scenario | Reproducible (telemetry / coupled) | Synchronised | Finite | Steady-state | "
-             "In-domain | gz range [g] | HR % | MAP % | BFV % |",
+             "In-domain (input / strict) | gz range [g] | HR % | MAP % | BFV % |",
              "| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |"]
     yn = lambda b: "—" if b is None else ("yes" if b else "**no**")  # noqa: E731
     for r in result["rows"]:
@@ -72,11 +73,12 @@ def write(result: dict, out_dir: str | Path, figure: str | Path | None = None) -
         lines.append(
             f"| {r['scenario']} | {yn(r['telemetry_reproducible'])} / {yn(r['coupled_reproducible'])} | "
             f"{yn(r['synchronised'])} | {yn(r['finite'])} | {yn(r.get('steady_state_sanity'))} | "
-            f"{r['in_domain_fraction']:.1%} | {rg['gz_pilot_g'][0]:.3f}–{rg['gz_pilot_g'][1]:.3f} | "
+            f"{r['in_domain_fraction']:.1%} / {r['in_domain_strict_fraction']:.1%} | {rg['gz_pilot_g'][0]:.3f}–{rg['gz_pilot_g'][1]:.3f} | "
             f"{rg['hr_pct'][0]:+.2f} to {rg['hr_pct'][1]:+.2f} | "
             f"{rg['map_pct'][0]:+.2f} to {rg['map_pct'][1]:+.2f} | "
             f"{rg['bfv_pct'][0]:+.2f} to {rg['bfv_pct'][1]:+.2f} |")
-    lines += ["", "Out-of-domain samples are model extrapolations (input rate or level beyond the "
+    lines += ["", "Strict: input in domain *and* no out-of-domain input within the model's "
+              "memory (3 x slowest time constant). Out-of-domain samples are model extrapolations (input rate or level beyond the "
               "tilt calibration) and carry no physiological validity. Output magnitudes are "
               "small because civil scenarios stay near 1 g.", ""]
     paths = [out / "metrics.json", out / "report.md"]
@@ -96,14 +98,14 @@ def plot(result: dict, path: str | Path) -> Path:
     fig, axes = plt.subplots(4, len(show), figsize=(10, 8), sharex="col")
     for c, sid in enumerate(show):
         df = result["coupled"][sid]
-        out = ~df.in_domain.to_numpy()
+        out = ~df.in_domain_strict.to_numpy()
         for r, (col, lab) in enumerate([("gz_pilot_g", "Gz at pilot [g]"), ("hr_pct", "HR %"),
                                         ("map_pct", "MAP %"), ("bfv_pct", "MCA BFV %")]):
             ax = axes[r, c]
             ax.plot(df.t_s, df[col], color="#1f6fb4", lw=0.9)
             y = df[col].to_numpy()
             ax.plot(df.t_s[out], y[out], ".", color="#c8553d", ms=1.5,
-                    label="out of validity domain" if r == 0 else None)
+                    label="outside strict validity domain" if r == 0 else None)
             if c == 0:
                 ax.set_ylabel(lab)
             if r == 0:

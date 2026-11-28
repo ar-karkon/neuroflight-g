@@ -31,6 +31,7 @@ DEFAULT_MODEL = Path("configs/models/tilt_physical_v1.json")
 COUPLING_SCHEMA_VERSION = "1.0.0"
 GZ_TOLERANCE = 0.05  # g above the trained maximum still treated as in-domain (1 g seated)
 RATE_WINDOW_S = 1.0
+HISTORY_TAUS = 3.0  # an out-of-domain input affects outputs for ~3 of the slowest time constants
 
 
 def export_model_artifact(metrics_json: str | Path, out: str | Path = DEFAULT_MODEL) -> Path:
@@ -87,15 +88,34 @@ def domain_flags(t: np.ndarray, gz: np.ndarray, validity: dict) -> tuple[np.ndar
     return ok, reasons
 
 
+def history_window_s(params: hm.Params) -> float:
+    return HISTORY_TAUS * max(params.tau_v, params.tau_h, params.tau_r, params.tau_a, params.tau_q)
+
+
+def ood_history(t: np.ndarray, in_domain: np.ndarray, window_s: float) -> np.ndarray:
+    """True where any out-of-domain input occurred within the last ``window_s``."""
+    out = np.zeros(len(t), bool)
+    last_bad = -np.inf
+    for i in range(len(t)):
+        if not in_domain[i]:
+            last_bad = t[i]
+        out[i] = t[i] - last_bad <= window_s
+    return out
+
+
 def couple(telemetry: pd.DataFrame, params: hm.Params, validity: dict) -> pd.DataFrame:
+    """``in_domain`` labels the *input* sample; ``in_domain_strict`` additionally
+    requires that no out-of-domain input occurred within the model's memory
+    (3 x its slowest time constant), because the states carry that history."""
     t = telemetry["t_s"].to_numpy(float)
     gz = telemetry["gz_pilot_g"].to_numpy(float)
     y = hm.simulate_series(params, t, gz)
     ok, reasons = domain_flags(t, gz, validity)
+    strict = ok & ~ood_history(t, ok, history_window_s(params))
     return pd.DataFrame({
         "t_s": t, "gz_pilot_g": gz,
         "hr_pct": y[0], "map_pct": y[1], "bfv_pct": y[2],
-        "in_domain": ok, "out_of_domain_reason": reasons,
+        "in_domain": ok, "in_domain_strict": strict, "out_of_domain_reason": reasons,
     })
 
 
@@ -122,6 +142,8 @@ def couple_run(run_dir: str | Path, model_path: str | Path = DEFAULT_MODEL,
         "coupled_sha256": hashlib.sha256(csv).hexdigest(),
         "n_samples": int(len(out_df)),
         "in_domain_fraction": float(out_df.in_domain.mean()),
+        "in_domain_strict_fraction": float(out_df.in_domain_strict.mean()),
+        "history_window_s": history_window_s(params),
         "out_of_domain_reasons": {
             k: int(v) for k, v in out_df.out_of_domain_reason[~out_df.in_domain]
             .str.split(",").explode().value_counts().items()

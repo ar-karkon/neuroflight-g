@@ -40,7 +40,7 @@ def test_couple_output_columns_and_alignment():
     tel = pd.DataFrame({"t_s": t, "gz_pilot_g": 1.0 + 0.01 * np.sin(t)})
     out = fp.couple(tel, hm.Params(), VALID)
     assert list(out.columns) == ["t_s", "gz_pilot_g", "hr_pct", "map_pct", "bfv_pct",
-                                 "in_domain", "out_of_domain_reason"]
+                                 "in_domain", "in_domain_strict", "out_of_domain_reason"]
     assert np.array_equal(out.t_s.to_numpy(), t) and out.in_domain.all()
 
 
@@ -53,3 +53,12 @@ def test_model_artifact_round_trip(tmp_path):
     params, art, sha = fp.load_model(path)
     assert params == hm.Params() and len(sha) == 64
     assert art["validity"]["max_rate_g_per_s"] == pytest.approx(0.985 / hm.Params().ramp_s, rel=1e-3)
+
+
+def test_strict_domain_carries_history():
+    t = np.arange(0, 100, 0.5)
+    ok = np.ones(len(t), bool)
+    ok[(t >= 10) & (t < 11)] = False
+    h = fp.ood_history(t, ok, 30.0)
+    # last bad sample at 10.5 s -> affected through 40.5 s
+    assert not h[t < 10].any() and h[(t >= 10) & (t <= 40.5)].all() and not h[t > 40.5].any()
