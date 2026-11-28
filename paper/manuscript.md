@@ -111,12 +111,12 @@ A reproducible pipeline from public data to registered experiments, flight coupl
 ## References
 
 1. FAA Civil Aerospace Medical Institute. *Cerebral Blood Flow Based Computer Modeling of Gz-Induced Effects.* DOT/FAA/AM-23/6, 2023.
-2. *G-Induced Loss of Consciousness Prediction Using a Support Vector Machine.* 2024. PubMed 38158580.
-3. *From G tolerance to physiological state monitoring: mechanisms and adaptive protection.* 2026. PubMed 42558737.
+2. Ohrui N, Iino Y, Kuramoto K, Kikukawa A, Okano K, Takada K, Tsujimoto T. G-induced loss of consciousness prediction using a support vector machine. *Aerosp Med Hum Perform* 95(1):29–36, 2024. doi:10.3357/AMHP.6301.2024.
+3. Wang X, Wu H, Yang X, Wu Z, Zhao Y, Bao J, Liu Z. From G tolerance to physiological state monitoring: mechanisms and adaptive protection. *Front Physiol* 17:1883478, 2026. doi:10.3389/fphys.2026.1883478.
 4. Eke A, Mukli P, Stylianou O, Hartmann A. Two-tiered response of cardiorespiratory-cerebrovascular networks to orthostatic challenge (v1.0). PhysioNet, 2021. doi:10.13026/73w7-x881.
 5. Novak V, et al. Cerebral Vasoregulation in Diabetes (v1.0.0). PhysioNet, 2020. doi:10.13026/m40k-4758.
 6. Berndt JS, et al. JSBSim: an open-source flight dynamics model. https://github.com/JSBSim-Team/jsbsim.
 7. Qwen Team. Qwen3 technical report and model cards. https://github.com/QwenLM/Qwen3.
 8. Goldberger AL, et al. PhysioBank, PhysioToolkit, and PhysioNet. *Circulation* 101(23):e215–e220, 2000.
 
-*Bibliographic details of [2], [3], [6] and [7] must be completed before submission (see `paper/references.bib`).*
+*Details of [1], [5], [6] and [7] still need checking against the publisher record before submission (see `paper/references.bib`).*
