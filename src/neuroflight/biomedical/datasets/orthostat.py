@@ -135,3 +135,69 @@ def download(
             raise DatasetIntegrityError(f"SHA-256 mismatch for {name}")
         tmp.replace(dest)
     return root
+
+
+# ---------------------------------------------------------------------------
+# Loading
+# ---------------------------------------------------------------------------
+# The CSV header row has quoting artefacts, non-UTF-8 bytes and mislabelled
+# NIRS columns (e.g. "i5_805" where "i4_805" is meant), and data rows carry
+# 10 trailing empty fields. Column meaning is therefore taken from the
+# README column order, not from the header.
+
+NIRS_WAVELENGTHS = (850, 730, 805)  # order within each channel triplet
+CORE_COLUMNS = ("bfv_r_cm_s", "bfv_l_cm_s", "abp_mmhg", "resp_au")
+NIRS_COLUMNS = tuple(
+    f"nirs{ch:02d}_{wl}" for ch in range(1, 17) for wl in NIRS_WAVELENGTHS
+)
+COLUMNS = ("t_s",) + CORE_COLUMNS + NIRS_COLUMNS
+
+# Protocol: stand-up nominally at ~1860 s. The stand marker is identified by
+# time, because marker codes differ between subjects.
+STAND_NOMINAL_S = 1860.0
+STAND_SEARCH_WINDOW_S = (1840.0, 1885.0)
+
+
+def _check_subject(subject: str) -> str:
+    if subject not in ALL_SUBJECTS:
+        raise ValueError(f"unknown subject {subject!r}; expected one of {ALL_SUBJECTS}")
+    return subject
+
+
+def load_subject(subject: str, root: str | Path = DEFAULT_DIR) -> "pd.DataFrame":
+    """Return one subject's recording with canonical column names.
+
+    Columns: ``t_s`` (s), ``bfv_r_cm_s``/``bfv_l_cm_s`` (cm/s),
+    ``abp_mmhg`` (mmHg), ``resp_au`` (uncalibrated) and 48 raw NIRS
+    intensities ``nirsCC_WWW`` (a.u.). Samples are irregular (~3.3 Hz).
+    """
+    import pandas as pd
+
+    path = Path(root) / f"subj{_check_subject(subject)}.csv"
+    raw = pd.read_csv(path, encoding="latin-1", header=None, skiprows=1, usecols=range(53))
+    data = raw.to_numpy(dtype=float)
+    # file order: 4 core columns, 48 NIRS, Time -> reorder with time first
+    df = pd.DataFrame(
+        {"t_s": data[:, 52], **{c: data[:, i] for i, c in enumerate(CORE_COLUMNS + NIRS_COLUMNS)}},
+        columns=list(COLUMNS),
+    )
+    return df
+
+
+def load_markers(subject: str, root: str | Path = DEFAULT_DIR) -> "pd.DataFrame":
+    """Return markers as a DataFrame with ``code`` (int) and ``t_s`` (s)."""
+    import pandas as pd
+
+    path = Path(root) / f"subj{_check_subject(subject)}.marker.csv"
+    m = pd.read_csv(path, header=None, names=["code", "t_s"], skipinitialspace=True)
+    return m.astype({"code": int, "t_s": float})
+
+
+def find_stand_time(markers: "pd.DataFrame") -> float | None:
+    """Stand-up marker: the marker inside the search window closest to the
+    nominal 1860 s. Returns None when no marker falls in the window."""
+    lo, hi = STAND_SEARCH_WINDOW_S
+    cand = markers[(markers.t_s >= lo) & (markers.t_s <= hi)]
+    if cand.empty:
+        return None
+    return float(cand.t_s.iloc[(cand.t_s - STAND_NOMINAL_S).abs().argmin()])
