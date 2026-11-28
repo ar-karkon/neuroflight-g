@@ -10,6 +10,7 @@ retain their own licences. This file is not legal advice; verify before release.
 | SciPy | Runtime dependency | BSD-3-Clause | Adopted |
 | pandas | Runtime dependency | BSD-3-Clause | Adopted |
 | Pydantic | Runtime dependency | MIT | Adopted |
+| wfdb (WFDB-Python) | Runtime dependency | MIT | Adopted |
 | pytest | Development dependency | MIT | Adopted |
 
 ## Datasets
@@ -18,5 +19,5 @@ Datasets are never redistributed in this repository. Details in `data/README.md`
 
 | Dataset | Licence | Notes |
 | --- | --- | --- |
-| PhysioNet `cerebral-vasoreg-diabetes` v1.0.0, doi:10.13026/m40k-4758 (candidate, not downloaded) | CC BY 4.0 | Attribution required; commercial use allowed. |
+| PhysioNet `cerebral-vasoreg-diabetes` v1.0.0, doi:10.13026/m40k-4758 (primary dataset) | CC BY 4.0 | Attribution required; commercial use allowed. |
 | PhysioNet `cardioresp-response-orthostat` v1.0, doi:10.13026/73w7-x881 | CC BY-NC-SA 4.0 (`LICENSE.txt`); page also lists PhysioNet Contributor Review Health Data License 1.5.0 | Non-commercial. Any shared derived data must carry attribution and ShareAlike. Cite the dataset and PhysioNet in publications. |

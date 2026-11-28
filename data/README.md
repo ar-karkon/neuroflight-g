@@ -57,10 +57,12 @@ service.
    "Cerebral Vasoregulation in Diabetes") once licences are reviewed —
    assessed below.
 
-### PhysioNet `cerebral-vasoreg-diabetes` v1.0.0 (candidate, assessed 2026-11-29)
+### PhysioNet `cerebral-vasoreg-diabetes` v1.0.0 (primary dataset)
 
-Assessed from the project page, `Data_Description/*.csv`, `LICENSE.txt`
-and WFDB headers only; no signal data downloaded yet.
+Initially assessed from metadata; `description` + `tilt_day2` subsets
+(122 files, 1.4 GB) downloaded and SHA-256 verified 2026-11-29 via
+`neuroflight-data download vasoreg --accept-license`. QC report:
+`results/qc/vasoreg_tilt_qc.md`.
 
 | Field | Value |
 | --- | --- |
@@ -100,7 +102,32 @@ subjects ("empty channels not recorded"); signal quality and marker
 consistency are unknown until data are inspected; Portapress and MRI data
 were not uploaded.
 
-**Recommendation:** make `Head-up-tilt_Day2` the primary dataset for the
-medical core, keep the orthostatic dataset as a small external check, and
-download a 3-subject pilot first to validate markers and signal quality
-before fetching ≈1.7 GB.
+**Decision:** `Head-up-tilt_Day2` is the primary dataset for the medical
+core; the orthostatic dataset is kept as a small external check.
+
+**Findings after download (all 57 day-2 records inspected):**
+
+1. **Header sampling rate is wrong.** WFDB headers say 1000 Hz; the
+   dataset's channel table says 500 Hz. Only 500 Hz is consistent with
+   physiology and protocol: XQRS heart rate / study-reported tilt-baseline
+   HR has median 1.07 (n = 49; 1000 Hz would give ≈ 2.1), marker-defined
+   tilts last ≈ 308 s (protocol 5 min) and hyperventilation ≈ 180 s
+   (protocol 3 min). The loader overrides the header with 500 Hz and
+   refuses records whose header differs from 1000 Hz.
+2. **MCA BFV is stored in volts, not cm/s.** Baseline means match the
+   study's summary table with a constant factor of **41.0 cm/s per V**
+   (43/49 subjects within 40.7–41.7; the six outliers have rounded,
+   apparently hand-entered summary values). The loader applies this factor;
+   absolute BFV carries this calibration assumption, relative change does not.
+3. Finger ABP (Finapres) and end-tidal CO₂ are already in mmHg. The O₂
+   channel's units are unclear and it is not used.
+4. **Markers are partly inconsistent.** The per-subject marker table covers
+   33 subjects and gives wrong ordinals for some (implied "tilts" of
+   42–73 s). Rule fixed before modelling: accept the table's tilt ordinal
+   if the tilt lasts 280–400 s, else accept pulse 10 in records with the
+   modal 14-pulse sequence under the same duration check, else exclude.
+   Heart rate is never used for selection.
+5. **Result: first tilt identified in 37/57 records; primary analysis set
+   36 subjects (16 control, 15 DM, 5 DMOH)** with usable ABP and ≥1 BFV
+   in [−120 s, +300 s]. Independent timing check: HR rose after the
+   identified onset in 33/36.
