@@ -1,8 +1,11 @@
 """Pinned local Qwen model weights (GGUF) for CPU inference with llama.cpp.
 
-Weights are fetched from the official Qwen organisation on Hugging Face at a
-fixed revision and verified by SHA-256. They are stored under ``models/``,
-which is not committed. Licence: Apache-2.0 (per the model card).
+Weights come from the official Qwen organisation, first from Hugging Face at
+a fixed revision, then from Qwen's official ModelScope repository if the
+Hugging Face CDN is unreachable (as happened on the development network).
+Whatever the source, the file must match the SHA-256 pinned from Hugging
+Face, so the bytes are identical. Stored under ``models/`` (not committed).
+Licence: Apache-2.0 (per the model card).
 """
 
 from __future__ import annotations
@@ -34,11 +37,23 @@ def path_for(name: str, root: str | Path = DEFAULT_DIR) -> Path:
     return Path(root) / MODELS[name]["file"]
 
 
-def fetch(name: str, root: str | Path = DEFAULT_DIR, progress=None) -> Path:
+def sources(name: str) -> list[str]:
     m = MODELS[name]
-    base = f"https://huggingface.co/{m['repo']}/resolve/{m['revision']}/"
-    fetch_verified(base, {m["file"]: m["sha256"]}, Path(root), progress=progress)
-    return path_for(name, root)
+    return [f"https://huggingface.co/{m['repo']}/resolve/{m['revision']}/",
+            f"https://modelscope.cn/models/{m['repo']}/resolve/master/"]
+
+
+def fetch(name: str, root: str | Path = DEFAULT_DIR, progress=None) -> Path:
+    """Download (or verify an existing copy) with SHA-256 check; tries each source."""
+    m = MODELS[name]
+    last = None
+    for base in sources(name):
+        try:
+            fetch_verified(base, {m["file"]: m["sha256"]}, Path(root), progress=progress)
+            return path_for(name, root)
+        except OSError as e:  # network failure: try the next official source
+            last = e
+    raise last
 
 
 if __name__ == "__main__":
