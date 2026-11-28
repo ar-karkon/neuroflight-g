@@ -12,7 +12,7 @@ A research framework for coupled flight dynamics, cardiovascular and cerebral he
 
 </div>
 
-> **Project status:** Research concept. No simulation engine, trained model, validated results, or clinical prediction capability is included in this initial repository.
+> **Project status:** Early development. Phase 1 (offline JSBSim flight baseline with versioned, replayable telemetry) is implemented. No physiological model, trained model, validated results, or clinical prediction capability exists yet.
 
 ## Overview
 
@@ -97,7 +97,7 @@ These are candidate upstream dependencies, not bundled or integrated software. T
 ## Roadmap
 
 - [ ] Review literature, identify research gap and confirm dataset access.
-- [ ] Establish an offline simulation and reproducibility baseline.
+- [x] Establish an offline simulation and reproducibility baseline.
 - [ ] Implement and validate the reduced-order biomedical model.
 - [ ] Evaluate hybrid ML estimation and uncertainty.
 - [ ] Integrate a tool-grounded Qwen research agent.
@@ -106,7 +106,20 @@ These are candidate upstream dependencies, not bundled or integrated software. T
 
 ## Reproducibility and responsible use
 
-The repository is currently documentation-only. Installation instructions, implementation details, experiment configurations, and benchmarks will be added as they become available. No performance claims are made at this stage. Human research requires appropriate ethical approval, consent, data governance and specialist oversight. No human acceleration exposure is proposed as part of the initial computational work.
+Only the flight-simulation baseline is implemented; see [`docs/architecture.md`](docs/architecture.md) and [`docs/limitations.md`](docs/limitations.md). No performance claims are made at this stage.
+
+### Quick start (Linux)
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -e ".[dev]"
+neuroflight-fly --list               # approved civil scenarios
+neuroflight-fly elevator_doublet     # writes results/runs/<run_id>/
+pytest                               # unit + JSBSim integration tests
+```
+
+Each run directory contains `telemetry.csv` (SI units, schema in `src/neuroflight/core/schema.py`) and `metadata.json` (scenario, engine version, seed, git commit, SHA-256, quality report). Load it without the simulator via `neuroflight.flight.replay.load_run`. Human research requires appropriate ethical approval, consent, data governance and specialist oversight. No human acceleration exposure is proposed as part of the initial computational work.
 
 ## Contributions and licensing
 
