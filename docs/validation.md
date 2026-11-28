@@ -65,3 +65,24 @@ All models are fitted only on training subjects of each fold.
 ### What this experiment cannot show
 Validity above 1 g, in pilots, under flight motion, or for G-LOC; any
 clinical use. Finger MAP is not central pressure; BFV is velocity, not flow.
+
+### Deviations and disclosures (added 2026-11-29, before the LOSO run)
+Metrics, splits, targets, inputs and hypotheses are unchanged.
+
+1. **Design-stage exposure of the physical model.** While implementing
+   `physical`, its structure was revised after fitting it to the mean curve
+   of all 16 controls: a cardiopulmonary-reflex path (HR and resistance
+   driven by pooled volume) was added because the arterial baroreflex alone
+   could not produce the observed early HR rise before the pressure fall;
+   parameter bounds were narrowed to physiological ranges; and a
+   table-transit ramp parameter (`ramp_s`, 0.5–15 s; transit time is not
+   recorded) was added. Parameters are still refitted on training subjects
+   only in every fold, but the *structure* was chosen with all controls in
+   view, so control-LOSO results for `physical` and `hybrid` may be
+   optimistic. DM and DMOH data were not used in any design decision; the
+   out-of-domain results are free of this exposure.
+2. **Hybrid inner loop.** α is selected by inner LOSO on the residuals of
+   the physical model fitted to the whole training fold (the physical model
+   is not refitted inside the inner loop).
+3. **Interval calibration for out-of-domain cohorts** uses the controls'
+   LOSO residuals (fit on all controls, so no further inner loop exists).
