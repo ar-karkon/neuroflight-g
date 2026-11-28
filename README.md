@@ -130,9 +130,12 @@ neuroflight-data features vasoreg
 
 Each run directory contains `telemetry.csv` (SI units, schema in `src/neuroflight/core/schema.py`) and `metadata.json` (scenario, engine version, seed, git commit, SHA-256, quality report). Load it without the simulator via `neuroflight.flight.replay.load_run`. Human research requires appropriate ethical approval, consent, data governance and specialist oversight. No human acceleration exposure is proposed as part of the initial computational work.
 
-## Contributions and licensing
+## Licence and citation
 
-This project is at the research planning stage. A contribution policy and software license will be established before code is released. Upstream projects retain their respective licenses. No license is implied by this README.
+Source code, configuration and documentation: **Apache License 2.0** (`LICENSE`, `NOTICE`).
+Files derived from datasets keep their source licence (CC BY 4.0 or CC BY-NC-SA 4.0; see `NOTICE`).
+Raw datasets and model weights are not redistributed; `scripts/reproduce.sh` fetches and verifies them.
+Third-party software licences: `THIRD_PARTY_NOTICES.md`. Citation metadata: `CITATION.cff`.
 
 ---
 

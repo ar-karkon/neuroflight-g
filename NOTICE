@@ -1,0 +1,16 @@
+NeuroFlight G
+Copyright 2026 Alireza Karkon
+
+This product is licensed under the Apache License, Version 2.0 (see LICENSE).
+
+Scope of the licence: the source code, configuration and documentation in this
+repository. Files derived from third-party datasets keep the licence of their
+source data and are not relicensed:
+  - results/qc/orthostat_qc.*  — derived from PhysioNet "Two-tiered response of
+    cardiorespiratory-cerebrovascular networks to orthostatic challenge" v1.0,
+    CC BY-NC-SA 4.0 (non-commercial, ShareAlike).
+  - results/qc/vasoreg_*, results/features/*, results/experiments/exp_a*,
+    paper/figures/vasoreg_*, paper/figures/exp_a_* — derived from PhysioNet
+    "Cerebral Vasoregulation in Diabetes" v1.0.0, CC BY 4.0.
+Raw datasets and model weights are not redistributed. Third-party software
+licences are listed in THIRD_PARTY_NOTICES.md.
