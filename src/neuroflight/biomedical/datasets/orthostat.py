@@ -25,10 +25,14 @@ Raw files are never committed to Git; they live under ``data/raw/``.
 
 from __future__ import annotations
 
-import hashlib
-import time
 import urllib.request
 from pathlib import Path
+
+from neuroflight.biomedical.datasets._fetch import (  # noqa: F401  (re-exported)
+    DatasetIntegrityError,
+    fetch_verified,
+    sha256_file,
+)
 
 DATASET_SLUG = "cardioresp-response-orthostat"
 VERSION = "1.0"
@@ -69,18 +73,6 @@ SHA256 = {
 }
 
 
-class DatasetIntegrityError(RuntimeError):
-    pass
-
-
-def sha256_file(path: Path) -> str:
-    h = hashlib.sha256()
-    with open(path, "rb") as fh:
-        for chunk in iter(lambda: fh.read(1 << 20), b""):
-            h.update(chunk)
-    return h.hexdigest()
-
-
 def verify(root: str | Path = DEFAULT_DIR) -> dict[str, bool]:
     """Return {filename: hash_ok} for every pinned file present under root."""
     root = Path(root)
@@ -103,8 +95,7 @@ def download(
 
     ``accept_license=True`` must be passed explicitly: it records that the
     person running this has read and accepted the dataset licence
-    (CC BY-NC-SA 4.0 / PhysioNet terms). Existing files with a correct hash
-    are skipped; a file with a wrong hash is deleted and an error raised.
+    (CC BY-NC-SA 4.0 / PhysioNet terms).
     """
     if not accept_license:
         raise PermissionError(
@@ -113,27 +104,7 @@ def download(
             "accept_license=True (CLI: --accept-license) to download."
         )
     root = Path(root)
-    root.mkdir(parents=True, exist_ok=True)
-    for name, digest in SHA256.items():
-        dest = root / name
-        if dest.exists() and sha256_file(dest) == digest:
-            continue
-        tmp = dest.with_suffix(dest.suffix + ".part")
-        for attempt in range(1, retries + 1):
-            try:
-                with opener(BASE_URL + name, timeout=60) as resp, open(tmp, "wb") as fh:
-                    while chunk := resp.read(1 << 16):
-                        fh.write(chunk)
-                break
-            except OSError:  # URLError, SSL EOF, connection reset, timeout
-                tmp.unlink(missing_ok=True)
-                if attempt == retries:
-                    raise
-                time.sleep(backoff_s * attempt)
-        if sha256_file(tmp) != digest:
-            tmp.unlink(missing_ok=True)
-            raise DatasetIntegrityError(f"SHA-256 mismatch for {name}")
-        tmp.replace(dest)
+    fetch_verified(BASE_URL, SHA256, root, opener=opener, retries=retries, backoff_s=backoff_s)
     return root
 
 
