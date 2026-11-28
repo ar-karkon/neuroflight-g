@@ -27,3 +27,6 @@ results/runs/
 
 # Local LLM weights (licensed separately, large)
 models/
+
+# Local editor/agent settings
+.claude/
