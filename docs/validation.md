@@ -86,3 +86,42 @@ Metrics, splits, targets, inputs and hypotheses are unchanged.
    is not refitted inside the inner loop).
 3. **Interval calibration for out-of-domain cohorts** uses the controls'
    LOSO residuals (fit on all controls, so no further inner loop exists).
+
+### Results (run 2026-11-29, commit 844654f)
+Full tables: `results/experiments/exp_a_tilt_v1/report.md`; figure:
+`paper/figures/exp_a_predictions.png`.
+
+| Cohort | zero | mean_curve | static_gain | first_order | physical | hybrid |
+| --- | --- | --- | --- | --- | --- | --- |
+| Control LOSO (n=16), median RMSE | 13.08 | 11.15 | 10.99 | 10.96 | **10.91** | 12.06 |
+| DM OOD (n=15) | 13.29 | 9.86 | 9.71 | 9.73 | 9.87 | 10.07 |
+| DMOH OOD (n=5) | 14.18 | 11.88 | 11.63 | 11.86 | 11.83 | 11.83 |
+
+**Hypotheses.**
+- **H1 rejected.** `physical` beats `mean_curve` (paired diff −0.12 %-points,
+  95 % CI −0.17 to −0.06; OOD −0.09, −0.14 to −0.04) — statistically
+  reliable but practically negligible. `hybrid` is *worse* than `physical`
+  on controls (+1.20, CI −0.02 to +2.76); ridge α was selected at the top of
+  the grid (1000) in every target, i.e. the baseline covariates carry little
+  generalisable signal with 15 training subjects and the correction adds
+  variance.
+- **H2 weakly supported.** `physical` beats `static_gain` on controls
+  (−0.17, CI −0.35 to −0.00); `first_order` vs `static_gain` is not
+  significant; neither holds out of domain. Motion history matters for the
+  *shape* of the transient (visible in the figure) but contributes little to
+  a 240-s RMSE dominated by between-subject level differences.
+- **H3 not supported.** Interval coverage is 0.93 (controls), 0.92 (DM),
+  0.90 (DMOH): nominal everywhere, because intervals are wide (~53
+  %-points) — they reflect population spread and are not informative for an
+  individual.
+
+**Main finding.** Between-subject variability dominates: the best
+population model removes only ~17 % of the RMSE of predicting no change.
+The mechanistic model reproduces the population dynamics (HR rise, early
+MAP dip and recovery, ~9 % BFV fall) with interpretable parameters, but a
+subject's baseline values do not predict their individual deviation. DMOH
+subjects show the largest unexplained deviations (MAP −15 to −20 % early,
+blunted HR), which no model trained on controls captures; the hybrid
+model's lower HR error on DMOH (4.1 vs 10.7) is suggestive only (n = 5,
+overall CI includes 0). Individualisation will need subject-specific
+information beyond baseline values (see experiment A2).
