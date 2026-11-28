@@ -56,6 +56,32 @@ def test_download_rejects_corrupted_file(tmp_path, monkeypatch):
     assert not list(tmp_path.glob("*.part"))
 
 
+def test_download_retries_transient_errors(tmp_path, monkeypatch):
+    body = b"ok"
+    monkeypatch.setattr(ds, "SHA256", {"README.txt": hashlib.sha256(body).hexdigest()})
+    attempts = []
+
+    def flaky(url, timeout):
+        attempts.append(url)
+        if len(attempts) < 3:
+            raise OSError("SSL: UNEXPECTED_EOF_WHILE_READING")
+        return FakeResp(body)
+
+    ds.download(tmp_path, accept_license=True, opener=flaky, backoff_s=0)
+    assert len(attempts) == 3 and (tmp_path / "README.txt").read_bytes() == body
+
+
+def test_download_gives_up_after_retries(tmp_path, monkeypatch):
+    monkeypatch.setattr(ds, "SHA256", {"README.txt": "0" * 64})
+
+    def broken(url, timeout):
+        raise OSError("down")
+
+    with pytest.raises(OSError):
+        ds.download(tmp_path, accept_license=True, opener=broken, retries=2, backoff_s=0)
+    assert not list(tmp_path.glob("*.part"))
+
+
 def test_subject_lists():
     assert "05" not in ds.SUBJECTS and len(ds.SUBJECTS) == 9
     assert all(f"subj{s}.csv" in ds.SHA256 for s in ds.ALL_SUBJECTS)

@@ -26,6 +26,7 @@ Raw files are never committed to Git; they live under ``data/raw/``.
 from __future__ import annotations
 
 import hashlib
+import time
 import urllib.request
 from pathlib import Path
 
@@ -95,6 +96,8 @@ def download(
     *,
     accept_license: bool = False,
     opener=urllib.request.urlopen,
+    retries: int = 4,
+    backoff_s: float = 2.0,
 ) -> Path:
     """Download all v1.0 files into ``root`` and verify SHA-256.
 
@@ -116,9 +119,17 @@ def download(
         if dest.exists() and sha256_file(dest) == digest:
             continue
         tmp = dest.with_suffix(dest.suffix + ".part")
-        with opener(BASE_URL + name, timeout=60) as resp, open(tmp, "wb") as fh:
-            while chunk := resp.read(1 << 16):
-                fh.write(chunk)
+        for attempt in range(1, retries + 1):
+            try:
+                with opener(BASE_URL + name, timeout=60) as resp, open(tmp, "wb") as fh:
+                    while chunk := resp.read(1 << 16):
+                        fh.write(chunk)
+                break
+            except OSError:  # URLError, SSL EOF, connection reset, timeout
+                tmp.unlink(missing_ok=True)
+                if attempt == retries:
+                    raise
+                time.sleep(backoff_s * attempt)
         if sha256_file(tmp) != digest:
             tmp.unlink(missing_ok=True)
             raise DatasetIntegrityError(f"SHA-256 mismatch for {name}")
