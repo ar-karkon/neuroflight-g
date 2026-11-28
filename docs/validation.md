@@ -125,3 +125,33 @@ blunted HR), which no model trained on controls captures; the hybrid
 model's lower HR error on DMOH (4.1 vs 10.7) is suggestive only (n = 5,
 overall CI includes 0). Individualisation will need subject-specific
 information beyond baseline values (see experiment A2).
+
+## Experiment A2 (exploratory) — early-response calibration (`exp_a2_calibration_v1`)
+
+**Registered 2026-11-29 after experiment A results, before any A2 model
+was fitted.** Exploratory: motivated by A's finding that between-subject
+variability dominates. Config: `configs/experiments/exp_a2_calibration.toml`.
+
+**Question.** After observing the first T_cal ∈ {30, 60} s of a subject's
+tilt response, does a mechanistic prior predict the remainder (T_cal–240 s)
+better than simple data-driven adjustments of the population curve?
+(Relevance to flight: in-flight personalisation after a known, gentle load.)
+
+**Population source.** Controls: population parameters/curves from the
+other 15 controls (LOSO). DM, DMOH: from all 16 controls.
+
+**Models.**
+| id | description |
+| --- | --- |
+| `mean_curve` | population mean curve, no calibration |
+| `mean_offset` | population curve + per-target offset = mean residual over [0, T_cal) |
+| `mean_scaled` | population curve × per-target least-squares gain over [0, T_cal) |
+| `physical_population` | physical model with population parameters, no calibration |
+| `physical_individual` | physical model refitted on [0, T_cal) with a penalty pulling parameters to the population values (λ = 1 primary; 0.1 and 10 as sensitivity) |
+
+**Metric.** Per-subject RMSE of % change over [T_cal, 240), mean of the three
+targets. Primary comparison: `physical_individual` − `mean_offset` and
+− `mean_scaled`, paired bootstrap 95 % CI, per cohort and T_cal.
+
+**Hypothesis (exploratory).** H4: `physical_individual` beats both
+data-driven adjustments, more so at T_cal = 60 s.
