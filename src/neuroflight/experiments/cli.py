@@ -15,7 +15,22 @@ def main(argv: list[str] | None = None) -> int:
     a.add_argument("--out", default=None, help="default: results/experiments/<experiment id>")
     a.add_argument("--workers", type=int, default=4)
     a.add_argument("--figure", default="paper/figures/exp_a_predictions.png")
+    a2 = sub.add_parser("exp-a2", help="early-response calibration (exploratory)")
+    a2.add_argument("--config", default="configs/experiments/exp_a2_calibration.toml")
+    a2.add_argument("--out", default=None)
+    a2.add_argument("--workers", type=int, default=4)
     args = p.parse_args(argv)
+
+    if args.cmd == "exp-a2":
+        from neuroflight.ml import calibration
+
+        t0 = time.time()
+        res = calibration.run(args.config, workers=args.workers,
+                              log=lambda m: print(f"[{time.time() - t0:7.1f}s] {m}", flush=True))
+        out = args.out or f"results/experiments/{res['config']['experiment']['id']}"
+        for path in calibration.write(res, out):
+            print(f"wrote {path}")
+        return 0
 
     from neuroflight.ml import evaluation
     from neuroflight.reporting import exp_a

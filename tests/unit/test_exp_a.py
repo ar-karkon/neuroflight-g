@@ -82,3 +82,25 @@ def test_paired_bootstrap_detects_clear_difference():
     assert r["excludes_zero"] and r["ci_high"] < 0
     r0 = E.paired_bootstrap(np.random.default_rng(2).normal(0, 1, 16), 2000, 0.95, seed=1)
     assert r0["ci_low"] < r0["mean_diff"] < r0["ci_high"]
+
+
+def test_calibration_adjustments():
+    from neuroflight.ml import calibration as C
+
+    pop = np.vstack([np.full(240, 10.0), np.full(240, -5.0), np.full(240, -8.0)])
+    y = pop * 1.5 + 2.0
+    cal = T < 30
+    off = C.mean_offset(pop, y, cal)
+    assert np.allclose(off[:, 0], y[:, 0])  # constant curves: offset is exact
+    sc = C.mean_scaled(pop, pop * 1.5, cal)
+    assert np.allclose(sc, pop * 1.5)
+
+
+def test_prior_penalty_keeps_unidentified_parameters_near_prior():
+    from neuroflight.biomedical import hemodynamics as hm
+
+    prior = hm.Params()
+    y = hm.simulate(prior, T[:30], hm.step_input(0.985))
+    p, _ = hm.fit(T[:30], y, 0.985, starts=1, x0=prior, prior=prior, prior_lambda=10.0)
+    # tau_q (slow, ~30 s) is barely identifiable from 30 s: stays close to prior
+    assert abs(p.tau_q - prior.tau_q) < 5.0

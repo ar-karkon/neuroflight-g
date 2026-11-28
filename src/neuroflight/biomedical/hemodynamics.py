@@ -141,11 +141,18 @@ def fit(
     seed: int = 0,
     scale: np.ndarray | None = None,
     x0: Params | None = None,
+    prior: Params | None = None,
+    prior_lambda: float = 0.0,
 ) -> tuple[Params, float]:
     """Least-squares fit of population parameters to curves ``y`` (3, T) or
     (n_subjects, 3, T) in % change; NaNs are ignored. Each target is
     weighted by 1/scale so HR, MAP and BFV contribute comparably.
     Multiple deterministic random starts guard against local minima.
+
+    With ``prior`` and ``prior_lambda > 0`` the residual vector is extended
+    by sqrt(lambda) * (theta - prior) / (upper - lower): a Gaussian-prior /
+    ridge penalty that keeps an individual fit near population values when
+    the data (e.g. a short calibration window) do not identify a parameter.
     Returns (params, cost)."""
     from scipy.optimize import least_squares
 
@@ -156,9 +163,15 @@ def fit(
     mask = np.isfinite(target)
     gz_fn = step_input(gz_level)
 
+    pri = prior.to_array() if prior is not None else None
+    w = math.sqrt(prior_lambda) if prior is not None and prior_lambda > 0 else 0.0
+
     def resid(x):
         pred = simulate(Params.from_array(x), t, gz_fn)
-        return ((pred - target) / scale[:, None])[mask]
+        r = ((pred - target) / scale[:, None])[mask]
+        if w:
+            r = np.concatenate([r, w * (x - pri) / (UPPER - LOWER)])
+        return r
 
     rng = np.random.default_rng(seed)
     first = x0.to_array() if x0 is not None else Params().to_array()
