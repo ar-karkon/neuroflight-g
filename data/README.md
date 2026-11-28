@@ -25,7 +25,7 @@ service.
 | Sampling | all channels linearly resampled to ~3 Hz from 100 Hz |
 | Integrity | SHA-256 for every file pinned in `src/neuroflight/biomedical/datasets/orthostat.py` |
 | Code | `neuroflight-data download --accept-license`, `neuroflight-data verify` |
-| Status | Not yet downloaded (2026-11-29) |
+| Status | Downloaded and SHA-256 verified 2026-11-29; QC report in `results/qc/orthostat_qc.md` |
 
 **Consequences for the research plan (Phase 0 findings):**
 
@@ -41,5 +41,17 @@ service.
    most relevant part for RQ1 — is the least reliable.
 4. **Active stand, not tilt / not acceleration.** Validity does not extend
    to flight loads; the coupling with flight telemetry stays exploratory.
-5. Consider adding a second dataset with beat-to-beat data (e.g. PhysioNet
+5. **QC after download (rule-based, `neuroflight-data qc`): only 5 of 10
+   subjects (02, 03, 07, 08, 09) have usable ABP and BFV around the stand.**
+   01: protocol shifted, no stand marker, ABP drifts 300→25 mmHg;
+   04: ABP falls to ~28 mmHg during the stand (likely tonometer artefact);
+   05: author-excluded, left BFV ≡ 0; 06: ABP ~13–45 mmHg (calibration);
+   10: ABP flat at −95 mmHg (sensor failure). Subjects 04, 06, 10 still have
+   usable BFV.
+6. **File-format quirks handled by the loader:** header has non-UTF-8 bytes
+   and mislabelled NIRS columns (column order from the README is used);
+   rows carry 10 trailing empty fields; sampling is irregular
+   (0.29–0.54 s, ~3.3 Hz); marker codes are reused inconsistently across
+   subjects, so the stand-up is located by time (1840–1885 s).
+7. Consider adding a second dataset with beat-to-beat data (e.g. PhysioNet
    "Cerebral Vasoregulation in Diabetes") once licences are reviewed.
