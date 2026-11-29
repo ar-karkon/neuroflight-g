@@ -12,7 +12,7 @@ A research framework for coupled flight dynamics, cardiovascular and cerebral he
 
 </div>
 
-> **Project status:** Early development. Implemented: offline JSBSim flight baseline with versioned, replayable telemetry (Phase 1); verified download, QC and beat-to-beat feature extraction for two public PhysioNet datasets (Phases 0 and 2, data side). No physiological model, trained model, validated results, or clinical prediction capability exists yet.
+> **Project status:** Research prototype, all roadmap phases implemented at MVP level: flight baseline, verified physiological data pipeline, reduced-order and hybrid models with pre-registered evaluation (experiments A, A2), flight–physiology coupling with validity labels (B), supervised Qwen agents (C), ablations (D), dashboard and a manuscript draft. Results are research findings on public data — mostly negative or methodological — and carry no clinical, fitness-to-fly or G-LOC prediction capability. See `docs/validation.md`.
 
 ## Overview
 
@@ -96,13 +96,13 @@ These are candidate upstream dependencies, not bundled or integrated software. T
 
 ## Roadmap
 
-- [ ] Review literature, identify research gap and confirm dataset access. *(dataset access and QC done; literature review pending)*
+- [x] Confirm dataset access and QC; initial literature screening (`docs/literature_matrix.md`) — systematic review still pending.
 - [x] Establish an offline simulation and reproducibility baseline.
-- [ ] Implement and validate the reduced-order biomedical model.
-- [ ] Evaluate hybrid ML estimation and uncertainty.
-- [ ] Integrate a tool-grounded Qwen research agent.
-- [ ] Run controlled comparisons and ablation studies.
-- [ ] Develop research visualizations and publish documented findings.
+- [x] Implement and validate the reduced-order biomedical model (experiment A).
+- [x] Evaluate hybrid ML estimation and uncertainty (experiments A, A2).
+- [x] Integrate tool-grounded Qwen research agents behind a deterministic supervisor (experiment C).
+- [x] Run controlled comparisons and ablation studies (`docs/benchmark.md`).
+- [x] Research dashboard (`dashboard/app.py`) and manuscript draft (`paper/manuscript.md`).
 
 ## Reproducibility and responsible use
 
