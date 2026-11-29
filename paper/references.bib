@@ -1,74 +1,269 @@
-% Entries marked 'verified' were checked against NCBI E-utilities on 2026-11-29;
-% the others still need verification against the publisher record before submission.
+% References for paper/manuscript.md, in order of first citation.
+% Every entry is checked by `neuroflight-lit verify-refs`, which compares title,
+% year, venue, volume, issue, first page, first author and author count against
+% independent sources (PubMed, Europe PMC, PhysioNet landing page, bioRxiv,
+% OpenAlex, doi.org handle). The result is in docs/literature/reference_check.md.
+% The `nf_*` fields are for the verifier and are not bibliographic.
 
-@techreport{faa2023cgem,
-  author      = {{FAA Civil Aerospace Medical Institute}},
-  title       = {Cerebral Blood Flow Based Computer Modeling of Gz-Induced Effects},
-  institution = {Federal Aviation Administration},
-  number      = {DOT/FAA/AM-23/6},
-  year        = {2023},
-  url         = {https://rosap.ntl.bts.gov/view/dot/66373}
+@article{copeland2023cgem,
+  author  = {Copeland, Kyle A. and Whinnery, James E.},
+  title   = {Cerebral Blood Flow Based Computer Modeling of Gz-Induced Effects},
+  journal = {Aerospace Medicine and Human Performance},
+  volume  = {94}, number = {5}, pages = {409--414}, year = {2023},
+  doi     = {10.3357/AMHP.6179.2023}, pmid = {37069756},
+  nf_ref  = {1}
 }
 
-@article{gloc_svm_2024,
-  author  = {Ohrui, N. and Iino, Y. and Kuramoto, K. and Kikukawa, A. and Okano, K. and Takada, K. and Tsujimoto, T.},
+@article{ohrui2024gloc,
+  author  = {Ohrui, Nobuhiro and Iino, Yuji and Kuramoto, Koichiro and Kikukawa, Azusa and Okano, Koji and Takada, Kunio and Tsujimoto, Tetsuya},
   title   = {G-Induced Loss of Consciousness Prediction Using a Support Vector Machine},
   journal = {Aerospace Medicine and Human Performance},
-  volume  = {95},
-  number  = {1},
-  pages   = {29--36},
-  year    = {2024},
-  doi     = {10.3357/AMHP.6301.2024},
-  note    = {PubMed 38158580 (verified via NCBI E-utilities, 2026-11-29)}
+  volume  = {95}, number = {1}, pages = {29--36}, year = {2024},
+  doi     = {10.3357/AMHP.6301.2024}, pmid = {38158580},
+  nf_ref  = {2}
 }
 
-@article{gtolerance_review_2026,
-  author  = {Wang, X. and Wu, H. and Yang, X. and Wu, Z. and Zhao, Y. and Bao, J. and Liu, Z.},
+@inproceedings{owen2026gloc,
+  author    = {Owen, Lucas R. and Smith, Joshua B. and others},
+  title     = {Predictive Modeling of G-Induced Loss of Consciousness (GLOC) Using Physiological Data and Machine Learning},
+  booktitle = {IEEE National Aerospace and Electronics Conference (NAECON)},
+  pages     = {232--237}, year = {2026},
+  doi       = {10.1109/NAECON70028.2026.11675681},
+  nf_ref    = {3}, nf_authors = {4}
+}
+
+@article{wang2026gtolerance,
+  author  = {Wang, X and Wu, Haowen and Yang, X Y and Wu, Z W and Zhao, Yanzeng and Bao, Jiayi and Liu, Ziyu},
   title   = {From G tolerance to physiological state monitoring: mechanisms and adaptive protection},
   journal = {Frontiers in Physiology},
-  volume  = {17},
-  pages   = {1883478},
-  year    = {2026},
-  doi     = {10.3389/fphys.2026.1883478},
-  note    = {PubMed 42558737 (verified via NCBI E-utilities, 2026-11-29)}
+  volume  = {17}, pages = {1883478}, year = {2026},
+  doi     = {10.3389/fphys.2026.1883478}, pmid = {42558737},
+  nf_ref  = {4}
 }
 
 @misc{eke2021orthostat,
   author    = {Eke, Andras and Mukli, Peter and Stylianou, Orestis and Hartmann, Andras},
-  title     = {Two-tiered response of cardiorespiratory-cerebrovascular networks to orthostatic challenge (version 1.0)},
-  publisher = {PhysioNet},
-  year      = {2021},
-  doi       = {10.13026/73w7-x881}
+  title     = {Two-tiered response of cardiorespiratory-cerebrovascular networks to orthostatic challenge},
+  publisher = {PhysioNet}, note = {Version 1.0}, year = {2021},
+  doi       = {10.13026/73w7-x881},
+  url       = {https://physionet.org/content/cardioresp-response-orthostat/1.0/},
+  nf_ref    = {5}
 }
 
 @misc{novak2020vasoreg,
-  author    = {Novak, Vera},
-  title     = {Cerebral Vasoregulation in Diabetes (version 1.0.0)},
-  publisher = {PhysioNet},
-  year      = {2020},
+  author    = {Novak, Vera and Mendez, Laura},
+  title     = {Cerebral Vasoregulation in Diabetes},
+  publisher = {PhysioNet}, note = {Version 1.0.0}, year = {2020},
   doi       = {10.13026/m40k-4758},
-  note      = {Complete author list from the PhysioNet record}
+  url       = {https://physionet.org/content/cerebral-vasoreg-diabetes/1.0.0/},
+  nf_ref    = {6}
+}
+
+@article{heldt2002orthostatic,
+  author  = {Heldt, Thomas and Shim, Eun Bo and Kamm, Roger Dale and Mark, Roger G.},
+  title   = {Computational modeling of cardiovascular response to orthostatic stress},
+  journal = {Journal of Applied Physiology},
+  volume  = {92}, number = {3}, pages = {1239--1254}, year = {2002},
+  doi     = {10.1152/japplphysiol.00241.2001}, pmid = {11842064},
+  nf_ref  = {7}
+}
+
+@article{vanheusden2006gravitational,
+  author  = {van Heusden, Klaske and Gisolf, Janneke and Stok, Wim J. and Dijkstra, S. and Karemaker, John M.},
+  title   = {Mathematical modeling of gravitational effects on the circulation: importance of the time course of venous pooling and blood volume changes in the lungs},
+  journal = {American Journal of Physiology-Heart and Circulatory Physiology},
+  volume  = {291}, number = {5}, pages = {H2152--H2165}, year = {2006},
+  doi     = {10.1152/ajpheart.01268.2004}, pmid = {16632542},
+  nf_ref  = {8}
+}
+
+@article{fois2022posture,
+  author  = {Fois, Matteo and Maule, Simona Vittoria and Giudici, Marta and Valente, Matteo and Ridolfi, Luca and Scarsoglio, Stefania},
+  title   = {Cardiovascular Response to Posture Changes: Multiscale Modeling and in vivo Validation During Head-Up Tilt},
+  journal = {Frontiers in Physiology},
+  volume  = {13}, pages = {826989}, year = {2022},
+  doi     = {10.3389/fphys.2022.826989}, pmid = {35250630},
+  nf_ref  = {9}
+}
+
+@article{vandesande2026supinestand,
+  author  = {van de Sande, Joeri A. and Krzhizhanovskaya, Valeria V. and van Loon, Lex M. and van der Velde, Nathalie and van Poelgeest, Eveline Petra and Klop, Marjolein and Claassen, Jurgen A.H.R. and Hoekstra, Alfons G.},
+  title   = {A Closed-Loop Cardiovascular Model of the Supine-To-Stand Manoeuvre: Implications for Falls},
+  journal = {International Journal for Numerical Methods in Biomedical Engineering},
+  volume  = {42}, number = {8}, pages = {e70206}, year = {2026},
+  doi     = {10.1002/cnm.70206}, pmid = {42596084},
+  nf_ref  = {10}
+}
+
+@article{webb1991gtolerance,
+  author  = {Webb, J. T. and Oakley, C. J. and Meeker, L. J.},
+  title   = {Unpredictability of fighter pilot G tolerance using anthropometric and physiologic variables},
+  journal = {Aviation, Space, and Environmental Medicine},
+  volume  = {62}, number = {2}, pages = {128--135}, year = {1991},
+  pmid    = {2001208},
+  nf_ref  = {11}
+}
+
+@article{harrison2024flightphysiology,
+  author  = {Harrison, Shawn C and Clipp, Rachel B. and Mitchum, Marsha D and others},
+  title   = {Integrative physiology-coupled pilot-centered flight simulation},
+  journal = {SIMULATION},
+  volume  = {101}, number = {4}, pages = {393--410}, year = {2024},
+  doi     = {10.1177/00375497241299430},
+  nf_ref  = {12}, nf_authors = {9},
+  nf_note = {Issue year 2025; first published online 2024.}
+}
+
+@article{briggs2026cerebrlsim,
+  author  = {Briggs, Jennifer K. and Stroh, J.N. and Park, Soojin and others},
+  title   = {Towards a physics informed digital twin to predict cerebral blood flow and cerebral vascular regulation},
+  journal = {npj Digital Medicine},
+  volume  = {9}, number = {1}, pages = {428}, year = {2026},
+  doi     = {10.1038/s41746-026-02600-x}, pmid = {41942716},
+  nf_ref  = {13}, nf_authors = {11}
+}
+
+@article{thiel2026bayesian,
+  author  = {Thiel, Jan‐Niklas and Žličar, Marko and Steinseifer, Ulrich and Kirn, Borut and Neidlin, Michael},
+  title   = {Bayesian parameter inference and uncertainty-informed sensitivity analysis in a 0D cardiovascular model for intraoperative hypotension},
+  journal = {Computers in Biology and Medicine},
+  volume  = {200}, pages = {111371}, year = {2026},
+  doi     = {10.1016/j.compbiomed.2025.111371}, pmid = {41353885},
+  nf_ref  = {14},
+  nf_note = {Issue year 2026; first published online 2025.}
+}
+
+@misc{xie2026neura,
+  author    = {Xie, Jun and Wang, Jing and Wu, Xiumei and others},
+  title     = {NEURA: A proof-carrying framework for hallucination-resistant neuroimaging automation},
+  publisher = {bioRxiv}, note = {Preprint, not peer reviewed}, year = {2026},
+  doi       = {10.64898/2026.04.27.721217},
+  nf_ref    = {15}, nf_authors = {10}
+}
+
+@article{huang2026biomni,
+  author  = {Huang, Kexin and Zhang, Serena and Wang, Hanchen and others},
+  title   = {Autonomous biomedical research with an artificial intelligence agent},
+  journal = {Science},
+  volume  = {393}, number = {6813}, pages = {eadz4351}, year = {2026},
+  doi     = {10.1126/science.adz4351}, pmid = {42424436},
+  nf_ref  = {16}, nf_authors = {28}
+}
+
+@article{mandal2025afm,
+  author  = {Mandal, Indrajeet and Soni, Jitendra and Zaki, Mohd Faiz Mohammad and Smedskjær, Morten M. and Wondraczek, Katrin and Wondraczek, Lothar and Gosvami, Nitya Nand and Krishnan, N. M. Anoop},
+  title   = {Evaluating large language model agents for automation of atomic force microscopy},
+  journal = {Nature Communications},
+  volume  = {16}, number = {1}, pages = {9104}, year = {2025},
+  doi     = {10.1038/s41467-025-64105-7}, pmid = {41087366},
+  nf_ref  = {17}
+}
+
+@article{pham2026agentic,
+  author  = {Pham, Phuc and Hy, Truong-Son},
+  title   = {Evaluating agentic bioinformatics through functionality, evidence, and validation},
+  journal = {Briefings in Bioinformatics},
+  volume  = {27}, number = {6}, pages = {bbag650}, year = {2026},
+  doi     = {10.1093/bib/bbag650}, pmid = {43084574},
+  nf_ref  = {18}
+}
+
+@article{novak2006diabetes,
+  author  = {Novak, Vera and Last, David and Alsop, David C. and Abduljalil, Amir and Hu, Kun and Lepicovsky, Lukas and Cavallerano, Jerry D. and Lipsitz, Lewis Arnold},
+  title   = {Cerebral blood flow velocity and periventricular white matter hyperintensities in type 2 diabetes},
+  journal = {Diabetes Care},
+  volume  = {29}, number = {7}, pages = {1529--1534}, year = {2006},
+  doi     = {10.2337/dc06-0261}, pmid = {16801574},
+  nf_ref  = {19}
+}
+
+@article{mukli2021twotiered,
+  author  = {Mukli, Péter and Nagy, Zoltan Zsolt and Rácz, Frigyes Sámuel and Portörõ, István and Hartmann, András and Stylianou, Orestis and Debreczeni, Róbert and Bereczki, Dániel and Eke, András},
+  title   = {Two-Tiered Response of Cardiorespiratory-Cerebrovascular Network to Orthostatic Challenge},
+  journal = {Frontiers in Physiology},
+  volume  = {12}, pages = {622569}, year = {2021},
+  doi     = {10.3389/fphys.2021.622569}, pmid = {33737882},
+  nf_ref  = {20}
 }
 
 @article{goldberger2000physionet,
-  author  = {Goldberger, Ary L. and Amaral, Luis A. N. and Glass, Leon and Hausdorff, Jeffrey M. and Ivanov, Plamen Ch. and Mark, Roger G. and Mietus, Joseph E. and Moody, George B. and Peng, Chung-Kang and Stanley, H. Eugene},
+  author  = {Goldberger, Ary L. and Amaral, Luís A. Nunes and Glass, Leon and Hausdorff, Jeffrey M. and Ivanov, Plamen Ch. and Mark, Roger G. and Mietus, Joseph E. and Moody, George B and Peng, Chung-Kang and Stanley, H. Eugene},
   title   = {PhysioBank, PhysioToolkit, and PhysioNet: Components of a New Research Resource for Complex Physiologic Signals},
   journal = {Circulation},
-  volume  = {101},
-  number  = {23},
-  pages   = {e215--e220},
-  year    = {2000}
+  volume  = {101}, number = {23}, pages = {e215--e220}, year = {2000},
+  doi     = {10.1161/01.CIR.101.23.e215}, pmid = {10851218},
+  nf_ref  = {21}
 }
 
-@misc{jsbsim,
-  title = {JSBSim: An open source flight dynamics model},
-  url   = {https://github.com/JSBSim-Team/jsbsim},
-  note  = {Version 1.3.3; cite the reference manual / AIAA paper before submission}
+@article{pollard2026physionet,
+  author  = {Pollard, Tom and Moody, Benjamin and Lehman, Li-wei H. and Gow, Brian J. and Fernandes, Chrystinne Oliveira and Xie, Chen and Johnson, Alistair E. W. and Mark, Roger G. and Heldt, Thomas},
+  title   = {PhysioNet as a global platform for biomedical research},
+  journal = {Nature Health},
+  volume  = {1}, number = {8}, pages = {792--795}, year = {2026},
+  doi     = {10.1038/s44360-026-00096-z},
+  nf_ref  = {22}
 }
 
-@misc{qwen3,
-  author = {{Qwen Team}},
-  title  = {Qwen3},
-  url    = {https://github.com/QwenLM/Qwen3},
-  note   = {Qwen3-1.7B GGUF, revision 90862c4b9d2787eaed51d12237eafdfe7c5f6077}
+@article{berndt2026jsbsim,
+  author  = {Berndt, Jon S. and Coconnier, Bertrand and De Marco, Agostino and McLeod, Sean},
+  title   = {JSBSim, An Open Source Flight Dynamics Software Library},
+  journal = {Journal of Open Source Software},
+  volume  = {11}, number = {126}, pages = {11129}, year = {2026},
+  doi     = {10.21105/joss.11129},
+  nf_ref  = {23}, nf_note = {Software used: JSBSim 1.3.3 (PyPI).}
+}
+
+@misc{yang2025qwen3,
+  author  = {Yang, An and others},
+  title   = {Qwen3 Technical Report},
+  publisher = {arXiv}, year = {2025},
+  doi     = {10.48550/arXiv.2505.09388},
+  nf_ref  = {24}, nf_authors = {60},
+  nf_note = {Model used: Qwen3-1.7B GGUF Q8_0, Hugging Face revision 90862c4b9d2787eaed51d12237eafdfe7c5f6077.}
+}
+
+@article{carey2003aging,
+  author  = {Carey, Brian J. and Panerai, Ronney Bernardes and Potter, John F.},
+  title   = {Effect of aging on dynamic cerebral autoregulation during head-up tilt},
+  journal = {Stroke},
+  volume  = {34}, number = {8}, pages = {1871--1875}, year = {2003},
+  doi     = {10.1161/01.STR.0000081981.99908.F3}, pmid = {12855831},
+  nf_ref  = {25}
+}
+
+@article{zhang1998lbnp,
+  author  = {Zhang, Rong and Zuckerman, Julie H. and Levine, Benjamin D.},
+  title   = {Deterioration of cerebral autoregulation during orthostatic stress: insights from the frequency domain},
+  journal = {Journal of Applied Physiology},
+  volume  = {85}, number = {3}, pages = {1113--1122}, year = {1998},
+  doi     = {10.1152/jappl.1998.85.3.1113}, pmid = {9729590},
+  nf_ref  = {26}
+}
+
+@article{mirandahurtado2026etco2,
+  author  = {Miranda-Hurtado, Martín and Hira, Rashmin and Bourne, Kate M. and Ranada, Shaun I. and Baker, Jacquie R. and Sheldon, Robert S. and Raj, Satish R.},
+  title   = {Stroke volume reduction impairs cerebrovascular regulation through ETCO2 in postural orthostatic tachycardia syndrome},
+  journal = {Clinical Autonomic Research},
+  volume  = {36}, number = {2}, pages = {257--269}, year = {2026},
+  doi     = {10.1007/s10286-025-01181-1}, pmid = {41398115},
+  nf_ref  = {27},
+  nf_note = {Issue year 2026; first published online 2025.}
+}
+
+@article{coelho2024lightheadedness,
+  author  = {Coelho, Fernando Morgadinho Santos and Cremaschi, Renata Carvalho and Novák, Péter},
+  title   = {Cerebral blood flow and end-tidal CO2 predict lightheadedness during head-up tilt in patients with orthostatic intolerance},
+  journal = {Neurological Sciences},
+  volume  = {45}, number = {12}, pages = {5771--5778}, year = {2024},
+  doi     = {10.1007/s10072-024-07673-8}, pmid = {38980457},
+  nf_ref  = {28}
+}
+
+@article{mankovsky2003diabetes,
+  author  = {Mankovsky, Boris and Piolot, R. and Mankovsky, O. and Ziegler, Dan},
+  title   = {Impairment of cerebral autoregulation in diabetic patients with cardiovascular autonomic neuropathy and orthostatic hypotension},
+  journal = {Diabetic Medicine},
+  volume  = {20}, number = {2}, pages = {119--126}, year = {2003},
+  doi     = {10.1046/j.1464-5491.2003.00885.x}, pmid = {12581263},
+  nf_ref  = {29}
 }

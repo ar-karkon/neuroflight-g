@@ -54,7 +54,10 @@ The decisions file applies to the records in `records.csv`.
      over by PMID and title.
    * The three split records were screened anew. Two of them were included
      (L0186, L0398).
-3. **Short PubMed batch.** One T1 PubMed record was missing from the efetch batch
+3. **DOI cross-check.** After the fix, the DOIs of all 86 included records that have
+   both a PMID and a DOI were checked against Europe PMC, and all 86 matched. The
+   record IDs used in this document refer to the corrected numbering.
+4. **Short PubMed batch.** One T1 PubMed record was missing from the efetch batch
    (59 of 60 returned).
 
 ## 2. Flow (PRISMA-ScR)
@@ -97,67 +100,67 @@ primary theme.
 
 **T2: Reduced-order cardiovascular models.**
 * The lumped closed-loop model with arterial and cardiopulmonary reflexes (Heldt,
-  L0167/L0189/L0207/L0600) is the common template. Our model is a simplified member of
+  L0167/L0190/L0208/L0603) is the common template. Our model is a simplified member of
   this family.
 * Several newer models are calibrated to cohort or individual data:
   * graded HUT (L0163),
   * supine-to-stand with an individual fitting pipeline (L0166),
   * LBNP with global optimisation (L0164, L0170),
   * multiscale 1D-0D validated in vivo (L0186),
-  * individual differences by sensitivity analysis (L0179, L0248).
-* +Gz-specific models mostly address anti-G protection (L0195, L0225, L0236) and
+  * individual differences by sensitivity analysis (L0179, L0249).
+* +Gz-specific models mostly address anti-G protection (L0196, L0226, L0237) and
   centrifugation (L0172).
-* L0227 shows that the *time course* of venous pooling sets the size of the early
+* L0228 shows that the *time course* of venous pooling sets the size of the early
   pressure dip in passive tilt. This matches our pooling time constant and the
   transient MAP dip in experiment A.
 
 **T3/T4: Cerebral autoregulation and diabetes.**
-* Dynamic CA deteriorates with orthostatic stress (L0355) and with age, but only when
-  the person is upright (L0266). Our cohort is 55–75 years old, so this is a relevant
+* Dynamic CA deteriorates with orthostatic stress (L0356) and with age, but only when
+  the person is upright (L0267). Our cohort is 55–75 years old, so this is a relevant
   effect modifier.
 * End-tidal CO₂ is repeatedly identified as a mediator of the cerebral response:
-  * it mediates the stroke volume to cerebral blood flow relationship in POTS (L0291);
-  * it predicts lightheadedness (L0292);
-  * posture interacts with CO₂ (L0364, L0373);
+  * it mediates the stroke volume to cerebral blood flow relationship in POTS (L0292);
+  * it predicts lightheadedness (L0293);
+  * posture interacts with CO₂ (L0365, L0374);
   * NIRS and capnography are proposed for G-tolerance monitoring (L0129).
   This supports adding ETCO₂ as a model input, which our future-work list already
   names.
-* Diabetes with autonomic neuropathy and orthostatic hypotension impairs CA (L0261,
-  L0419, L0421, L0426, L0430, L0431). This is consistent with the blunted HR rise and
+* Diabetes with autonomic neuropathy and orthostatic hypotension impairs CA (L0262,
+  L0422, L0424, L0429, L0433, L0434). This is consistent with the blunted HR rise and
   larger early MAP fall we see in the DMOH subgroup.
-* Direct human +Gz data with TCD exist (L0321, L0337, L0403), as does an aviation
-  push-pull study (L0381). None is public.
+* Direct human +Gz data with TCD exist (L0322, L0338, L0405), as does an aviation
+  push-pull study (L0382). None is public.
 
 **T5: Hybrid and parameter estimation.**
-* Identifiability is a recurring obstacle: structural non-identifiability (L0466, L0501,
-  L0584), and the case for Bayesian inference over classical optimisation (L0461).
-* Sensitivity-based parameter selection is common (L0194, L0580, L0602).
+* Identifiability is a recurring obstacle: structural non-identifiability (L0469, L0504,
+  L0587), and the case for Bayesian inference over classical optimisation (L0464).
+* Sensitivity-based parameter selection is common (L0195, L0583, L0605).
 * This explains our A2 result: individual refits of a 14-parameter model on 30–60 s
   windows diverged in 3–4 of 36 subjects. The literature points to reduced parameter
   sets or Bayesian priors.
-* Hybrid physics-ML approaches include PINNs (L0446, L0469), NeuralFMUs (L0589) and a
-  physics-informed cerebral digital twin (CereBRLSIM, L0512). CereBRLSIM forecast
+* Hybrid physics-ML approaches include PINNs (L0449, L0472), NeuralFMUs (L0592) and a
+  physics-informed cerebral digital twin (CereBRLSIM, L0515). CereBRLSIM forecast
   cerebral blood flow in 6 neurocritical patients better than ML models; that is the
   closest cerebral analogue to our hybrid comparison.
 
 **T6: LLM agents.**
 * Tool-augmented scientific agents are now common:
-  * ChemCrow (L0612), Biomni (L0616), Virtual Lab (L0622) and CRISPR-GPT (L0635);
-  * simulation workflows: MDCrow (L0648), Foam-Agent (L0735) and L0711.
+  * ChemCrow (L0615), Biomni (L0619), Virtual Lab (L0625) and CRISPR-GPT (L0638);
+  * simulation workflows: MDCrow (L0651), Foam-Agent (L0738) and L0714.
 * The large-model evaluations report:
   * instruction deviation, and better results for multi-agent than single-agent set-ups
-    (L0620), which is the opposite of our 1.7B result;
-  * failure modes that need expert oversight (L0687);
+    (L0623), which is the opposite of our 1.7B result;
+  * failure modes that need expert oversight (L0690);
   * fluent output and successful tool calls are not enough for scientific credibility
-    (L0678).
-* **NEURA (L0621) uses a deterministic verification layer** that checks every reported
+    (L0681).
+* **NEURA (L0624) uses a deterministic verification layer** that checks every reported
   claim against tool-derived evidence before reporting. That is conceptually the same as
   our supervisor's evidence gate, so we do not claim the gate as a new idea.
-* L0633 shows that deterministic tools remove arithmetic hallucination.
+* L0636 shows that deterministic tools remove arithmetic hallucination.
 
 **T7: Flight simulation and physiology.**
-* Most work records workload or stress signals in simulators (L0782, L0822, L0831).
-* **Harrison et al. (L0785, *SIMULATION* 2024) coupled FlightGear with the Pulse
+* Most work records workload or stress signals in simulators (L0785, L0825, L0834).
+* **Harrison et al. (L0788, *SIMULATION* 2024) coupled FlightGear with the Pulse
   Physiology Engine** to recreate hypoxia from g-forces and high FiO₂. Co-simulation of
   flight and physiology is therefore **not new**. Their study is simulation-only: it is
   not validated against human data, has no subject-level evaluation or validity
@@ -171,23 +174,23 @@ reported.
 | Work | Real human data | Reduced-order CV model | Cerebral component | Flight-sim coupling | Subject-level validation + uncertainty | LLM agents | Deterministic claim check |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | CGEM (L0038) | – (literature parameters) | ✓ | ✓ | – | – | – | – |
-| Heldt et al. (L0167, L0600) | ✓ stand tests | ✓ | – | – | – | – | – |
+| Heldt et al. (L0167, L0603) | ✓ stand tests | ✓ | – | – | – | – | – |
 | Fois et al. (L0186) | ✓ HUT | ✓ 1D-0D | – | – | – | – | – |
 | van de Sande et al. (L0166) | ✓ stand | ✓ | – | – | individual fits | – | – |
 | Diaz-Artiles / Whittle (L0172, L0179) | ✓ centrifuge | ✓ | – | – | sensitivity | – | – |
-| CereBRLSIM (L0512) | ✓ ICU | ✓ | ✓ | – | ✓ n = 6 | – | – |
+| CereBRLSIM (L0515) | ✓ ICU | ✓ | ✓ | – | ✓ n = 6 | – | – |
 | Owen et al. (L0059) | ✓ centrifuge | – (ML) | – | – | leakage-controlled | – | – |
-| Harrison et al. (L0785) | – | ✓ (Pulse engine) | – | ✓ FlightGear | – | – | – |
-| NEURA (L0621) | ✓ neuroimaging | – | – | – | – | ✓ | ✓ |
-| Biomni (L0616) | ✓ | – | – | – | – | ✓ | – |
+| Harrison et al. (L0788) | – | ✓ (Pulse engine) | – | ✓ FlightGear | – | – | – |
+| NEURA (L0624) | ✓ neuroimaging | – | – | – | – | ✓ | ✓ |
+| Biomni (L0619) | ✓ | – | – | – | – | ✓ | – |
 | **NeuroFlight G** | ✓ HUT, 36 subjects | ✓ | ✓ BFV | ✓ JSBSim | ✓ LOSO + conformal | ✓ | ✓ |
 
 ## 5. Reassessment of the novelty statement
 
 * The individual components are **not** new:
   * reduced-order orthostatic models are well established;
-  * flight-physiology co-simulation exists (L0785);
-  * deterministic claim verification for LLM agents exists (L0621).
+  * flight-physiology co-simulation exists (L0788);
+  * deterministic claim verification for LLM agents exists (L0624).
 * Within the searched sources, no record combines all of the following:
   * a reduced-order cardiovascular and cerebral model;
   * evaluation on public human tilt data with subject-level splits and uncertainty;

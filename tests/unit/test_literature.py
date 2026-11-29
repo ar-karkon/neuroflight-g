@@ -61,3 +61,53 @@ def test_stage1_rules():
     assert screen.stage1({**base, "abstract": ""}, protocol) == (False, "no_abstract")
     assert screen.stage1({**base, "title": "G-LOC", "abstract": "monitoring only"},
                          protocol) == (False, "theme_terms")
+
+
+BIB = """
+@article{k1,
+  author  = {Heldt, Thomas and Shim, Eun Bo and others},
+  title   = {Computational modeling of cardiovascular response to orthostatic stress},
+  journal = {Journal of Applied Physiology},
+  volume  = {92}, number = {3}, pages = {1239--1254}, year = {2002},
+  doi     = {10.1152/japplphysiol.00241.2001}, pmid = {11842064},
+  nf_ref  = {7}, nf_authors = {4}
+}
+"""
+
+
+def test_parse_bib_and_record():
+    from neuroflight.literature import refs
+
+    (e,) = refs.parse_bib(BIB)
+    rec = refs.bib_record(e)
+    assert e["_key"] == "k1" and rec["first_page"] == "1239" and rec["n_authors"] == 4
+    assert rec["authors"] == ["Heldt, Thomas", "Shim, Eun Bo"]
+
+
+def test_compare_detects_errors_and_tolerates_online_first():
+    from neuroflight.literature import refs
+
+    rec = refs.bib_record(refs.parse_bib(BIB)[0])
+    good = {"title": "Computational modeling of cardiovascular response to orthostatic stress.",
+            "year": 2002, "venue": "Journal of applied physiology (Bethesda, Md. : 1985)",
+            "volume": "92", "issue": "3", "first_page": "1239", "first_author": "Heldt",
+            "n_authors": 4, "authors": ["Heldt T", "Shim EB", "Kamm RD", "Mark RG"]}
+    assert set(refs.compare(rec, good).values()) == {"ok"}
+    assert refs.compare(rec, {**good, "year": 2001})["year"].startswith("flag")
+    assert refs.compare(rec, {**good, "year": 1999})["year"].startswith("FAIL")
+    assert refs.compare(rec, {**good, "volume": "93"})["volume"].startswith("FAIL")
+    assert refs.compare(rec, {**good, "title": "Something else"})["title"].startswith("FAIL")
+    wrong_given = {**good, "authors": ["Heldt T", "Shim KX"]}
+    assert refs.compare(rec, wrong_given)["authors"].startswith("FAIL")
+
+
+def test_author_name_forms():
+    from neuroflight.literature.refs import _same_author
+
+    assert _same_author("Smedskjaer, Morten M.", "Morten M. Smedskjær")
+    assert _same_author("Stanley, H. Eugene", "Stanley HE")
+    assert _same_author("van Heusden, Klaske", "van Heusden K")
+    # the check works at initial level: a wrong given name with the right initial passes,
+    # which is why bib author fields are copied from the sources, not typed by hand
+    assert _same_author("Okano, Kazuhiro", "Okano K")
+    assert not _same_author("Takada, Kenji", "Tsujimoto T")

@@ -667,7 +667,7 @@ L0171,abstract,include,,T2,closed-loop compartment model with baroreflex predict
 L0172,abstract,include,,T2,21-compartment model validated for centrifugation + lower-body exercise; closest to +Gz extension
 L0173,abstract,exclude,NOT_RETRIEVABLE,T2,thesis record without abstract content
 L0174,abstract,include,,T2,comprehensive sympathetic-control model; normal vs abnormal tilt responses; identifiability (Miranda Hurtado 2024)
-L0175,abstract,exclude,DUPLICATE,T2,Heldt PhD thesis; content represented by L0167/L0189/L0207
+L0175,abstract,exclude,DUPLICATE,T2,Heldt PhD thesis; content represented by L0167/L0190/L0208
 L0176,abstract,include,,T2,open-source cardiopulmonary model of orthostatic intolerance for Mars travel (van Loon 2022)
 L0179,abstract,include,,T2,sensitivity analysis of 21-compartment model to capture individual differences under gravitational stress
 L0182,abstract,include,,T2,self-exciting time-delay sympathetic loops for HR and vascular tone; passive HUT in healthy subjects
@@ -743,7 +743,7 @@ L0603,abstract,include,,T5,Heldt 2002: gradient-based estimation of orthostatic-
 L0605,abstract,include,,T5,"metamodels for 0-D CV models: pipeline for sensitivity analysis, parameter estimation and UQ"
 L0607,abstract,include,,T5,"parameter estimation of CV-respiratory interaction model (HR, BP, respiration)"
 L0611,abstract,include,,T6,Agent-SafetyBench: benchmark of LLM-agent safety in interactive tool environments
-L0612,abstract,exclude,DUPLICATE,T6,Biomni preprint; peer-reviewed version L0616
+L0612,abstract,exclude,DUPLICATE,T6,Biomni preprint; peer-reviewed version L0619
 L0615,abstract,include,,T6,ChemCrow: LLM + 18 expert chemistry tools; tool-augmented scientific agent
 L0619,abstract,include,,T6,Biomni (Science 2026): autonomous general biomedical agent with mined action space; contrast with our restricted allowlist
 L0623,abstract,include,,T6,"AILA/AFMBench: LLM agents for AFM lab automation; frontier LLMs struggle, instruction deviation (""sleepwalking""); multi-agent > single-agent with large models — opposite direction to our small-model result"

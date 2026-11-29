@@ -3,6 +3,7 @@
     neuroflight-lit search   # query databases, deduplicate, write records.csv
     neuroflight-lit screen   # stage-1 filter; print records awaiting reviewer decisions
     neuroflight-lit report   # PRISMA-ScR flow counts -> docs/literature/prisma.json
+    neuroflight-lit verify-refs  # paper/references.bib vs PubMed/Europe PMC/OpenAlex/DOI
 """
 
 from __future__ import annotations
@@ -55,7 +56,20 @@ def main(argv: list[str] | None = None) -> int:
     sc.add_argument("--worksheet", default=str(CACHE / "worksheet.md"),
                     help="titles+abstracts of stage-1 passes for the reviewer (git-ignored)")
     sub.add_parser("report")
+    vr = sub.add_parser("verify-refs", help="check paper/references.bib against sources")
+    vr.add_argument("--bib", default="paper/references.bib")
+    vr.add_argument("--out", default=str(DOCS / "reference_check.md"))
     args = p.parse_args(argv)
+
+    if args.cmd == "verify-refs":
+        from neuroflight.literature import refs
+
+        results = refs.verify(refs.parse_bib(Path(args.bib).read_text()))
+        stamp = dt.datetime.now(dt.UTC).isoformat(timespec="seconds")
+        Path(args.out).write_text(refs.report(results, stamp))
+        print(f"wrote {args.out}")
+        return int(any(r.status == "FAIL" for r in results))
+
     protocol = _protocol(Path(args.protocol))
 
     if args.cmd == "search":
