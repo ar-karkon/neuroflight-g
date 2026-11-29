@@ -377,3 +377,31 @@ display, without changing the physics, the coupled physiology or its labels?
 | L6 | Visual check in FlightGear | Manual: the c172p in FlightGear follows the run (attitude changes during the doublet visible); recorded with a screenshot. Requires a local FlightGear installation, so it is reported as "not run" if FlightGear is absent |
 
 **Deviations** will be logged below this section.
+
+### Experiment E — deviations and results
+
+1. **Pre-trim display frame (implementation fix).** In the first run, L3 failed in all
+   four scenarios. JSBSim emitted its first FGNetFDM packet at `run_ic`, before trim, so
+   the display showed an untrimmed pitch for one frame (0.0068 rad). Every later packet
+   matched. Disabling output during initialisation then made the 60 Hz packets fall
+   half an engine step (1/120 s) between recorded samples, which is visible as the
+   aircraft's motion over 8 ms. The final implementation enables output at loop step 1,
+   so packet *k* carries the state of recorded sample *k* + 1.
+2. **Harness fix for L3 and L4.** The first harness compared the stream with telemetry
+   re-read from `telemetry.csv`. That file is rounded to 10 significant digits, so the
+   comparison showed differences of 1e-9 to 3e-8 (L4) and 1e-10 rad (L3 position) that
+   came from the rounding, not from the stream. The harness now uses the in-memory
+   telemetry the stream consumed, as the criterion's wording ("the same telemetry")
+   intends. The altitude tolerance, unspecified in the registration beyond "float64
+   precision", was set to 1e-9 m.
+3. **Result after the fixes** (`results/experiments/exp_e_live_v1/report.md`):
+   * All four scenarios pass L1–L4.
+   * Median lag is 0.13–0.15 ms, p99 ≤ 1.2 ms and maximum ≤ 4.4 ms.
+   * Packets arrive at 60.0 Hz, with the largest attitude error at float32 round-off
+     (6e-8 rad).
+   * The largest streaming-vs-offline physiology difference is 5e-10 percentage
+     points, the CSV write precision.
+   * L5: causal and centred labels agree on 97–100 % of samples (`in_domain`) and
+     96–100 % (`in_domain_strict`). In the turbulence scenario, the causal strict label
+     keeps 0 % of samples in domain against 3.7 % offline.
+   * L6 was not run: FlightGear is not installed on the evaluation host.

@@ -29,6 +29,8 @@ def main(argv: list[str] | None = None) -> int:
     cc = sub.add_parser("exp-c", help="Qwen agents vs fixed workflow")
     cc.add_argument("--config", default="configs/experiments/exp_c_agents.toml")
     cc.add_argument("--out", default="results/experiments/exp_c_agents_v1")
+    ee = sub.add_parser("exp-e", help="live loop with FlightGear display stream (real time)")
+    ee.add_argument("--out", default="results/experiments/exp_e_live_v1")
     ca = sub.add_parser("exp-c-analysis", help="secondary counts from recorded exp C runs")
     ca.add_argument("--out", default="results/experiments/exp_c_agents_v1")
     au = sub.add_parser("audit-claims", help="check every manuscript number against evidence")
@@ -36,6 +38,13 @@ def main(argv: list[str] | None = None) -> int:
     au.add_argument("--allowlist", default="paper/claims_allowlist.toml")
     au.add_argument("--report", default="docs/claims_audit.md")
     args = p.parse_args(argv)
+
+    if args.cmd == "exp-e":
+        from neuroflight.flight import exp_e
+
+        for pth in exp_e.write(exp_e.run(), args.out):
+            print(f"wrote {pth}")
+        return 0
 
     if args.cmd == "exp-c-analysis":
         from neuroflight.agents import exp_c
