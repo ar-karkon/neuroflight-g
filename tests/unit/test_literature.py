@@ -111,3 +111,38 @@ def test_author_name_forms():
     # which is why bib author fields are copied from the sources, not typed by hand
     assert _same_author("Okano, Kazuhiro", "Okano K")
     assert not _same_author("Takada, Kenji", "Tsujimoto T")
+
+
+MS = """# Title
+
+## Abstract
+We studied 36 of 57 records.
+
+## 6. Results
+
+### 6.4 Experiment C [results/x.md]
+Success was 71 % and 12.34 points; see `results/exp_c/77.md` and [12,13].
+
+## References
+1. Someone 2020. 999.
+"""
+
+
+def test_claims_extract_scopes_and_ignores_noise():
+    from neuroflight.reporting import claims
+
+    cs = claims.extract(MS)
+    assert [(c.value, c.section) for c in cs] == [("36", ""), ("57", ""), ("71", "6.4"),
+                                                  ("12.34", "6.4")]
+    assert claims.scope_for("6.4") and claims.scope_for("4.1") and claims.scope_for("") is None
+
+
+def test_claims_rounding_match():
+    from decimal import Decimal
+
+    from neuroflight.reporting.claims import _matches
+
+    ev = {Decimal("0.7083333"), Decimal("-0.1234")}
+    assert _matches("71", ev)          # fraction written as percent
+    assert _matches("0.12", ev)        # magnitude of a negative difference
+    assert not _matches("72", ev) and not _matches("0.13", ev)
