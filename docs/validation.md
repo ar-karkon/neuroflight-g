@@ -385,3 +385,12 @@ the gateway and to C2 as a third model (`exp_c2_qwen38flash`), with the same pro
 and decision rules. It is the same model family as experiment C's Qwen3-1.7B at a much
 larger scale, so it isolates the scale effect best. The GPT-5.6-Luna run was in
 progress when the model was added. No C2 result had been looked at.
+
+**Deviation (2026-11-30): C2 reduced to Qwen-3.8-Flash.** At the project owner's
+decision, the GPT-5.6-Luna and DeepSeek-V4-Flash runs were stopped. They had logged
+14 and 10 of 56 runs, of which 8 each were the fixed-workflow control. The gateway was
+slow (about 10 s per GPT call), and the scale question within the Qwen family is the one
+of interest. The partial runs are not analysed or reported as outcomes. Their configs
+stay in `configs/experiments/` so they can be re-run later. The decision was made
+without looking at any agent outcome of the stopped runs. C2's decision rules now apply
+to Qwen-3.8-Flash only.
