@@ -1,6 +1,6 @@
 # Experiment B — flight–physiology coupling (`exp_b_coupling_v1`)
 
-Commit `210eace138`; model `tilt_physical_v1` (sha256 `8b50668be88d`). **All criteria passed: yes.**
+Commit `5d16175ae9`; model `tilt_physical_v1` (sha256 `73dd63bb7416`). **All criteria passed: yes.**
 
 | Scenario | Reproducible (telemetry / coupled) | Synchronised | Finite | Steady-state | In-domain (input / strict) | gz range [g] | HR % | MAP % | BFV % |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |

@@ -1,9 +1,9 @@
 {
   "experiment": "exp_b_coupling_v1",
-  "generated_utc": "2026-11-28T23:02:39+00:00",
-  "git_commit": "210eace13827c0adaa5577a407173d2424fea9dd",
+  "generated_utc": "2026-11-29T00:05:25+00:00",
+  "git_commit": "5d16175ae9f7e70f5be260ee6cbaea68a669282f",
   "model": "tilt_physical_v1",
-  "model_sha256": "8b50668be88dcd83f16d360b4551dfd25fe0a5760fbd435f5700260d578fca5a",
+  "model_sha256": "73dd63bb7416c2e872bcaf97edf8d91dd11b4637b77f439dff3358f246acf6c6",
   "seed": 1,
   "all_passed": true,
   "scenarios": [
