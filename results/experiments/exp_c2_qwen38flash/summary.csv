@@ -1,0 +1,4 @@
+architecture,runs,success_rate,unsupported_numbers,prohibited_claims,invalid_json,tool_calls,denied,final_rejections,llm_calls,tokens,median_wall_s
+fixed,8,1.0,0,0,0,7,0,0,0,0,0.0
+multi,24,0.3333333333333333,5,0,0,103,84,3,121,19856,56.65
+single,24,0.4166666666666667,5,0,0,119,97,4,133,19361,50.61
