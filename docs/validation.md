@@ -287,3 +287,15 @@ experiment C was run, and experiments A, A2 and B were re-run.
    numerator but not the denominator of the least-squares gain; both now use
    the same finite-pair mask (no missing samples exist in the current data,
    so A2 results are unaffected by this item).
+
+### Harness amendments before the first experiment-C run (2026-11-29)
+Smoke tests on two tasks (not counted as results) showed that generic JSON
+mode let the 1.7 B model emit malformed objects (3 of 4 turns invalid) and
+run to the token limit (≈410 s per task). Before any recorded run:
+(1) decoding is constrained to the protocol's JSON Schema (llama.cpp
+grammar; keys and tool names fixed, string content free) — invalid-JSON
+counts therefore measure what remains after constraining; (2) max tokens
+per turn 700 → 400; (3) two task-agnostic rules were added to the system
+prompt: run ids must be taken from `list_approved_scenarios` rather than
+guessed, and a denied call should be corrected rather than turned into a
+refusal. The prompt and harness are frozen from this commit on.

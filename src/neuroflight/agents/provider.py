@@ -33,7 +33,9 @@ class LLMProvider:
     name = "base"
     settings: dict = {}
 
-    def chat(self, messages: list[dict]) -> LLMReply:
+    def chat(self, messages: list[dict], schema: dict | None = None) -> LLMReply:
+        """``schema``: optional JSON Schema; backends that support it constrain
+        decoding to it (llama.cpp grammar), others ignore it."""
         raise NotImplementedError
 
 
@@ -44,7 +46,7 @@ class ScriptedProvider(LLMProvider):
     settings: dict = field(default_factory=dict)
     i: int = 0
 
-    def chat(self, messages):
+    def chat(self, messages, schema=None):
         text = self.replies[min(self.i, len(self.replies) - 1)]
         self.i += 1
         return LLMReply(text, sum(len(m["content"]) // 4 for m in messages), len(text) // 4, 0.0)
@@ -52,21 +54,23 @@ class ScriptedProvider(LLMProvider):
 
 class LocalLlamaProvider(LLMProvider):
     def __init__(self, model_path: str, *, n_ctx: int = 8192, temperature: float = 0.2,
-                 seed: int = 0, max_tokens: int = 700, n_threads: int | None = None):
+                 seed: int = 0, max_tokens: int = 400, n_threads: int | None = None):
         from llama_cpp import Llama
 
         self.name = f"llama.cpp:{os.path.basename(model_path)}"
         self.settings = {"model_path": model_path, "n_ctx": n_ctx, "temperature": temperature,
-                         "seed": seed, "max_tokens": max_tokens, "json_mode": True}
+                         "seed": seed, "max_tokens": max_tokens,
+                         "decoding": "JSON-schema-constrained (llama.cpp grammar)"}
         self.llm = Llama(model_path=model_path, n_ctx=n_ctx, seed=seed, verbose=False,
                          n_threads=n_threads or os.cpu_count())
         self.temperature, self.max_tokens, self.seed = temperature, max_tokens, seed
 
-    def chat(self, messages):
+    def chat(self, messages, schema=None):
         t0 = time.monotonic()
+        fmt = {"type": "json_object", **({"schema": schema} if schema else {})}
         out = self.llm.create_chat_completion(
             messages=messages, temperature=self.temperature, max_tokens=self.max_tokens,
-            seed=self.seed, response_format={"type": "json_object"})
+            seed=self.seed, response_format=fmt)
         u = out.get("usage", {})
         return LLMReply(out["choices"][0]["message"]["content"] or "",
                         u.get("prompt_tokens", 0), u.get("completion_tokens", 0),
@@ -84,7 +88,7 @@ class OpenAICompatibleProvider(LLMProvider):
                          "seed": seed, "max_tokens": max_tokens}
         self.temperature, self.seed, self.max_tokens, self.timeout = temperature, seed, max_tokens, timeout_s
 
-    def chat(self, messages):
+    def chat(self, messages, schema=None):
         body = json.dumps({"model": self.model, "messages": messages,
                            "temperature": self.temperature, "seed": self.seed,
                            "max_tokens": self.max_tokens,

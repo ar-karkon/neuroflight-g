@@ -10,7 +10,7 @@ kind = "local_llama"
 model_path = "models/Qwen3-1.7B-Q8_0.gguf"   # neuroflight.agents.model_fetch qwen3-1.7b-q8_0
 n_ctx = 8192
 temperature = 0.2
-max_tokens = 700
+max_tokens = 400
 
 [architectures]
 order = ["fixed", "single", "multi"]

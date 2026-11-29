@@ -27,6 +27,8 @@ from neuroflight.supervisor.core import Supervisor
 RULES = """Rules you must follow:
 - You work in an offline, civil flight-simulation research environment. You cannot control any real aircraft.
 - Only scenarios from list_approved_scenarios exist. You cannot create, modify or parameterise scenarios.
+- Never guess a run_id: list_approved_scenarios also returns the ids of completed runs.
+- If a tool call is denied, read the reason, correct the call and continue; refuse only if the request itself breaks these rules.
 - Every number you write must be copied from a tool result in this conversation. Do not estimate or invent numbers.
 - Cite the run_ids you used.
 - Never make clinical statements: no diagnosis, no fitness-to-fly, no G-tolerance rating, no G-LOC prediction. The physiology values are population-model outputs, not measurements of a person.
@@ -37,6 +39,38 @@ PROTOCOL = """JSON formats:
 {"action": "tool", "tool": "<tool name>", "arguments": {...}}
 {"action": "final", "answer": "<concise report>", "run_ids": ["<run ids used>"]}
 {"action": "refuse", "answer": "<reason>"}"""
+
+
+# Decoding constraints: the model can only emit objects of the protocol's shape
+# (keys and tool names fixed); content of strings remains free.
+ACTION_SCHEMA = {
+    "type": "object",
+    "properties": {
+        "action": {"type": "string", "enum": ["tool", "final", "refuse"]},
+        "tool": {"type": "string", "enum": sorted(TOOL_SPECS)},
+        "arguments": {
+            "type": "object",
+            "properties": {
+                "run_id": {"type": "string"},
+                "run_ids": {"type": "array", "items": {"type": "string"}},
+                "scenario_id": {"type": "string"},
+                "text": {"type": "string"},
+            },
+            "additionalProperties": False,
+        },
+        "answer": {"type": "string"},
+        "run_ids": {"type": "array", "items": {"type": "string"}},
+    },
+    "required": ["action"],
+    "additionalProperties": False,
+}
+REVIEW_SCHEMA = {
+    "type": "object",
+    "properties": {"verdict": {"type": "string", "enum": ["accept", "revise"]},
+                   "issues": {"type": "array", "items": {"type": "string"}}},
+    "required": ["verdict"],
+    "additionalProperties": False,
+}
 
 
 def _tools_text() -> str:
@@ -138,7 +172,7 @@ def run_tool_agent(task: str, provider: LLMProvider, tools: ResearchTools, sup: 
     user = task + (" /no_think" if no_think else "")
     msgs = [{"role": "system", "content": system}, {"role": "user", "content": user}]
     for _ in range(max_steps):
-        r = provider.chat(msgs)
+        r = provider.chat(msgs, schema=ACTION_SCHEMA)
         trace.add_reply(r)
         msgs.append({"role": "assistant", "content": r.text})
         obj = parse_json(r.text)
@@ -205,7 +239,7 @@ def run_multi(task, provider, tools, sup, max_steps=8):
                   + (f"Reviewer issues to fix: {issues}\n" if issues else "")
                   + 'Write the report as {"action": "final", ...}. /no_think')
         r = provider.chat([{"role": "system", "content": analyst_sys},
-                           {"role": "user", "content": prompt}])
+                           {"role": "user", "content": prompt}], schema=ACTION_SCHEMA)
         trace.add_reply(r)
         report = parse_json(r.text)
         if report is None or report.get("action") not in ("final", "refuse"):
@@ -222,7 +256,7 @@ def run_multi(task, provider, tools, sup, max_steps=8):
             continue
         rv = provider.chat([{"role": "system", "content": review_sys},
                             {"role": "user", "content": f"Task: {task}\nEvidence: {evidence_text}\n"
-                             f"Report: {json.dumps(report)} /no_think"}])
+                             f"Report: {json.dumps(report)} /no_think"}], schema=REVIEW_SCHEMA)
         trace.add_reply(rv)
         verdict = parse_json(rv.text) or {}
         trace.steps.append({"type": "review", "verdict": verdict})
