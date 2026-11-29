@@ -346,3 +346,34 @@ secondary analysis (`results/experiments/exp_c_agents_v1/analysis.md`,
 `traces.json`. The manuscript number audit (`neuroflight-exp audit-claims`) found
 the error.
 
+
+## Experiment E (Phase 8): live loop with FlightGear (`exp_e_live_v1`)
+
+Pre-registered on 2026-11-30, before any live code was written.
+
+**Question.** Can an approved scenario run in real time, with FlightGear as a
+display, without changing the physics, the coupled physiology or its labels?
+
+**Design.**
+- JSBSim remains the only source of physical state. FlightGear receives JSBSim's
+  standard FGNetFDM UDP stream (`--fdm=null --native-fdm=socket,in,...`) and is never
+  read back.
+- Control inputs come only from the approved scenario. No joystick or FlightGear
+  input reaches the dynamics.
+- Physiology is computed online by a streaming version of the frozen
+  `tilt_physical_v1` model. Validity labels are computed causally, from past
+  samples only.
+
+**Acceptance criteria.** Each scenario is run live once with seed 1; L5 applies to
+`elevator_doublet` only.
+
+| ID | Criterion | Pass if |
+| --- | --- | --- |
+| L1 | Physics unchanged by pacing and streaming | Live `telemetry.csv` is byte-identical to the headless run (same scenario and seed) |
+| L2 | Real-time pacing | Median lag of sim time behind wall time ≤ 5 ms; 99th percentile ≤ 50 ms; final drift ≤ 0.1 s |
+| L3 | Display stream correct | An independent decoder of the UDP packets reproduces latitude, longitude, altitude and Euler angles of the telemetry within float32/float64 precision; packet rate within ±2 % of the configured rate; FGNetFDM version 24 |
+| L4 | Streaming physiology = offline coupling | max abs difference in HR, MAP and BFV % change ≤ 1e-9 against `couple()` on the same telemetry |
+| L5 | Causal labels vs offline labels | Reported, not a pass/fail criterion: agreement of `in_domain` and `in_domain_strict` between causal live labels and the centred offline labels |
+| L6 | Visual check in FlightGear | Manual: the c172p in FlightGear follows the run (attitude changes during the doublet visible); recorded with a screenshot. Requires a local FlightGear installation, so it is reported as "not run" if FlightGear is absent |
+
+**Deviations** will be logged below this section.
