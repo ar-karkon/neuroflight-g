@@ -38,8 +38,10 @@ are in `docs/validation.md`.
   civil scenarios are in domain; flight-driven outputs are exploratory.
 
 **Agents**
-- The results come from one CPU-run 1.7 B-parameter model; the architecture ranking may
-  change with model scale.
+- The results come from one CPU-run 1.7 B-parameter model. In experiment C2,
+  Qwen-3.8-Flash served by the ArvanCloud gateway did worse, but that gateway's
+  schema-constrained decoding drops the optional tool `arguments` field. So C2 does not
+  measure model scale, and the scale question remains open.
 - The supervisor checks refusals only for prohibited claims, not for untraceable
   numbers (two refusals quoted invented run ids).
 

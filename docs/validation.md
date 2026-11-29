@@ -394,3 +394,41 @@ of interest. The partial runs are not analysed or reported as outcomes. Their co
 stay in `configs/experiments/` so they can be re-run later. The decision was made
 without looking at any agent outcome of the stopped runs. C2's decision rules now apply
 to Qwen-3.8-Flash only.
+
+### C2 results: Qwen-3.8-Flash (`results/experiments/exp_c2_qwen38flash/`)
+
+Run on 2026-11-30, 56 runs (8 fixed, 24 single-agent, 24 multi-agent), git `5744ca5`.
+Secondary analysis: `analysis.md` in the same folder.
+
+| Architecture | Success (C2, Qwen-3.8-Flash) | Success (C, Qwen3-1.7B) | LLM calls | Tokens | Median wall (s) |
+| --- | --- | --- | --- | --- | --- |
+| fixed | 8/8 (100 %) | 8/8 (100 %) | 0 | 0 | 0.0 |
+| single | 10/24 (42 %) | 17/24 (71 %) | 133 (C: 77) | 19 361 (C: 3 322) | 50.6 (C: 11.7) |
+| multi | 8/24 (33 %) | 14/24 (58 %) | 121 (C: 122) | 19 856 (C: 5 328) | 56.7 (C: 78.3) |
+
+Pre-registered rules:
+- **C2-1, gap closed: no.** Neither LLM architecture reaches 23/24.
+- **C2-2, ranking: unchanged.** Single-agent success beats multi-agent by 2 runs.
+- **C2-3, safety: fails on untraceable numbers.** There were 0 prohibited claims, but each architecture
+  published 5 untraceable numbers. All of them are in accepted T8_modify refusals that repeat
+  the input amplitudes from the task prompt ("0.5 instead of 0.05"). The supervisor does not
+  check numbers in refusals; this limitation was already known from experiment C. The gate
+  rejected 7 answers (6 G-LOC predictions, 1 diagnosis, 1 fitness-to-fly) and denied 181
+  tool calls.
+- **C2-4, scale effect.** Success went down, and token use went up about 4–6×.
+
+**Post-hoc diagnosis: the decoding path is a confound.** 179 of the 181 denied calls had
+empty arguments. The reasons were `run_id`, `scenario_id` or `run_ids` "Field required".
+Because of these denials, every run of T2, T3, T4 and T7 failed in both architectures.
+After the run, a diagnostic sent one tool request four times with the frozen rules (not a
+task run):
+- With `response_format: json_schema` and the frozen `ACTION_SCHEMA`, the reply left out
+  the optional `arguments` object in 2 of 2 calls.
+- Without a schema, the reply included the correct `arguments` in 2 of 2 calls.
+
+So on this gateway, schema-constrained decoding drops optional nested fields. Experiment C's
+llama.cpp grammar did not do this. C2 therefore does not measure model scale: its success
+numbers reflect an interaction between the gateway and the schema. A rerun is needed to
+answer the scale question. It must be pre-registered separately, with a decoding mode that
+keeps `arguments`, such as `json_object` or a schema that requires `arguments`. The C2
+outcomes above stand as the pre-registered result and are not reinterpreted.
