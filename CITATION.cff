@@ -1,0 +1,44 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below, together with the datasets it uses."
+title: "NeuroFlight G: a hybrid cardiovascular and cerebral hemodynamics research framework integrating flight simulation and language-model agents"
+authors:
+  - family-names: Karkon
+    given-names: Alireza
+version: 0.1.0.dev0
+date-released: 2026-11-29
+license: Apache-2.0
+repository-code: "https://github.com/ar-karkon/neuroflight-g"
+keywords:
+  - flight dynamics
+  - cerebral hemodynamics
+  - orthostatic response
+  - reduced-order model
+  - language-model agents
+references:
+  - type: dataset
+    title: "Cerebral Vasoregulation in Diabetes (version 1.0.0)"
+    authors:
+      - family-names: Novak
+        given-names: Vera
+    doi: 10.13026/m40k-4758
+    publisher:
+      name: PhysioNet
+    year: 2020
+  - type: dataset
+    title: "Two-tiered response of cardiorespiratory-cerebrovascular networks to orthostatic challenge (version 1.0)"
+    authors:
+      - family-names: Eke
+        given-names: Andras
+      - family-names: Mukli
+        given-names: Peter
+      - family-names: Stylianou
+        given-names: Orestis
+      - family-names: Hartmann
+        given-names: Andras
+    doi: 10.13026/73w7-x881
+    publisher:
+      name: PhysioNet
+    year: 2021
+  - type: software
+    title: JSBSim
+    url: "https://github.com/JSBSim-Team/jsbsim"

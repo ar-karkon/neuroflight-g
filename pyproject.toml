@@ -1,5 +1,5 @@
 [build-system]
-requires = ["setuptools>=69", "wheel"]
+requires = ["setuptools>=77", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [project]
@@ -7,6 +7,8 @@ name = "neuroflight-g"
 version = "0.1.0.dev0"
 description = "Research framework for coupled civil flight simulation and reduced-order cardiovascular/cerebral hemodynamics (offline research only)."
 readme = "README.md"
+license = "Apache-2.0"
+license-files = ["LICENSE", "NOTICE"]
 requires-python = ">=3.11"
 dependencies = [
     "jsbsim>=1.2,<2",
@@ -20,10 +22,13 @@ dependencies = [
 [project.optional-dependencies]
 dev = ["pytest>=8"]
 plot = ["matplotlib>=3.8"]
+agents = ["llama-cpp-python==0.3.38"]
+dashboard = ["streamlit>=1.30", "plotly>=5.18", "matplotlib>=3.8"]  # local Qwen inference (compiles llama.cpp)
 
 [project.scripts]
 neuroflight-fly = "neuroflight.flight.cli:main"
 neuroflight-data = "neuroflight.biomedical.datasets.cli:main"
+neuroflight-exp = "neuroflight.experiments.cli:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]

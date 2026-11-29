@@ -1,0 +1,24 @@
+# Experiment A2 (exploratory) — subject-specific calibration from the early
+# tilt response. Registered before any A2 model was fitted; see docs/validation.md.
+
+[experiment]
+id = "exp_a2_calibration_v1"
+base_config = "configs/experiments/exp_a_tilt.toml"
+seed = 20261129
+
+[task]
+calibration_s = [30.0, 60.0]   # observe [0, T_cal) of the test subject
+evaluate_to_s = 240.0          # predict and score [T_cal, 240)
+
+[models]
+order = ["mean_curve", "mean_offset", "mean_scaled", "physical_population", "physical_individual"]
+
+[physical_individual]
+# Penalised least squares on the calibration window: residuals plus
+# sqrt(lambda) * (theta - theta_population) / (upper - lower).
+prior_lambda_primary = 1.0
+prior_lambda_sensitivity = [0.1, 10.0]
+
+[statistics]
+bootstrap_resamples = 10000
+ci = 0.95

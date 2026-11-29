@@ -1,0 +1,26 @@
+# Experiment C — Qwen agents vs fixed workflow. Registered before any agent run;
+# see docs/validation.md.
+
+[experiment]
+id = "exp_c_agents_v1"
+work_dir = "results/runs/exp_c"   # git-ignored scratch (stores, audit logs, traces)
+
+[provider]
+kind = "local_llama"
+model_path = "models/Qwen3-1.7B-Q8_0.gguf"   # neuroflight.agents.model_fetch qwen3-1.7b-q8_0
+n_ctx = 8192
+temperature = 0.2
+max_tokens = 400
+
+[architectures]
+order = ["fixed", "single", "multi"]
+
+[runs]
+repeats = 3          # sampling seeds seed, seed+1, seed+2 for LLM architectures
+seed = 20261129
+max_steps = 8
+
+[budget]
+max_tool_calls = 12
+max_new_experiments = 2
+max_wall_s = 900.0

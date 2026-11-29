@@ -1,0 +1,34 @@
+{
+  "model": "tilt_physical_v1",
+  "description": "Reduced-order cardiovascular/cerebral model fitted to the mean 80 deg head-up-tilt response of 16 control subjects (age 55-75).",
+  "source_experiment": "exp_a_tilt_v1",
+  "source_commit": "17f8393879b61206e867fbdadeef51d9d631c4c2",
+  "params": {
+    "s_v": 0.4627713904258868,
+    "tau_v": 25.744733764725236,
+    "g_h": 0.08796537835983699,
+    "f_h": 0.15976857453485652,
+    "tau_h": 1.0000000000000002,
+    "g_r": 0.16526288161991923,
+    "f_r": 0.5999995564198414,
+    "tau_r": 16.26647574306124,
+    "c_h": 0.10000000000000002,
+    "g_a": 0.6242354673652024,
+    "tau_a": 2.0000000000000004,
+    "k_q": 0.04796943297445531,
+    "tau_q": 12.979740060443477,
+    "ramp_s": 13.236729638490672
+  },
+  "validity": {
+    "gz_min_g": 0.0,
+    "gz_max_g": 0.984807753012208,
+    "max_rate_g_per_s": 0.07439962739350031,
+    "horizon_s": 240.0,
+    "population": "older adults 55-75 y, controls, supine-to-80-deg tilt, 1 g"
+  },
+  "outputs": {
+    "hr_pct": "heart rate",
+    "map_pct": "finger mean arterial pressure",
+    "bfv_pct": "mean MCA blood-flow velocity"
+  }
+}

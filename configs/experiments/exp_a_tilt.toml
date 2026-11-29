@@ -1,0 +1,43 @@
+# Experiment A — reduced-order and hybrid models of the tilt response.
+# Registered before any model was fitted; see docs/validation.md.
+# Changing a value here after results exist requires a new experiment id.
+
+[experiment]
+id = "exp_a_tilt_v1"
+dataset = "cerebral-vasoreg-diabetes v1.0.0, day-2 80 deg head-up tilt"
+qc_report = "results/qc/vasoreg_tilt_qc.json"
+processed_dir = "data/processed/vasoreg_tilt"
+seed = 20261129
+
+[task]
+# Targets: % change from each subject's own baseline mean over [-60, 0) s.
+targets = ["hr_bpm", "map_mmhg", "bfv_mean_cm_s"]
+baseline_s = [-60.0, 0.0]
+# Evaluation horizon: tilt onset to +240 s (all primary tilts last >= 291 s).
+horizon_s = [0.0, 240.0]
+early_s = [0.0, 30.0]
+grid_hz = 1.0
+# Model inputs available at prediction time: the hydrostatic input gz_body_g(t)
+# and the subject's baseline values (HR, MAP, BFV, end-tidal CO2). No
+# post-onset measurement of the subject is used as an input.
+
+[split]
+train_group = "Control"
+primary = "leave_one_subject_out"   # over the 16 controls
+ood_groups = ["DM", "DMOH"]          # trained on all controls, tested once
+
+[models]
+order = ["zero", "mean_curve", "static_gain", "first_order", "physical", "hybrid"]
+
+[hybrid]
+ridge_alphas = [0.1, 1.0, 10.0, 100.0, 1000.0]  # chosen by inner leave-one-subject-out
+basis_tau_s = [5.0, 30.0, 120.0]
+covariates = ["hr_bpm", "map_mmhg", "bfv_mean_cm_s", "etco2_mmhg"]
+
+[uncertainty]
+nominal_coverage = 0.9
+method = "inner_loso_residual_quantile"  # per variable and time step
+
+[statistics]
+bootstrap_resamples = 10000
+ci = 0.95

@@ -1,0 +1,49 @@
+t_cal_s,cohort,model,n,rmse_median,rmse_q1,rmse_q3,rmse_hr_bpm,rmse_map_mmhg,rmse_bfv_mean_cm_s
+30.0000,Control (LOSO pop.),mean_curve,16,10.9606,8.7796,14.4310,10.6639,8.8014,11.6299
+30.0000,Control (LOSO pop.),mean_offset,16,9.4590,8.0278,11.2395,10.2179,6.7463,11.3474
+30.0000,Control (LOSO pop.),mean_scaled,16,10.7731,8.1302,12.1059,9.9676,8.4649,11.0989
+30.0000,Control (LOSO pop.),physical_individual,16,11.8800,9.2375,14.7115,11.1924,7.7657,15.3021
+30.0000,Control (LOSO pop.),physical_individual_guarded,16,11.8800,9.2375,14.7115,11.1924,7.7657,15.3021
+30.0000,Control (LOSO pop.),physical_individual_l0.1,16,13.0683,9.2992,16.4341,11.9234,7.9003,15.3369
+30.0000,Control (LOSO pop.),physical_individual_l10,16,9.7160,8.4468,13.3799,10.6045,7.5406,11.3065
+30.0000,Control (LOSO pop.),physical_population,16,10.8379,8.6678,14.3793,10.5247,8.7956,11.6501
+30.0000,DM (pop. = controls),mean_curve,15,9.9040,8.0212,11.6813,6.5713,12.1269,8.4047
+30.0000,DM (pop. = controls),mean_offset,15,8.3041,7.3242,10.4060,6.1557,11.0800,8.3177
+30.0000,DM (pop. = controls),mean_scaled,15,9.1487,7.4799,11.6013,5.7914,11.8767,9.1632
+30.0000,DM (pop. = controls),physical_individual,15,12.5440,9.1624,18.8973,8.3649,16.8489,13.9249
+30.0000,DM (pop. = controls),physical_individual_guarded,15,12.3058,9.0609,15.4037,7.5302,10.6013,12.1755
+30.0000,DM (pop. = controls),physical_individual_l0.1,15,12.1857,10.7383,18.4147,8.9194,14.6042,15.0605
+30.0000,DM (pop. = controls),physical_individual_l10,15,12.2870,8.3760,15.9560,8.9116,14.7269,10.4478
+30.0000,DM (pop. = controls),physical_population,15,9.7596,7.8934,11.5706,6.4139,12.1378,8.2811
+30.0000,DMOH (pop. = controls),mean_curve,5,12.0189,7.4952,15.4078,11.4274,10.1070,10.9717
+30.0000,DMOH (pop. = controls),mean_offset,5,9.4386,8.6465,10.7114,7.8402,10.2399,6.1520
+30.0000,DMOH (pop. = controls),mean_scaled,5,7.0780,7.0674,10.7207,3.2472,11.6516,6.3036
+30.0000,DMOH (pop. = controls),physical_individual,5,11.6659,5.9173,12.3267,3.9631,5.1404,8.8082
+30.0000,DMOH (pop. = controls),physical_individual_guarded,5,11.6659,5.9173,12.3267,3.9631,5.1404,8.8082
+30.0000,DMOH (pop. = controls),physical_individual_l0.1,5,11.6703,5.9207,12.3258,3.9655,5.1140,8.8152
+30.0000,DMOH (pop. = controls),physical_individual_l10,5,9.0365,6.5891,10.9222,3.9406,7.7951,8.7401
+30.0000,DMOH (pop. = controls),physical_population,5,11.9915,7.2685,15.2964,11.3664,10.0418,10.6580
+60.0000,Control (LOSO pop.),mean_curve,16,11.0834,9.2944,14.7996,11.0906,8.9684,10.9219
+60.0000,Control (LOSO pop.),mean_offset,16,9.1046,7.4088,10.7356,9.4617,6.3446,11.1985
+60.0000,Control (LOSO pop.),mean_scaled,16,9.9508,7.9952,11.3297,9.1036,8.8345,10.6752
+60.0000,Control (LOSO pop.),physical_individual,16,9.8277,8.4422,13.0332,9.9965,7.3125,11.4952
+60.0000,Control (LOSO pop.),physical_individual_guarded,16,9.8277,8.4422,13.0332,9.9965,6.2244,10.6916
+60.0000,Control (LOSO pop.),physical_individual_l0.1,16,9.8012,8.3439,13.1388,9.6402,7.3366,11.7686
+60.0000,Control (LOSO pop.),physical_individual_l10,16,9.8225,8.2588,13.0070,11.2065,7.3532,11.2492
+60.0000,Control (LOSO pop.),physical_population,16,10.9006,9.1539,14.7278,10.8441,8.9528,10.6657
+60.0000,DM (pop. = controls),mean_curve,15,9.9912,7.9422,11.6946,6.8633,11.2555,8.5387
+60.0000,DM (pop. = controls),mean_offset,15,7.8630,6.5678,9.1947,5.5795,8.9169,7.9388
+60.0000,DM (pop. = controls),mean_scaled,15,8.7811,7.7995,9.9518,4.8209,11.1535,8.0812
+60.0000,DM (pop. = controls),physical_individual,15,10.4509,6.2618,15.1285,6.7028,14.1939,8.4270
+60.0000,DM (pop. = controls),physical_individual_guarded,15,9.2124,6.2618,11.1192,6.7028,7.7025,8.4270
+60.0000,DM (pop. = controls),physical_individual_l0.1,15,10.6837,6.3043,15.2616,6.8365,14.2082,8.4307
+60.0000,DM (pop. = controls),physical_individual_l10,15,8.2248,6.1372,11.3752,4.9394,11.3524,8.4370
+60.0000,DM (pop. = controls),physical_population,15,9.8563,7.8315,11.6266,6.6878,11.3695,8.2684
+60.0000,DMOH (pop. = controls),mean_curve,5,12.1489,7.6198,13.0946,12.0443,10.3340,11.3156
+60.0000,DMOH (pop. = controls),mean_offset,5,7.8358,6.7563,10.0604,6.6961,8.6682,6.2451
+60.0000,DMOH (pop. = controls),mean_scaled,5,7.9353,6.7942,11.8771,3.1791,10.7519,6.4515
+60.0000,DMOH (pop. = controls),physical_individual,5,6.9356,6.7690,12.4349,2.2109,10.7178,7.8781
+60.0000,DMOH (pop. = controls),physical_individual_guarded,5,6.9356,6.7690,12.4349,2.2109,10.7178,7.8781
+60.0000,DMOH (pop. = controls),physical_individual_l0.1,5,6.9453,6.7869,12.4158,2.2095,10.7666,7.8598
+60.0000,DMOH (pop. = controls),physical_individual_l10,5,6.7343,6.6809,11.7212,2.0896,10.0334,7.9198
+60.0000,DMOH (pop. = controls),physical_population,5,12.0674,7.3649,13.0030,11.8568,10.2051,10.9576

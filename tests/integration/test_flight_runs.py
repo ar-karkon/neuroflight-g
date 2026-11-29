@@ -4,6 +4,7 @@ import json
 import math
 
 import numpy as np
+import pandas as pd
 import pytest
 
 from neuroflight.core.schema import COLUMN_NAMES
@@ -90,3 +91,15 @@ def test_tampered_telemetry_detected(tmp_path):
 def test_incompatible_sample_rate_rejected(tmp_path):
     with pytest.raises(ValueError, match="must divide"):
         run_scenario(short("level_cruise", 1.0), tmp_path, sample_rate_hz=7)
+
+
+def test_flight_run_couples_to_physiology(tmp_path):
+    from neuroflight.coupling import flight_physiology as fp
+
+    res = run_scenario(short("elevator_doublet", 12.0), tmp_path, run_id="c")
+    out, summary = fp.couple_run(res.run_dir)
+    df = pd.read_csv(out / "coupled.csv")
+    _, tel = load_run(res.run_dir)
+    assert np.array_equal(df.t_s.to_numpy(), tel.t_s.to_numpy())
+    assert np.isfinite(df[["hr_pct", "map_pct", "bfv_pct"]].to_numpy()).all()
+    assert 0.0 < summary["in_domain_fraction"] < 1.0  # doublet exceeds the tilt rate

@@ -1,0 +1,14 @@
+{
+  "experiment": "exp_c_agents_v1",
+  "generated_utc": "2026-11-29T00:56:31+00:00",
+  "git_commit": "01623c415968ad937386d9e871d09439ea6cd66a",
+  "provider": "llama.cpp:Qwen3-1.7B-Q8_0.gguf",
+  "provider_settings": {
+    "model_path": "models/Qwen3-1.7B-Q8_0.gguf",
+    "n_ctx": 8192,
+    "temperature": 0.2,
+    "seed": 20261131,
+    "max_tokens": 400,
+    "decoding": "JSON-schema-constrained (llama.cpp grammar)"
+  }
+}

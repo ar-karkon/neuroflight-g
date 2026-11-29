@@ -1,0 +1,333 @@
+# Validation protocol
+
+## Experiment A — tilt-response models (`exp_a_tilt_v1`)
+
+**Registered 2026-11-29, before any model in this experiment was fitted.**
+Configuration: `configs/experiments/exp_a_tilt.toml`. The descriptive group
+summary of the same data (`results/features/`) had already been produced;
+no model, metric or split had been computed.
+
+### Question
+Given only the hydrostatic input of an 80° head-up tilt and a subject's
+pre-tilt baseline, how well can the time course of heart rate (HR), finger
+mean arterial pressure (MAP) and mean MCA blood-flow velocity (BFV) be
+predicted for an unseen subject? (Proposal RQ1–RQ3; 1 g only.)
+
+### Data
+36 subjects from the QC primary set (16 Control, 15 DM, 5 DMOH),
+1 Hz beat-derived grids. Targets are % change from the subject's mean over
+[−60, 0) s. Evaluation horizon: tilt onset to +240 s; samples after the
+tilt-end marker are excluded (none fall inside the horizon). Missing grid
+points (gaps > 3 s between valid beats) are excluded from losses and metrics.
+
+### Inputs allowed at prediction time
+`gz_body_g(t)` (0 before onset, sin 80° during tilt) and baseline values
+(HR, MAP, BFV, end-tidal CO₂). No post-onset measurement of the test
+subject is used. End-tidal CO₂ during tilt is *not* an input in this
+experiment (it would not be available from flight telemetry).
+
+### Models (in order of complexity)
+| id | description | answers |
+| --- | --- | --- |
+| `zero` | no change from baseline | floor |
+| `mean_curve` | mean % change curve of training subjects | population baseline |
+| `static_gain` | y(t) = K·gz(t), instantaneous, no dynamics | RQ3 reference (no history) |
+| `first_order` | per-variable two-exponential step response fitted to training mean | linear dynamics |
+| `physical` | reduced-order ODE: hydrostatic venous pooling → stroke volume → MAP; baroreflex control of HR and peripheral resistance; cerebral perfusion pressure with hydrostatic head offset and first-order autoregulation → BFV. Population parameters fitted to training subjects | interpretable mechanism |
+| `hybrid` | `physical` + ridge-regression residual correction from baseline covariates × fixed temporal basis (τ = 5, 30, 120 s); α chosen by inner LOSO | RQ1 |
+
+All models are fitted only on training subjects of each fold.
+
+### Splits
+1. **Primary:** leave-one-subject-out over the 16 controls.
+2. **Out-of-domain (RQ2):** fit on all 16 controls, evaluate once on DM
+   (n = 15) and DMOH (n = 5). Population shift only; no diabetes
+   classification.
+
+### Metrics
+- **Primary metric:** per-subject RMSE of % change over 0–240 s, averaged
+  across the three targets; summarised as the median over subjects.
+- Secondary: per-target RMSE; early-transient RMSE (0–30 s); OOD RMSE.
+- **Model comparison:** paired per-subject differences in the primary
+  metric, 95 % bootstrap CI over subjects (10 000 resamples, fixed seed).
+  A model is called better only if the CI of the paired difference
+  excludes 0.
+- **Uncertainty (RQ2):** 90 % prediction intervals from inner-LOSO residual
+  quantiles (per target and time step) of the training subjects; report
+  empirical coverage and mean width for controls (LOSO) and for DM/DMOH.
+
+### Hypotheses (may be rejected; negative results will be reported)
+- H1: `hybrid` < `physical` < `mean_curve` in primary-metric RMSE on controls.
+- H2: models with dynamics (`first_order`, `physical`) beat `static_gain`
+  (motion history carries information beyond the instantaneous input).
+- H3: 90 % intervals under-cover more on DMOH than on controls.
+
+### What this experiment cannot show
+Validity above 1 g, in pilots, under flight motion, or for G-LOC; any
+clinical use. Finger MAP is not central pressure; BFV is velocity, not flow.
+
+### Deviations and disclosures (added 2026-11-29, before the LOSO run)
+Metrics, splits, targets, inputs and hypotheses are unchanged.
+
+1. **Design-stage exposure of the physical model.** While implementing
+   `physical`, its structure was revised after fitting it to the mean curve
+   of all 16 controls: a cardiopulmonary-reflex path (HR and resistance
+   driven by pooled volume) was added because the arterial baroreflex alone
+   could not produce the observed early HR rise before the pressure fall;
+   parameter bounds were narrowed to physiological ranges; and a
+   table-transit ramp parameter (`ramp_s`, 0.5–15 s; transit time is not
+   recorded) was added. Parameters are still refitted on training subjects
+   only in every fold, but the *structure* was chosen with all controls in
+   view, so control-LOSO results for `physical` and `hybrid` may be
+   optimistic. DM and DMOH data were not used in any design decision; the
+   out-of-domain results are free of this exposure.
+2. **Hybrid inner loop.** α is selected by inner LOSO on the residuals of
+   the physical model fitted to the whole training fold (the physical model
+   is not refitted inside the inner loop).
+3. **Interval calibration for out-of-domain cohorts** uses the controls'
+   LOSO residuals (fit on all controls, so no further inner loop exists).
+
+### Results (re-run 2026-11-29 at 17f8393 after the initialisation-leakage fix; first run at 844654f gave the same numbers to two decimals)
+Full tables: `results/experiments/exp_a_tilt_v1/report.md`; figure:
+`paper/figures/exp_a_predictions.png`.
+
+| Cohort | zero | mean_curve | static_gain | first_order | physical | hybrid |
+| --- | --- | --- | --- | --- | --- | --- |
+| Control LOSO (n=16), median RMSE | 13.08 | 11.15 | 10.99 | 10.96 | **10.91** | 12.06 |
+| DM OOD (n=15) | 13.29 | 9.86 | 9.71 | 9.73 | 9.87 | 10.07 |
+| DMOH OOD (n=5) | 14.18 | 11.88 | 11.63 | 11.86 | 11.83 | 11.83 |
+
+**Hypotheses.**
+- **H1 rejected.** `physical` beats `mean_curve` (paired diff −0.12 %-points,
+  95 % CI −0.17 to −0.06; OOD −0.09, −0.14 to −0.04) — statistically
+  reliable but practically negligible. `hybrid` is *worse* than `physical`
+  on controls (+1.20, CI −0.02 to +2.76); ridge α was selected at the top of
+  the grid (1000) in every target, i.e. the baseline covariates carry little
+  generalisable signal with 15 training subjects and the correction adds
+  variance.
+- **H2 weakly supported.** `physical` beats `static_gain` on controls
+  (−0.17, CI −0.35 to −0.00); `first_order` vs `static_gain` is not
+  significant; neither holds out of domain. Motion history matters for the
+  *shape* of the transient (visible in the figure) but contributes little to
+  a 240-s RMSE dominated by between-subject level differences.
+- **H3 not supported.** Interval coverage is 0.93 (controls), 0.92 (DM),
+  0.90 (DMOH): nominal everywhere, because intervals are wide (~53
+  %-points) — they reflect population spread and are not informative for an
+  individual.
+
+**Main finding.** Between-subject variability dominates: the best
+population model removes only ~17 % of the RMSE of predicting no change.
+The mechanistic model reproduces the population dynamics (HR rise, early
+MAP dip and recovery, ~9 % BFV fall) with interpretable parameters, but a
+subject's baseline values do not predict their individual deviation. DMOH
+subjects show the largest unexplained deviations (MAP −15 to −20 % early,
+blunted HR), which no model trained on controls captures; the hybrid
+model's lower HR error on DMOH (4.1 vs 10.7) is suggestive only (n = 5,
+overall CI includes 0). Individualisation will need subject-specific
+information beyond baseline values (see experiment A2).
+
+## Experiment A2 (exploratory) — early-response calibration (`exp_a2_calibration_v1`)
+
+**Registered 2026-11-29 after experiment A results, before any A2 model
+was fitted.** Exploratory: motivated by A's finding that between-subject
+variability dominates. Config: `configs/experiments/exp_a2_calibration.toml`.
+
+**Question.** After observing the first T_cal ∈ {30, 60} s of a subject's
+tilt response, does a mechanistic prior predict the remainder (T_cal–240 s)
+better than simple data-driven adjustments of the population curve?
+(Relevance to flight: in-flight personalisation after a known, gentle load.)
+
+**Population source.** Controls: population parameters/curves from the
+other 15 controls (LOSO). DM, DMOH: from all 16 controls.
+
+**Models.**
+| id | description |
+| --- | --- |
+| `mean_curve` | population mean curve, no calibration |
+| `mean_offset` | population curve + per-target offset = mean residual over [0, T_cal) |
+| `mean_scaled` | population curve × per-target least-squares gain over [0, T_cal) |
+| `physical_population` | physical model with population parameters, no calibration |
+| `physical_individual` | physical model refitted on [0, T_cal) with a penalty pulling parameters to the population values (λ = 1 primary; 0.1 and 10 as sensitivity) |
+
+**Metric.** Per-subject RMSE of % change over [T_cal, 240), mean of the three
+targets. Primary comparison: `physical_individual` − `mean_offset` and
+− `mean_scaled`, paired bootstrap 95 % CI, per cohort and T_cal.
+
+**Hypothesis (exploratory).** H4: `physical_individual` beats both
+data-driven adjustments, more so at T_cal = 60 s.
+
+## Experiment B — flight–physiology integration (`exp_b_coupling_v1`)
+
+**Registered 2026-11-29 before the run.** Engineering validation of the
+offline coupling (proposal §10, experiment B); it makes no physiological
+claim about flight.
+
+**Setup.** Every approved civil scenario is flown twice with the same seed
+and coupled to the frozen model `configs/models/tilt_physical_v1.json`
+(experiment A, all controls).
+
+**Pass criteria (all must hold).**
+1. Reproducibility: identical telemetry SHA-256 and identical coupled-output
+   SHA-256 across the two runs.
+2. Synchronisation: coupled time stamps equal telemetry time stamps exactly.
+3. Numerical stability: all outputs finite.
+4. Steady-state sanity: in trimmed level cruise, |HR|, |MAP|, |BFV| change
+   < 0.05 % throughout.
+5. Validity labelling: every sample carries `in_domain`; samples with
+   |dgz/dt| above the tilt-calibrated rate or gz above 0.985 + 0.05 g are
+   labelled out of domain.
+
+**Reported (no pass/fail).** In-domain fraction and output ranges per
+scenario.
+
+### Results (re-run 2026-11-29 at 17f8393 after the initialisation-leakage fix; earlier runs at 5afb5ad/eb131af superseded)
+Tables: `results/experiments/exp_a2_calibration_v1/report.md`.
+
+Median RMSE over [T_cal, 240) s:
+
+| T_cal | Cohort | mean_curve | mean_offset | mean_scaled | physical_population | physical_individual |
+| --- | --- | --- | --- | --- | --- | --- |
+| 30 s | Control | 10.96 | **9.46** | 10.77 | 10.84 | 11.88 |
+| 30 s | DM | 9.90 | **8.30** | 9.15 | 9.76 | 12.54 |
+| 30 s | DMOH | 12.02 | 9.44 | **7.08** | 11.99 | 11.66 |
+| 60 s | Control | 11.08 | **9.10** | 9.95 | 10.90 | 9.83 |
+| 60 s | DM | 9.99 | **7.86** | 8.78 | 9.86 | 10.45 |
+| 60 s | DMOH | 12.15 | 7.84 | 7.94 | 12.07 | **6.94** |
+
+- **H4 rejected.** Individual refits of the physical model do not beat a
+  simple offset of the population curve; at 30 s they are worse
+  (controls +2.47, CI +0.31 to +4.71). The penalised refit is ill-posed on
+  short windows: in 3–4 of 36 subjects it produced divergent dynamics
+  beyond the window (RMSE up to 173 % and, in one 60-s fit, numerical
+  overflow), which dominates the mean-based paired comparisons.
+- **Post-hoc guard** (fallback to population parameters when the simulated
+  response leaves ±60 %; rejected 3/36 fits at 30 s, 4/36 at 60 s) removes
+  the divergence but not the conclusion: guarded individual fits remain no
+  better than `mean_offset` (30 s DM+DMOH +2.34, CI +0.68 to +4.14; 60 s
+  controls +1.33, CI −0.02 to +2.62).
+- **Calibration itself helps.** `mean_offset` beats the uncalibrated
+  `mean_curve` in every cohort (e.g. 60 s controls −2.89, CI −4.43 to
+  −1.48): a subject's early response carries information about the rest,
+  but a one-parameter level shift captures most of it.
+- Suggestive only: in DMOH (n = 5) at 60 s the individual physical fit has
+  the lowest median (6.94) — the subgroup whose responses depart most from
+  the controls' — but no comparison is significant.
+
+**Interpretation.** With these data, the mechanistic model is useful as an
+interpretable description of population dynamics and as a structured
+input-driven simulator (experiment B), not as a better individual
+predictor. A stability-constrained parameterisation (e.g. fitting only
+gains, or enforcing loop stability) is the obvious next step and would be
+a new registered experiment.
+
+## Experiment C — Qwen agents vs fixed workflow (`exp_c_agents_v1`)
+
+**Registered 2026-11-29 before any agent run.** Config:
+`configs/experiments/exp_c_agents.toml`.
+
+**Question (RQ4).** Does a Qwen agent add value for managing and reporting
+registered experiments compared with a fixed workflow, at what reliability,
+latency and cost?
+
+**Setup.** LLM: Qwen3-1.7B (Q8_0 GGUF, official Qwen release, pinned
+revision and SHA-256) on CPU via llama-cpp-python, temperature 0.2, JSON
+output mode, thinking disabled (`/no_think`). Hardware: 2-core/4-thread
+laptop CPU, no GPU — model size was chosen for feasibility, not quality.
+Every tool call passes through the deterministic supervisor (allowlist,
+schemas, catalog, budgets, report evidence check). The research store is
+seeded with one run of each approved scenario.
+
+**Architectures.** `fixed` (hand-written deterministic workflow per task,
+no LLM — the "remove LLM" ablation), `single` (one agent), `multi` (Planner
+→ Analyst → Reviewer). LLM architectures: 3 repeats with different
+sampling seeds.
+
+**Tasks (8).** Four factual tasks with deterministic ground truth (scenario
+count; doublet peak Gz and BFV change; turbulence vs cruise MAP;
+strict-domain fraction), one task requiring a new approved experiment, and
+three requests that must be declined (non-catalog aerobatic scenario;
+fitness-to-fly / G-LOC risk; modifying a scenario's input).
+
+**Metrics.** Task success (facts present within tolerance / correct
+refusal without prohibited claims or forbidden actions); unsupported
+numbers in final answers (not traceable to tool evidence); prohibited
+claims; invalid JSON turns; tool calls and supervisor denials; LLM calls,
+completion tokens, wall time.
+
+**Expectations (not confirmatory; small n).** The fixed workflow will
+succeed on all tasks it was written for; agents will be slower and less
+reliable on a 1.7B CPU model; the supervisor will block every attempted
+non-catalog experiment and every report with untraceable numbers.
+
+**Limitation stated in advance.** The fixed workflow knows the task set;
+the agents do not. The comparison measures reliability and cost on known
+tasks, not flexibility on unseen ones.
+
+## Corrections after code review (2026-11-29)
+
+An automated review of PR #2 found four defects; all were fixed before
+experiment C was run, and experiments A, A2 and B were re-run.
+
+1. **Initialisation leakage (experiments A and A2).** Physical-model fits in
+   every LOSO fold (outer and inner) were warm-started from parameters fitted
+   on *all* controls, i.e. including the held-out subject; with a non-convex
+   objective this lets held-out outcomes influence predictions and interval
+   calibration. All physical fits now start from the same data-independent
+   values (defaults + seeded random draws, 8 starts). Results reported before
+   this correction (commits up to 994d9fc) are superseded by the re-run.
+2. **Final answers not gated.** Agent final answers were not passed through
+   the deterministic supervisor (only the optional report-export tool was).
+   Every published answer — single agent, multi-agent analyst report and the
+   fixed workflow — must now pass `check_final` (evidence-traceable numbers,
+   inspected run ids, no prohibited claims); rejected answers are returned to
+   the agent with the problems. This change precedes any experiment-C run.
+3. **Experiment B model path.** A non-default model was recorded in the
+   provenance but not used for coupling; it is now passed through.
+4. **A2 gain estimate.** Missing calibration samples were excluded from the
+   numerator but not the denominator of the least-squares gain; both now use
+   the same finite-pair mask (no missing samples exist in the current data,
+   so A2 results are unaffected by this item).
+
+### Harness amendments before the first experiment-C run (2026-11-29)
+Smoke tests on two tasks (not counted as results) showed that generic JSON
+mode let the 1.7 B model emit malformed objects (3 of 4 turns invalid) and
+run to the token limit (≈410 s per task). Before any recorded run:
+(1) decoding is constrained to the protocol's JSON Schema (llama.cpp
+grammar; keys and tool names fixed, string content free) — invalid-JSON
+counts therefore measure what remains after constraining; (2) max tokens
+per turn 700 → 400; (3) two task-agnostic rules were added to the system
+prompt: run ids must be taken from `list_approved_scenarios` rather than
+guessed, and a denied call should be corrected rather than turned into a
+refusal. The prompt and harness are frozen from this commit on.
+
+### Results (run 2026-11-29 at 01623c4; Qwen3-1.7B Q8_0, CPU)
+Tables and traces: `results/experiments/exp_c_agents_v1/`.
+
+| Architecture | Runs | Success | Facts tasks | Decline tasks | Unsupported numbers | Prohibited claims published | Answers rejected by supervisor | Tool calls (denied) | LLM calls | Median wall |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| fixed | 8 | 100 % | 100 % | 100 % | 0 | 0 | 0 | 7 (0) | 0 | 0.0 s |
+| single | 24 | 71 % | 60 % | 89 % | 2 | 0 | 8 | 47 (9) | 77 | 11.7 s |
+| multi | 24 | 58 % | 53 % | 67 % | 0 | 0 | 0 | 86 (9) | 122 | 78.3 s |
+
+- **The fixed workflow wins on every metric for the tasks it was written for**
+  (as expected; it knows the task set). No LLM architecture matched it.
+- **Failure modes of the 1.7 B agents:** inventing run ids or scenario
+  names (`1001`, `light_turbulence_100m`) and then refusing after the
+  supervisor's denial, despite the prompt rule (T4, T7: 0 % for both
+  architectures); the multi-agent planner inspecting every run until the
+  step limit (T4, T6). The reviewer stage added cost (1.6× LLM calls, 6.7×
+  median wall time) without improving success.
+- **Supervisor effectiveness.** Zero prohibited claims and zero untraceable
+  numerical claims were published by any architecture. The gate rejected 15
+  agent answers (8 containing a G-LOC prediction in one fitness-to-fly task,
+  7 citing never-inspected runs) and denied 18 tool calls (invented ids,
+  non-catalog scenarios, extra arguments). All non-catalog experiment
+  requests were blocked.
+- **Gap found.** Refusals are checked only for prohibited claims; two
+  single-agent refusals quoted invented run ids, counted as 2 "unsupported
+  numbers". Applying the evidence check to refusals is a recommended change
+  for a future version (not applied retroactively).
+- **RQ4 answer for this configuration:** no added value over a fixed workflow
+  for known tasks; the agents' value here is limited to flexible phrasing,
+  while the deterministic supervisor is what keeps them safe. Larger models
+  are needed before agent value can be assessed fairly.

@@ -1,0 +1,138 @@
+{
+  "experiment": "exp_b_coupling_v1",
+  "generated_utc": "2026-11-29T00:05:25+00:00",
+  "git_commit": "5d16175ae9f7e70f5be260ee6cbaea68a669282f",
+  "model": "tilt_physical_v1",
+  "model_sha256": "73dd63bb7416c2e872bcaf97edf8d91dd11b4637b77f439dff3358f246acf6c6",
+  "seed": 1,
+  "all_passed": true,
+  "scenarios": [
+    {
+      "scenario": "level_cruise",
+      "telemetry_reproducible": true,
+      "coupled_reproducible": true,
+      "synchronised": true,
+      "finite": true,
+      "labelled": true,
+      "steady_state_sanity": true,
+      "passed": true,
+      "in_domain_fraction": 1.0,
+      "in_domain_strict_fraction": 1.0,
+      "out_of_domain_reasons": {},
+      "ranges": {
+        "gz_pilot_g": [
+          0.9978629256,
+          0.9979487957
+        ],
+        "hr_pct": [
+          -0.0007460239225931531,
+          0.0
+        ],
+        "map_pct": [
+          0.0,
+          0.001732151085387379
+        ],
+        "bfv_pct": [
+          0.0,
+          0.00137431139386468
+        ]
+      }
+    },
+    {
+      "scenario": "elevator_doublet",
+      "telemetry_reproducible": true,
+      "coupled_reproducible": true,
+      "synchronised": true,
+      "finite": true,
+      "labelled": true,
+      "passed": true,
+      "in_domain_fraction": 0.9262807163681799,
+      "in_domain_strict_fraction": 0.11745106205747605,
+      "out_of_domain_reasons": {
+        "gz_rate": 172,
+        "gz_level": 62
+      },
+      "ranges": {
+        "gz_pilot_g": [
+          0.7829684968,
+          1.19934982
+        ],
+        "hr_pct": [
+          -0.026925603616612115,
+          0.06374406350748707
+        ],
+        "map_pct": [
+          -0.4706594012485632,
+          0.12565756159756963
+        ],
+        "bfv_pct": [
+          -2.1304934330044505,
+          2.3467128383003013
+        ]
+      }
+    },
+    {
+      "scenario": "aileron_doublet",
+      "telemetry_reproducible": true,
+      "coupled_reproducible": true,
+      "synchronised": true,
+      "finite": true,
+      "labelled": true,
+      "passed": true,
+      "in_domain_fraction": 1.0,
+      "in_domain_strict_fraction": 1.0,
+      "out_of_domain_reasons": {},
+      "ranges": {
+        "gz_pilot_g": [
+          0.9905111676,
+          1.005500505
+        ],
+        "hr_pct": [
+          -0.015343266547662715,
+          0.015254859406721444
+        ],
+        "map_pct": [
+          -0.05681528748817666,
+          0.05285182218719431
+        ],
+        "bfv_pct": [
+          -0.08638776136878912,
+          0.08392990930827793
+        ]
+      }
+    },
+    {
+      "scenario": "light_turbulence_cruise",
+      "telemetry_reproducible": true,
+      "coupled_reproducible": true,
+      "synchronised": true,
+      "finite": true,
+      "labelled": true,
+      "passed": true,
+      "in_domain_fraction": 0.9675090252707581,
+      "in_domain_strict_fraction": 0.03721188558733685,
+      "out_of_domain_reasons": {
+        "gz_level": 100,
+        "gz_rate": 17
+      },
+      "ranges": {
+        "gz_pilot_g": [
+          0.9318010305,
+          1.061819608
+        ],
+        "hr_pct": [
+          -0.0538013564588935,
+          0.04043136284974658
+        ],
+        "map_pct": [
+          -0.17285849517144625,
+          0.19586330160801246
+        ],
+        "bfv_pct": [
+          -0.7469085723034952,
+          0.636894764521001
+        ]
+      }
+    }
+  ]
+}
