@@ -30,17 +30,52 @@ def stage1(record: dict, protocol: dict) -> tuple[bool, str]:
     return True, ""
 
 
-DECISION_FIELDS = ["record_id", "stage", "decision", "reason", "theme", "note"]
+DECISION_FIELDS = ["record_id", "study_key", "stage", "decision", "reason", "theme", "note"]
 
 
-def load_decisions(path: Path) -> dict[str, dict]:
-    """Reviewer decisions; the last row per record wins (abstract over title)."""
+class StaleDecisionsError(RuntimeError):
+    """Decisions refer to studies that are not in the current record set."""
+
+
+def study_key(record: dict) -> str:
+    """Stable bibliographic identity of a record, independent of its ranked ``record_id``."""
+    from neuroflight.literature.search import norm_title
+
+    if record.get("doi"):
+        return f"doi:{record['doi'].lower()}"
+    if record.get("pmid"):
+        return f"pmid:{record['pmid']}"
+    return f"title:{norm_title(record['title'])}"
+
+
+def load_decisions(path: Path, records: list[dict] | None = None) -> dict[str, dict]:
+    """Reviewer decisions keyed by the *current* record_id; the last row per stage wins.
+
+    Each row carries the ``study_key`` of the study it was made for. When ``records`` is
+    given, rows are re-attached to whichever record now has that key, so a re-run search
+    that renumbers records cannot move a decision onto a different paper. Rows whose
+    study is absent raise ``StaleDecisionsError`` instead of being silently reused.
+    """
     if not path.exists():
         return {}
-    out: dict[str, dict] = {}
     with open(path, newline="") as f:
-        for row in csv.DictReader(f):
-            out.setdefault(row["record_id"], {})[row["stage"]] = row
+        rows = list(csv.DictReader(f))
+    if records is not None:
+        by_key = {study_key(r): r["record_id"] for r in records}
+        stale = []
+        for row in rows:
+            key = row.get("study_key", "")
+            if not key or key not in by_key:
+                stale.append(f"{row['record_id']}/{row['stage']} ({key or 'no study_key'})")
+            else:
+                row["record_id"] = by_key[key]
+        if stale:
+            raise StaleDecisionsError(
+                f"{len(stale)} screening decisions match no current record: "
+                f"{', '.join(stale[:10])}{' ...' if len(stale) > 10 else ''}")
+    out: dict[str, dict] = {}
+    for row in rows:
+        out.setdefault(row["record_id"], {})[row["stage"]] = row
     return out
 
 

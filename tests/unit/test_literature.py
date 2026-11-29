@@ -146,3 +146,40 @@ def test_claims_rounding_match():
     assert _matches("71", ev)          # fraction written as percent
     assert _matches("0.12", ev)        # magnitude of a negative difference
     assert not _matches("72", ev) and not _matches("0.13", ev)
+
+
+def _decisions_file(tmp_path, rows):
+    import csv
+
+    p = tmp_path / "d.csv"
+    with open(p, "w", newline="") as f:
+        w = csv.DictWriter(f, screen.DECISION_FIELDS)
+        w.writeheader()
+        w.writerows(rows)
+    return p
+
+
+def test_decisions_follow_study_identity_when_ids_are_renumbered(tmp_path):
+    a = {"record_id": "L0001", "doi": "10.1/a", "pmid": "", "title": "Study A"}
+    b = {"record_id": "L0002", "doi": "", "pmid": "42", "title": "Study B"}
+    p = _decisions_file(tmp_path, [
+        {"record_id": "L0001", "study_key": screen.study_key(a), "stage": "abstract",
+         "decision": "include", "reason": "", "theme": "T1", "note": "about A"},
+        {"record_id": "L0002", "study_key": screen.study_key(b), "stage": "abstract",
+         "decision": "exclude", "reason": "OFF_TOPIC", "theme": "T1", "note": "about B"}])
+    # a re-run swaps the ranks, so the IDs now point at the other study
+    swapped = [{**a, "record_id": "L0002"}, {**b, "record_id": "L0001"}]
+    d = screen.load_decisions(p, swapped)
+    assert d["L0002"]["abstract"]["note"] == "about A"
+    assert d["L0001"]["abstract"]["decision"] == "exclude"
+
+
+def test_decisions_for_missing_studies_are_rejected(tmp_path):
+    import pytest
+
+    p = _decisions_file(tmp_path, [
+        {"record_id": "L0001", "study_key": "doi:10.1/gone", "stage": "title",
+         "decision": "include", "reason": "", "theme": "T1", "note": ""}])
+    with pytest.raises(screen.StaleDecisionsError, match="10.1/gone"):
+        screen.load_decisions(p, [{"record_id": "L0001", "doi": "10.1/new", "pmid": "",
+                                   "title": "Other"}])

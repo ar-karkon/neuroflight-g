@@ -91,7 +91,7 @@ def main(argv: list[str] | None = None) -> int:
     s1 = {r["record_id"]: screen.stage1(r, protocol) for r in records}
     if args.cmd == "screen":
         _write_meta(records, s1)
-        decisions = screen.load_decisions(DOCS / "screening_decisions.csv")
+        decisions = screen.load_decisions(DOCS / "screening_decisions.csv", records)
         lines = []
         for r in records:
             if not s1[r["record_id"]][0]:
@@ -108,7 +108,7 @@ def main(argv: list[str] | None = None) -> int:
         return 0
 
     hits_n = sum(1 for _ in open(CACHE / "hits.jsonl"))
-    decisions = screen.load_decisions(DOCS / "screening_decisions.csv")
+    decisions = screen.load_decisions(DOCS / "screening_decisions.csv", records)
     counts = screen.prisma_counts(hits_n, records, s1, decisions)
     (DOCS / "prisma.json").write_text(json.dumps(counts, indent=1) + "\n")
     by_id = {r["record_id"]: r for r in records}
