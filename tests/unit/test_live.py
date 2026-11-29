@@ -36,13 +36,41 @@ def test_stepper_matches_integrate_bit_for_bit():
 
 @pytest.fixture(scope="module")
 def doublet_runs():
+    """Headless runs with and without the display stream. The test drains the UDP
+    socket after every sample, so a fast (unpaced) run cannot overflow the kernel
+    buffer, which can be small on CI hosts."""
+    import socket
+
     d = Path(tempfile.mkdtemp())
-    with fgnet.Receiver() as rx:
-        x = d / "fg.xml"
-        x.write_text(fgnet.output_directive_xml("127.0.0.1", rx.port, 60))
-        streamed = run_scenario("elevator_doublet", d, run_id="streamed", output_directive=x)
+    sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+    sock.bind(("127.0.0.1", 0))
+    sock.setblocking(False)
+    packets = []
+
+    def drain(_row=None):
+        while True:
+            try:
+                packets.append((0.0, fgnet.decode(sock.recv(4096))))
+            except BlockingIOError:
+                return
+
+    x = d / "fg.xml"
+    x.write_text(fgnet.output_directive_xml("127.0.0.1", sock.getsockname()[1], 60))
+    streamed = run_scenario("elevator_doublet", d, run_id="streamed", output_directive=x,
+                            on_sample=drain)
+    drain()
+    sock.close()
     plain = run_scenario("elevator_doublet", d, run_id="plain")
-    return plain, streamed, rx.packets
+    return plain, streamed, packets
+
+
+def test_display_errors_without_packets_fail_l3_cleanly(doublet_runs):
+    from neuroflight.flight.exp_e import _display_errors
+
+    tel = doublet_runs[0].telemetry
+    for pk in ([], doublet_runs[2][:10]):
+        r = _display_errors(tel, pk)
+        assert r["n_compared"] == 0 and np.isnan(r["theta_rad"])
 
 
 def test_display_stream_does_not_change_physics(doublet_runs):

@@ -29,8 +29,16 @@ CRIT = {"median_lag_s": 0.005, "p99_lag_s": 0.050, "final_drift_s": 0.1,
 F32_REL = 2.0 ** -23  # float32 unit round-off
 
 
+def _no_comparison() -> dict:
+    """Result when too few packets arrived to compare; NaN errors make L3 fail."""
+    return {"packet_offset": 0, "n_compared": 0, **{k: float("nan") for k in
+            ("lat_rad", "lon_rad", "alt_m", "phi_rad", "theta_rad", "psi_rad")}}
+
+
 def _display_errors(tel: pd.DataFrame, packets: list[tuple[float, dict]]) -> dict:
     """Align packets with telemetry rows by position and report the worst errors."""
+    if not packets:
+        return _no_comparison()
     pk = pd.DataFrame([p for _, p in packets])
     lat = np.radians(tel.lat_deg.to_numpy())
     lon = np.radians(tel.lon_deg.to_numpy())
@@ -44,6 +52,8 @@ def _display_errors(tel: pd.DataFrame, packets: list[tuple[float, dict]]) -> dic
              + np.abs(pk.longitude.to_numpy()[i0:i0 + n] - lon[j0:j0 + n]).max())
         if best is None or e < best[0]:
             best = (e, i0, j0, n)
+    if best is None:  # too few decodable packets: report a failed comparison
+        return _no_comparison()
     _, i0, j0, n = best
     p, t = pk.iloc[i0:i0 + n], tel.iloc[j0:j0 + n]
     out = {"packet_offset": int(i0 - j0), "n_compared": int(n)}
@@ -88,6 +98,7 @@ def run(seed: int = 1, model_path=fp.DEFAULT_MODEL, work_dir: str | None = None,
                           and pace["p99_lag_s"] <= CRIT["p99_lag_s"]
                           and abs(pace["final_drift_s"]) <= CRIT["final_drift_s"]),
             "L3_display_stream": (not rx.errors and versions == {fgnet.FG_NET_FDM_VERSION}
+                                  and disp["n_compared"] >= len(tel) - 1
                                   and abs(rate / FG_RATE_HZ - 1) <= CRIT["rate_tolerance"]
                                   and disp["lat_rad"] <= 1e-12 and disp["lon_rad"] <= 1e-12
                                   and disp["alt_m"] <= 1e-9
