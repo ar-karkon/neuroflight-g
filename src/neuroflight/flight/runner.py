@@ -6,7 +6,9 @@ Output layout (one directory per run)::
         telemetry.csv   # columns from neuroflight.core.schema, SI units
         metadata.json   # RunMetadata: provenance, hash, quality report
 
-The engine is headless; FlightGear is never a source of physical state.
+The engine is headless; FlightGear is never a source of physical state. A live
+run (``neuroflight.flight.live``) uses the same loop, paced to wall-clock time, and
+may stream JSBSim's FGNetFDM packets to FlightGear for display only.
 """
 
 from __future__ import annotations
@@ -15,6 +17,8 @@ import hashlib
 import json
 import math
 import subprocess
+import time
+from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import datetime, timezone
 from pathlib import Path
@@ -69,12 +73,20 @@ def _git_commit() -> str | None:
         return None
 
 
-def _make_fdm(scenario: Scenario, seed: int) -> jsbsim.FGFDMExec:
+def _make_fdm(scenario: Scenario, seed: int,
+              output_directive: str | Path | None = None) -> jsbsim.FGFDMExec:
     fdm = jsbsim.FGFDMExec(None)
     fdm.set_debug_level(0)
     if not fdm.load_model(scenario.aircraft):
         raise RuntimeError(f"JSBSim could not load aircraft {scenario.aircraft!r}")
     fdm["simulation/randomseed"] = seed
+    if output_directive is not None:
+        # must be registered before run_ic, or JSBSim never opens the output
+        if not fdm.set_output_directive(str(output_directive)):
+            raise RuntimeError(f"JSBSim rejected output directive {output_directive}")
+        # No frames before the loop: run_ic would emit an untrimmed pose. run_scenario
+        # enables output at step 1 so each packet carries the state of a recorded sample.
+        fdm.disable_output()
 
     ic = scenario.initial
     # Order matters: JSBSim keeps true airspeed fixed when position/altitude
@@ -169,17 +181,27 @@ def run_scenario(
     sample_rate_hz: float = 60.0,
     seed: int = 1,
     run_id: str | None = None,
+    realtime: bool = False,
+    output_directive: str | Path | None = None,
+    on_sample: Callable[[list[float]], None] | None = None,
+    timing: list[tuple[float, float]] | None = None,
 ) -> RunResult:
     """Run one scenario headlessly and write telemetry + metadata.
 
     Passing a string looks the scenario up in the approved catalog. Passing a
     ``Scenario`` object is allowed for tests; it has been validated against
     the same hard limits on construction.
+
+    Live options (physics is unaffected by any of them):
+    ``realtime`` paces each engine step to wall-clock time; ``output_directive``
+    registers a JSBSim output (e.g. the FGNetFDM UDP stream to FlightGear);
+    ``on_sample`` receives every recorded telemetry row as it is produced; and
+    ``timing`` collects ``(sim_t, wall_lag_s)`` pairs at every sample.
     """
     if isinstance(scenario, str):
         scenario = get_approved_scenario(scenario)
 
-    fdm = _make_fdm(scenario, seed)
+    fdm = _make_fdm(scenario, seed, output_directive)
     dt = fdm.get_delta_t()
     steps_per_sample = round(1.0 / (dt * sample_rate_hz))
     if steps_per_sample < 1 or not math.isclose(
@@ -194,8 +216,16 @@ def run_scenario(
     n_steps = round(scenario.duration_s / dt)
 
     rows: list[list[float]] = []
+    wall0 = time.perf_counter()
     for step in range(n_steps + 1):
         t = step * dt
+        if output_directive is not None and step == 1:
+            # the output counter starts here, so packet k holds the state of sample k + 1
+            fdm.enable_output()
+        if realtime:
+            delay = wall0 + t - time.perf_counter()
+            if delay > 0:
+                time.sleep(delay)
         # Command for the interval [t, t + dt): trim plus any active pulse.
         cmd = dict(trim)
         throttle = trim_throttle
@@ -210,7 +240,12 @@ def run_scenario(
         fdm["fcs/throttle-cmd-norm[0]"] = throttle
 
         if step % steps_per_sample == 0:
-            rows.append(_sample(fdm, round(t, 9)))
+            row = _sample(fdm, round(t, 9))
+            rows.append(row)
+            if timing is not None:
+                timing.append((t, time.perf_counter() - wall0 - t))
+            if on_sample is not None:
+                on_sample(row)
         if step < n_steps and not fdm.run():
             raise RuntimeError(f"JSBSim stopped unexpectedly at t={t:.3f}s")
 
