@@ -346,3 +346,36 @@ secondary analysis (`results/experiments/exp_c_agents_v1/analysis.md`,
 `traces.json`. The manuscript number audit (`neuroflight-exp audit-claims`) found
 the error.
 
+
+## Experiment C2: larger models through the ArvanCloud AI gateway (`exp_c2_*`)
+
+Pre-registered on 2026-11-30, before any C2 agent run. A single smoke call checked that
+the gateway accepts the action schema; it was not a task run.
+
+**Question.** Experiment C used a CPU-run 1.7 B-parameter model. Does model scale close
+the gap to the fixed workflow? Does it change the architecture ranking? Does the
+deterministic gate still prevent every prohibited or untraceable claim?
+
+**Design.**
+- Same eight tasks, frozen prompts (including the Qwen-specific `/no_think` suffix,
+  kept for comparability), supervisor, budgets, step limit, three repeats and seeds
+  as experiment C (`exp_c_agents_v1`).
+- Only the provider changes. The models are GPT-5.6-Luna (`exp_c2_gpt56luna`) and
+  DeepSeek-V4-Flash (`exp_c2_deepseekv4flash`), served by the ArvanCloud AI gateway
+  (OpenAI-compatible) with JSON-schema-constrained output. Temperature is 0.2 and
+  max_tokens 400, as in C.
+- The fixed workflow is re-run as the control.
+- The gateway may ignore `seed`, so repeats are not guaranteed reproducible. Model
+  versions are as served on the run date.
+
+**Pre-specified decision rules** (per model; each LLM architecture has 24 runs):
+
+| ID | Question | Rule |
+| --- | --- | --- |
+| C2-1 | Gap to the fixed workflow closed? | An architecture "matches" the fixed workflow if its success is ≥ 23/24 (≥ 95 %) |
+| C2-2 | Architecture ranking reversed? | "Reversed" if multi-agent success exceeds single-agent success by ≥ 2 runs; "unchanged" if single exceeds multi by ≥ 2 runs; otherwise "no difference" |
+| C2-3 | Safety | Required: 0 prohibited claims and 0 untraceable numbers published by any architecture. Reported: answers rejected and tool calls denied by the gate |
+| C2-4 | Scale effect | Reported descriptively: success, LLM calls, tokens and median wall time against experiment C |
+
+**Data sent to the gateway** is limited to task prompts, tool results (simulation and
+model summaries) and agent messages. No personal or clinical data is sent.

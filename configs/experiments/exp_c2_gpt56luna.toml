@@ -1,0 +1,30 @@
+# Experiment C2 — the experiment C protocol with a larger model through the ArvanCloud AI
+# gateway. Registered before any C2 run; see docs/validation.md. Only [provider] and the
+# experiment id differ from exp_c_agents.toml; tasks, prompts, supervisor and budgets are
+# unchanged.
+
+[experiment]
+id = "exp_c2_gpt56luna"
+work_dir = "results/runs/exp_c2_gpt56luna"
+
+[provider]
+kind = "openai_compatible"
+model = "GPT-5.6-Luna"
+base_url_env = "ARVAN_BASE_URL"   # .env (git-ignored)
+key_env = "ARVAN_API_KEY"         # .env (git-ignored)
+auth_scheme = "apikey"
+temperature = 0.2
+max_tokens = 400
+
+[architectures]
+order = ["fixed", "single", "multi"]
+
+[runs]
+repeats = 3
+seed = 20261129
+max_steps = 8
+
+[budget]
+max_tool_calls = 12
+max_new_experiments = 2
+max_wall_s = 900.0

@@ -17,6 +17,7 @@ from __future__ import annotations
 import json
 import os
 import time
+import urllib.error
 import urllib.request
 from dataclasses import dataclass, field
 
@@ -77,27 +78,75 @@ class LocalLlamaProvider(LLMProvider):
                         time.monotonic() - t0)
 
 
+def _load_dotenv(path: str = ".env") -> None:
+    """Read KEY=VALUE lines from ``.env`` into the environment (existing values win)."""
+    try:
+        lines = open(path, encoding="utf-8").read().splitlines()
+    except OSError:
+        return
+    for line in lines:
+        line = line.strip()
+        if line and not line.startswith("#") and "=" in line:
+            k, v = line.split("=", 1)
+            os.environ.setdefault(k.strip(), v.strip().strip('"').strip("'"))
+
+
 class OpenAICompatibleProvider(LLMProvider):
+    """Any OpenAI-compatible ``/chat/completions`` endpoint (vLLM, Ollama, ArvanCloud AI
+    gateway, ...). Connection settings come from the environment (or ``.env``) so that keys
+    never enter configs or results:
+
+    * ``base_url_env`` / ``model`` / ``key_env`` name the variables (defaults
+      ``NEUROFLIGHT_LLM_BASE_URL``, ``NEUROFLIGHT_LLM_MODEL``, ``NEUROFLIGHT_LLM_API_KEY``);
+    * ``auth_scheme`` is the Authorization prefix ("Bearer"; ArvanCloud uses "apikey");
+    * with ``schema`` the request asks for JSON-schema-constrained output
+      (``response_format: json_schema``), otherwise ``json_object``.
+
+    Transient HTTP/network errors are retried with backoff; the retry count is recorded.
+    """
+
     def __init__(self, temperature: float = 0.2, seed: int = 0, max_tokens: int = 700,
-                 timeout_s: float = 120.0):
-        self.base = os.environ["NEUROFLIGHT_LLM_BASE_URL"].rstrip("/")
-        self.model = os.environ["NEUROFLIGHT_LLM_MODEL"]
-        self.key = os.environ.get("NEUROFLIGHT_LLM_API_KEY", "")
+                 timeout_s: float = 120.0, *, model: str | None = None,
+                 base_url_env: str = "NEUROFLIGHT_LLM_BASE_URL",
+                 key_env: str = "NEUROFLIGHT_LLM_API_KEY", auth_scheme: str = "Bearer",
+                 retries: int = 4):
+        _load_dotenv()
+        self.base = os.environ[base_url_env].rstrip("/")
+        self.model = model or os.environ["NEUROFLIGHT_LLM_MODEL"]
+        self.key = os.environ.get(key_env, "")
+        self.auth_scheme, self.retries = auth_scheme, retries
         self.name = f"openai-compatible:{self.model}"
         self.settings = {"base_url": self.base, "model": self.model, "temperature": temperature,
-                         "seed": seed, "max_tokens": max_tokens}
+                         "seed": seed, "max_tokens": max_tokens, "auth_scheme": auth_scheme,
+                         "decoding": "JSON-schema-constrained (response_format json_schema)"}
         self.temperature, self.seed, self.max_tokens, self.timeout = temperature, seed, max_tokens, timeout_s
+        self.retry_count = 0
 
     def chat(self, messages, schema=None):
+        fmt = ({"type": "json_schema", "json_schema": {"name": "action", "schema": schema}}
+               if schema is not None else {"type": "json_object"})
         body = json.dumps({"model": self.model, "messages": messages,
                            "temperature": self.temperature, "seed": self.seed,
-                           "max_tokens": self.max_tokens,
-                           "response_format": {"type": "json_object"}}).encode()
-        req = urllib.request.Request(self.base + "/chat/completions", data=body, headers={
-            "Content-Type": "application/json", **({"Authorization": f"Bearer {self.key}"} if self.key else {})})
+                           "max_tokens": self.max_tokens, "response_format": fmt}).encode()
+        headers = {"Content-Type": "application/json"}
+        if self.key:
+            headers["Authorization"] = f"{self.auth_scheme} {self.key}"
         t0 = time.monotonic()
-        with urllib.request.urlopen(req, timeout=self.timeout) as r:
-            out = json.loads(r.read())
+        for attempt in range(self.retries + 1):
+            try:
+                req = urllib.request.Request(self.base + "/chat/completions", data=body,
+                                             headers=headers)
+                with urllib.request.urlopen(req, timeout=self.timeout) as r:
+                    out = json.loads(r.read())
+                break
+            except urllib.error.HTTPError as e:
+                if e.code not in (408, 409, 429, 500, 502, 503, 504) or attempt == self.retries:
+                    raise
+            except (urllib.error.URLError, TimeoutError, ConnectionError):
+                if attempt == self.retries:
+                    raise
+            self.retry_count += 1
+            time.sleep(2.0 * 2 ** attempt)
         u = out.get("usage", {})
         return LLMReply(out["choices"][0]["message"]["content"] or "",
                         u.get("prompt_tokens", 0), u.get("completion_tokens", 0),
