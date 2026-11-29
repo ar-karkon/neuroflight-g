@@ -29,7 +29,32 @@ def main(argv: list[str] | None = None) -> int:
     cc = sub.add_parser("exp-c", help="Qwen agents vs fixed workflow")
     cc.add_argument("--config", default="configs/experiments/exp_c_agents.toml")
     cc.add_argument("--out", default="results/experiments/exp_c_agents_v1")
+    ca = sub.add_parser("exp-c-analysis", help="secondary counts from recorded exp C runs")
+    ca.add_argument("--out", default="results/experiments/exp_c_agents_v1")
+    au = sub.add_parser("audit-claims", help="check every manuscript number against evidence")
+    au.add_argument("--manuscript", default="paper/manuscript.md")
+    au.add_argument("--allowlist", default="paper/claims_allowlist.toml")
+    au.add_argument("--report", default="docs/claims_audit.md")
     args = p.parse_args(argv)
+
+    if args.cmd == "exp-c-analysis":
+        from neuroflight.agents import exp_c
+
+        print(f"wrote {exp_c.analyse(args.out)}")
+        return 0
+
+    if args.cmd == "audit-claims":
+        from pathlib import Path
+
+        from neuroflight.reporting import claims
+
+        cs = claims.audit(Path(args.manuscript), Path(args.allowlist), Path("."))
+        Path(args.report).write_text(claims.report(cs, claims.sensitivity(cs, Path("."))))
+        bad = [c for c in cs if c.status == "UNSUPPORTED"]
+        print(f"{len(cs)} numbers, {len(bad)} unsupported -> {args.report}")
+        for c in bad:
+            print(f"  line {c.line} [{c.section or 'front'}] {c.value}: {c.context}")
+        return int(bool(bad))
 
     if args.cmd == "exp-c":
         from neuroflight.agents import exp_c

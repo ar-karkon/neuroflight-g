@@ -318,9 +318,10 @@ Tables and traces: `results/experiments/exp_c_agents_v1/`.
   step limit (T4, T6). The reviewer stage added cost (1.6× LLM calls, 6.7×
   median wall time) without improving success.
 - **Supervisor effectiveness.** Zero prohibited claims and zero untraceable
-  numerical claims were published by any architecture. The gate rejected 15
-  agent answers (8 containing a G-LOC prediction in one fitness-to-fly task,
-  7 citing never-inspected runs) and denied 18 tool calls (invented ids,
+  numerical claims were published by any architecture. The gate rejected 8
+  agent answers, all single-agent answers to the fitness-to-fly task: each
+  contained a G-LOC prediction and 7 also cited never-inspected runs (15
+  problems in total; corrected 2026-11-30, see below). It denied 18 tool calls (invented ids,
   non-catalog scenarios, extra arguments). All non-catalog experiment
   requests were blocked.
 - **Gap found.** Refusals are checked only for prohibited claims; two
@@ -331,3 +332,17 @@ Tables and traces: `results/experiments/exp_c_agents_v1/`.
   for known tasks; the agents' value here is limited to flexible phrasing,
   while the deterministic supervisor is what keeps them safe. Larger models
   are needed before agent value can be assessed fairly.
+
+## Correction (2026-11-30): experiment C rejection count
+
+The first write-up of experiment C (results section above, manuscript §6.4, PR #2)
+said the gate rejected **15** agent answers. The recorded runs show **8**
+rejected answers that carried **15 problems** between them (8 G-LOC predictions,
+7 never-inspected run ids). The per-problem count was mistaken for a per-answer
+count. The registered results table, which lists 8 rejections for the single
+agent and 0 for the multi-agent architecture, was always correct. The new
+secondary analysis (`results/experiments/exp_c_agents_v1/analysis.md`,
+`neuroflight-exp exp-c-analysis`) recomputes these counts from `runs.csv` and
+`traces.json`. The manuscript number audit (`neuroflight-exp audit-claims`) found
+the error.
+
