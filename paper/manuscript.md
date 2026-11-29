@@ -84,7 +84,7 @@ The physical model beat the mean curve on controls (paired difference −0.12 po
 
 ### 6.2 Experiment A2 — early-response calibration [results/experiments/exp_a2_calibration_v1/report.md]
 
-Offsetting the population curve by the early-window residual improved prediction of the remainder in every cohort (60 s, controls: −2.89 points, CI −4.43 to −1.48 vs no calibration). Individual penalised refits of the physical model were not better than this offset (30 s controls: +2.51, CI +0.36 to +4.77) and produced divergent dynamics in 2–3 of 36 subjects; a post-hoc stability guard removed the divergence without changing the conclusion. In DMOH at 60 s the individual fit had the lowest median RMSE (6.94 vs 7.84), suggestive only (n = 5).
+Offsetting the population curve by the early-window residual improved prediction of the remainder in every cohort (60 s, controls: −2.89 points, CI −4.43 to −1.48 vs no calibration). Individual penalised refits of the physical model were not better than this offset (30 s controls: +2.47, CI +0.31 to +4.71) and produced divergent dynamics in 3–4 of 36 subjects; a post-hoc stability guard removed the divergence without changing the conclusion. In DMOH at 60 s the individual fit had the lowest median RMSE (6.94 vs 7.84), suggestive only (n = 5).
 
 ### 6.3 Experiment B — flight–physiology coupling [results/experiments/exp_b_coupling_v1/report.md]
 

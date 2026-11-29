@@ -2,7 +2,7 @@
   "model": "tilt_physical_v1",
   "description": "Reduced-order cardiovascular/cerebral model fitted to the mean 80 deg head-up-tilt response of 16 control subjects (age 55-75).",
   "source_experiment": "exp_a_tilt_v1",
-  "source_commit": "844654f8a19c0beca41405b4779db37cf0426a3f",
+  "source_commit": "17f8393879b61206e867fbdadeef51d9d631c4c2",
   "params": {
     "s_v": 0.4627713904258868,
     "tau_v": 25.744733764725236,

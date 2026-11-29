@@ -87,7 +87,7 @@ Metrics, splits, targets, inputs and hypotheses are unchanged.
 3. **Interval calibration for out-of-domain cohorts** uses the controls'
    LOSO residuals (fit on all controls, so no further inner loop exists).
 
-### Results (run 2026-11-29, commit 844654f)
+### Results (re-run 2026-11-29 at 17f8393 after the initialisation-leakage fix; first run at 844654f gave the same numbers to two decimals)
 Full tables: `results/experiments/exp_a_tilt_v1/report.md`; figure:
 `paper/figures/exp_a_predictions.png`.
 
@@ -180,7 +180,7 @@ and coupled to the frozen model `configs/models/tilt_physical_v1.json`
 **Reported (no pass/fail).** In-domain fraction and output ranges per
 scenario.
 
-### Results (run 2026-11-29; registered run at 5afb5ad, re-run with post-hoc guard at eb131af — registered models unchanged and identical)
+### Results (re-run 2026-11-29 at 17f8393 after the initialisation-leakage fix; earlier runs at 5afb5ad/eb131af superseded)
 Tables: `results/experiments/exp_a2_calibration_v1/report.md`.
 
 Median RMSE over [T_cal, 240) s:
@@ -188,22 +188,23 @@ Median RMSE over [T_cal, 240) s:
 | T_cal | Cohort | mean_curve | mean_offset | mean_scaled | physical_population | physical_individual |
 | --- | --- | --- | --- | --- | --- | --- |
 | 30 s | Control | 10.96 | **9.46** | 10.77 | 10.84 | 11.88 |
-| 30 s | DM | 9.90 | **8.30** | 9.15 | 9.76 | 12.34 |
+| 30 s | DM | 9.90 | **8.30** | 9.15 | 9.76 | 12.54 |
 | 30 s | DMOH | 12.02 | 9.44 | **7.08** | 11.99 | 11.66 |
-| 60 s | Control | 11.08 | **9.10** | 9.95 | 10.90 | 9.82 |
-| 60 s | DM | 9.99 | **7.86** | 8.78 | 9.86 | 8.29 |
+| 60 s | Control | 11.08 | **9.10** | 9.95 | 10.90 | 9.83 |
+| 60 s | DM | 9.99 | **7.86** | 8.78 | 9.86 | 10.45 |
 | 60 s | DMOH | 12.15 | 7.84 | 7.94 | 12.07 | **6.94** |
 
 - **H4 rejected.** Individual refits of the physical model do not beat a
   simple offset of the population curve; at 30 s they are worse
-  (controls +2.51, CI +0.36 to +4.77). The penalised refit is ill-posed on
-  short windows: in 2–3 of 36 subjects it produced divergent dynamics
+  (controls +2.47, CI +0.31 to +4.71). The penalised refit is ill-posed on
+  short windows: in 3–4 of 36 subjects it produced divergent dynamics
   beyond the window (RMSE up to 173 % and, in one 60-s fit, numerical
   overflow), which dominates the mean-based paired comparisons.
 - **Post-hoc guard** (fallback to population parameters when the simulated
-  response leaves ±60 %; rejected 2/36 fits at 30 s, 3/36 at 60 s) removes
+  response leaves ±60 %; rejected 3/36 fits at 30 s, 4/36 at 60 s) removes
   the divergence but not the conclusion: guarded individual fits remain no
-  better than `mean_offset` (60 s controls +1.44, CI +0.06 to +2.72).
+  better than `mean_offset` (30 s DM+DMOH +2.34, CI +0.68 to +4.14; 60 s
+  controls +1.33, CI −0.02 to +2.62).
 - **Calibration itself helps.** `mean_offset` beats the uncalibrated
   `mean_curve` in every cohort (e.g. 60 s controls −2.89, CI −4.43 to
   −1.48): a subject's early response carries information about the rest,

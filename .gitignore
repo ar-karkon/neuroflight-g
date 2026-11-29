@@ -26,7 +26,7 @@ results/runs/
 .DS_Store
 
 # Local LLM weights (licensed separately, large)
-models/
+/models/
 
 # Local editor/agent settings
 .claude/

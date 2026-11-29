@@ -1,7 +1,7 @@
 {
   "experiment": "exp_a_tilt_v1",
-  "generated_utc": "2026-11-28T22:54:45+00:00",
-  "git_commit": "844654f8a19c0beca41405b4779db37cf0426a3f",
+  "generated_utc": "2026-11-28T23:59:34+00:00",
+  "git_commit": "17f8393879b61206e867fbdadeef51d9d631c4c2",
   "neuroflight_version": "0.1.0.dev0",
   "python": "3.14.4",
   "numpy": "2.5.5",
@@ -30,9 +30,9 @@
   },
   "comparisons": [
     {
-      "mean_diff": 1.1951367277029656,
-      "ci_low": -0.018110309864424468,
-      "ci_high": 2.7634292025596205,
+      "mean_diff": 1.196298564442032,
+      "ci_low": -0.018114205913311508,
+      "ci_high": 2.763845995164861,
       "n": 16,
       "excludes_zero": false,
       "split": "loso",
@@ -41,9 +41,9 @@
       "reference": "physical"
     },
     {
-      "mean_diff": -0.11804869378027877,
-      "ci_low": -0.17192310660575122,
-      "ci_high": -0.06176030499373832,
+      "mean_diff": -0.11989868538946441,
+      "ci_low": -0.17404412922480242,
+      "ci_high": -0.0630631547275986,
       "n": 16,
       "excludes_zero": true,
       "split": "loso",
@@ -52,9 +52,9 @@
       "reference": "mean_curve"
     },
     {
-      "mean_diff": 1.0770880339226867,
-      "ci_low": -0.12226889588184467,
-      "ci_high": 2.6107647885527796,
+      "mean_diff": 1.0763998790525677,
+      "ci_low": -0.12365004327720236,
+      "ci_high": 2.60918721037347,
       "n": 16,
       "excludes_zero": false,
       "split": "loso",
@@ -74,9 +74,9 @@
       "reference": "static_gain"
     },
     {
-      "mean_diff": -0.17268007677466823,
-      "ci_low": -0.34992905922176915,
-      "ci_high": -0.002443543957845393,
+      "mean_diff": -0.17453006838385388,
+      "ci_low": -0.3510732377719717,
+      "ci_high": -0.004777969047667298,
       "n": 16,
       "excludes_zero": true,
       "split": "loso",

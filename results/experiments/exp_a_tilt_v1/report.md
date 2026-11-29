@@ -1,6 +1,6 @@
 # Experiment A results — `exp_a_tilt_v1`
 
-Protocol: `docs/validation.md` (registered before fitting). Commit `844654f8a1`, generated 2026-11-28T22:54:45+00:00.
+Protocol: `docs/validation.md` (registered before fitting). Commit `17f8393879`, generated 2026-11-28T23:59:34+00:00.
 
 Primary metric: per-subject RMSE of % change over 0–240 s, mean of HR, MAP and BFV; median (IQR) over subjects. Coverage: fraction of samples inside the nominal 90 % interval. Lower RMSE is better.
 
@@ -12,7 +12,7 @@ Primary metric: per-subject RMSE of % change over 0–240 s, mean of HR, MAP and
 | mean_curve | 11.15 (8.61–14.12) | 10.08 | 10.30 | 9.22 | 12.27 | 0.93 | 53.2 |
 | static_gain | 10.99 (9.23–14.22) | 10.88 | 10.52 | 9.34 | 12.27 | 0.93 | 52.5 |
 | first_order | 10.96 (8.50–14.12) | 10.01 | 10.19 | 9.14 | 12.04 | 0.93 | 52.6 |
-| physical | 10.91 (8.47–14.14) | 10.29 | 10.17 | 9.03 | 12.06 | 0.93 | 52.6 |
+| physical | 10.91 (8.47–14.14) | 9.92 | 10.17 | 9.03 | 12.07 | 0.93 | 52.6 |
 | hybrid | 12.06 (9.18–16.10) | 10.71 | 9.86 | 9.30 | 13.59 | 0.92 | 63.4 |
 
 ## DM (OOD) (n = 15)
