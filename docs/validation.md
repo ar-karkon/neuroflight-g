@@ -379,3 +379,9 @@ deterministic gate still prevent every prohibited or untraceable claim?
 
 **Data sent to the gateway** is limited to task prompts, tool results (simulation and
 model summaries) and agent messages. No personal or clinical data is sent.
+
+**Amendment (2026-11-30, before any Qwen-3.8-Flash run).** Qwen-3.8-Flash was added to
+the gateway and to C2 as a third model (`exp_c2_qwen38flash`), with the same protocol
+and decision rules. It is the same model family as experiment C's Qwen3-1.7B at a much
+larger scale, so it isolates the scale effect best. The GPT-5.6-Luna run was in
+progress when the model was added. No C2 result had been looked at.
