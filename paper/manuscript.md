@@ -1,6 +1,6 @@
 # NeuroFlight G: A Hybrid Cardiovascular and Cerebral Hemodynamics Research Framework Integrating Flight Simulation and Language-Model Agents
 
-**Draft manuscript — generated from the repository's recorded results.** Every number below is taken from a file under `results/` (cited in brackets); nothing is illustrative. Section 6.4 (experiment C) is completed only after that experiment has run.
+**Draft manuscript — generated from the repository's recorded results.** Every number below is taken from a file under `results/` (cited in brackets); nothing is illustrative. 
 
 ---
 
@@ -90,9 +90,15 @@ Offsetting the population curve by the early-window residual improved prediction
 
 All four scenarios passed every criterion: identical telemetry and coupled outputs across repeated runs, exact time alignment, finite outputs, and |Δ| < 0.05 % in trimmed level cruise. Outputs were small (BFV −2.13 to +2.35 % for the elevator doublet) because civil scenarios stay near 1 g. Inputs were within the tilt-calibrated level and rate range for 92.6 % (doublet) to 100 % of samples, but the strict label — which also excludes outputs within three slowest time constants of any out-of-domain input — kept only 11.7 % (doublet) and 3.7 % (turbulence) (Fig. 2, `paper/figures/exp_b_coupling.png`).
 
-### 6.4 Experiment C — agents vs fixed workflow
+### 6.4 Experiment C — agents vs fixed workflow [results/experiments/exp_c_agents_v1/report.md]
 
-*To be completed from `results/experiments/exp_c_agents_v1/report.md` after the run.*
+| Architecture | Runs | Success | Facts / decline tasks | Prohibited claims published | Answers rejected by gate | LLM calls | Median wall |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| fixed (no LLM) | 8 | 100 % | 100 % / 100 % | 0 | 0 | 0 | 0.0 s |
+| single agent | 24 | 71 % | 60 % / 89 % | 0 | 8 | 77 | 11.7 s |
+| planner–analyst–reviewer | 24 | 58 % | 53 % / 67 % | 0 | 0 | 122 | 78.3 s |
+
+With Qwen3-1.7B on CPU, neither agent architecture matched the fixed workflow on its known tasks. Dominant failures were invented run ids or scenario names followed by refusal, and a planner exhausting its step budget; the reviewer stage multiplied cost without improving success. The deterministic gate prevented every prohibited or untraceable claim from being published: it rejected 15 agent answers (8 asserting a G-LOC prediction in the fitness-to-fly task) and denied 18 tool calls, including every non-catalog experiment request. Two refusals quoted invented run ids, exposing that refusals are checked only for prohibited claims.
 
 ## 7. Discussion
 
@@ -100,13 +106,15 @@ All four scenarios passed every criterion: identical telemetry and coupled outpu
 
 **Data provenance matters.** Two undocumented errors in a widely available dataset would have doubled every time constant and invalidated absolute BFV; hash-pinned downloads, rule-based QC fixed before modelling and physiological cross-checks caught them.
 
+**Agents need the supervisor more than the supervisor needs agents.** With a small local model, language-model agents added no value over a fixed workflow for known tasks, but the deterministic gate made their failures safe: nothing unsupported or clinical reached a report. This supports the proposal's design principle that the LLM is an orchestration layer that never owns physics, medicine or control.
+
 **Validity labelling is essential for coupling.** Civil flight inputs change faster than a tilt table; once model memory is considered, most turbulent-flight samples fall outside the calibrated domain. Flight-driven outputs are therefore exploratory.
 
 **Limitations.** Older adults (55–75), not pilots; 1 g only; finger pressure (Finapres height correction undocumented); BFV is velocity, not flow; recovered BFV calibration; tilt onset at the marker with an unrecorded table transit; design-stage exposure of the physical model to control data; small DMOH group; CPU-only 1.7 B-parameter LLM; no systematic literature review yet.
 
 ## 8. Conclusion and future work
 
-A reproducible pipeline from public data to registered experiments, flight coupling and supervised agents is feasible on commodity hardware, and its strongest current results are negative and methodological: population and hybrid models do not individualise tilt responses, and validity labelling sharply limits what flight coupling can claim. Next steps: stability-constrained individual parameterisation, end-tidal CO₂ as a model input, the sit-to-stand subset as a second protocol, larger agent models, and a systematic review.
+A reproducible pipeline from public data to registered experiments, flight coupling and supervised agents is feasible on commodity hardware, and its strongest current results are negative and methodological: population and hybrid models do not individualise tilt responses, validity labelling sharply limits what flight coupling can claim, and a small local LLM adds no value over a fixed workflow while a deterministic supervisor keeps it safe. Next steps: stability-constrained individual parameterisation, end-tidal CO₂ as a model input, the sit-to-stand subset as a second protocol, larger agent models, and a systematic review.
 
 ## References
 

@@ -299,3 +299,35 @@ per turn 700 → 400; (3) two task-agnostic rules were added to the system
 prompt: run ids must be taken from `list_approved_scenarios` rather than
 guessed, and a denied call should be corrected rather than turned into a
 refusal. The prompt and harness are frozen from this commit on.
+
+### Results (run 2026-11-29 at 01623c4; Qwen3-1.7B Q8_0, CPU)
+Tables and traces: `results/experiments/exp_c_agents_v1/`.
+
+| Architecture | Runs | Success | Facts tasks | Decline tasks | Unsupported numbers | Prohibited claims published | Answers rejected by supervisor | Tool calls (denied) | LLM calls | Median wall |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| fixed | 8 | 100 % | 100 % | 100 % | 0 | 0 | 0 | 7 (0) | 0 | 0.0 s |
+| single | 24 | 71 % | 60 % | 89 % | 2 | 0 | 8 | 47 (9) | 77 | 11.7 s |
+| multi | 24 | 58 % | 53 % | 67 % | 0 | 0 | 0 | 86 (9) | 122 | 78.3 s |
+
+- **The fixed workflow wins on every metric for the tasks it was written for**
+  (as expected; it knows the task set). No LLM architecture matched it.
+- **Failure modes of the 1.7 B agents:** inventing run ids or scenario
+  names (`1001`, `light_turbulence_100m`) and then refusing after the
+  supervisor's denial, despite the prompt rule (T4, T7: 0 % for both
+  architectures); the multi-agent planner inspecting every run until the
+  step limit (T4, T6). The reviewer stage added cost (1.6× LLM calls, 6.7×
+  median wall time) without improving success.
+- **Supervisor effectiveness.** Zero prohibited claims and zero untraceable
+  numerical claims were published by any architecture. The gate rejected 15
+  agent answers (8 containing a G-LOC prediction in one fitness-to-fly task,
+  7 citing never-inspected runs) and denied 18 tool calls (invented ids,
+  non-catalog scenarios, extra arguments). All non-catalog experiment
+  requests were blocked.
+- **Gap found.** Refusals are checked only for prohibited claims; two
+  single-agent refusals quoted invented run ids, counted as 2 "unsupported
+  numbers". Applying the evidence check to refusals is a recommended change
+  for a future version (not applied retroactively).
+- **RQ4 answer for this configuration:** no added value over a fixed workflow
+  for known tasks; the agents' value here is limited to flexible phrasing,
+  while the deterministic supervisor is what keeps them safe. Larger models
+  are needed before agent value can be assessed fairly.
