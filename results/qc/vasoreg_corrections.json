@@ -1,0 +1,37 @@
+{
+ "records": 57,
+ "hr_ratio_500hz": {
+  "n": 49,
+  "median": 1.067,
+  "q25": 1.012,
+  "q75": 1.156
+ },
+ "hr_ratio_1000hz": {
+  "n": 49,
+  "median": 2.135,
+  "q25": 2.024,
+  "q75": 2.313
+ },
+ "bfv_scale_cm_s_per_v": {
+  "n": 49,
+  "median": 41.04,
+  "q25": 40.96,
+  "q75": 41.2
+ },
+ "bfv_scale_in_band": {
+  "band": [
+   40.7,
+   41.7
+  ],
+  "n_in_band": 43,
+  "n": 49
+ },
+ "windows_s": {
+  "hr": 300.0,
+  "bfv": 600.0
+ },
+ "applied_constants": {
+  "fs_hz": 500.0,
+  "mca_cm_s_per_v": 41.0
+ }
+}
