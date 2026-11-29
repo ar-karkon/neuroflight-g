@@ -1,0 +1,29 @@
+{
+ "run_utc": "2026-11-29T20:33:30+00:00",
+ "protocol_version": "1.0.0",
+ "hits": 1048,
+ "records_after_dedup": 845,
+ "per_query": {
+  "T1/pubmed": 59,
+  "T1/europepmc": 60,
+  "T1/openalex": 60,
+  "T2/pubmed": 60,
+  "T2/europepmc": 49,
+  "T2/openalex": 60,
+  "T3/pubmed": 60,
+  "T3/europepmc": 60,
+  "T3/openalex": 60,
+  "T4/pubmed": 18,
+  "T4/europepmc": 15,
+  "T4/openalex": 33,
+  "T5/pubmed": 60,
+  "T5/europepmc": 60,
+  "T5/openalex": 60,
+  "T6/pubmed": 60,
+  "T6/europepmc": 60,
+  "T6/openalex": 60,
+  "T7/pubmed": 20,
+  "T7/europepmc": 14,
+  "T7/openalex": 60
+ }
+}

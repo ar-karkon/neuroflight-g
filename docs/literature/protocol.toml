@@ -1,0 +1,118 @@
+# Pre-registered protocol for the NeuroFlight G structured scoping review (Phase 0).
+# Committed before the search was run; any change after the run is a deviation and
+# must be logged in docs/literature/review.md.
+#
+# Design: structured scoping review following PRISMA-ScR reporting items, single
+# reviewer. Databases are those reachable programmatically from the project host
+# without credentials: PubMed (NCBI E-utilities), Europe PMC (REST, includes
+# preprints) and OpenAlex (covers engineering, conference and arXiv records).
+# Scopus, Web of Science and IEEE Xplore require institutional keys and are NOT
+# searched; this is a declared limitation.
+
+version = "1.0.0"
+registered = "2026-11-29"
+max_records_per_query = 60   # top-N by each database's relevance ranking
+min_year = 1990
+languages = ["eng"]
+
+# Stage 1 (automatic, deterministic): a record passes when its title+abstract
+# contains at least one term from EVERY group of its theme (case-insensitive,
+# substring match) and none of the global exclusion terms in its TITLE.
+# Stage 2 (reviewer, title): obviously off-topic records excluded with a reason code.
+# Stage 3 (reviewer, abstract): eligibility against the theme's criteria.
+# Full texts are not systematically retrieved; extraction is from abstracts and,
+# where the reviewer read it, the open-access full text (flagged per record).
+
+global_title_exclusions = [
+  "zebrafish", "concussion", "traumatic brain injury", "rat ", "rats", "mice",
+  "mouse", "erratum", "corrigendum", "retraction", "covid", "pregnan",
+  "neonat", "infant", "children", "pediatric", "paediatric",
+]
+
+reason_codes = [
+  "OFF_TOPIC",        # does not address the theme
+  "NO_MODEL_NO_DATA", # opinion/editorial without data, model or method
+  "NON_HUMAN",        # animal-only physiology with no human model or data
+  "CLINICAL_ONLY",    # clinical management without physiological/modelling content
+  "DUPLICATE",        # same study as an included record
+  "NOT_RETRIEVABLE",  # no abstract available
+]
+
+extraction_fields = [
+  "population", "protocol", "signals", "model_type", "validation_design",
+  "error_or_uncertainty", "relevance_to_neuroflight",
+]
+
+[[themes]]
+id = "T1"
+name = "G-LOC and +Gz tolerance prediction or monitoring"
+eligibility = "Human +Gz exposure (centrifuge or flight) with a predictive model, monitoring method or quantitative tolerance analysis."
+pubmed = '(("G-LOC"[tiab] OR "G-induced loss of consciousness"[tiab] OR "+Gz"[tiab] OR "G tolerance"[tiab] OR "acceleration tolerance"[tiab]) AND (predict*[tiab] OR model*[tiab] OR monitor*[tiab] OR classif*[tiab]))'
+europepmc = '(TITLE_ABS:"G-LOC" OR TITLE_ABS:"G-induced loss of consciousness" OR TITLE_ABS:"G tolerance" OR TITLE_ABS:"+Gz") AND (TITLE_ABS:predict* OR TITLE_ABS:model* OR TITLE_ABS:monitor*)'
+openalex = '("G-LOC" OR "G-induced loss of consciousness" OR "G tolerance" OR "+Gz") AND (prediction OR model OR monitoring)'
+groups = [["g-loc", "loss of consciousness", "+gz", "g tolerance", "g-tolerance", "acceleration tolerance", "hypergravity", "centrifug", "high-g", "high g"],
+          ["predict", "model", "monitor", "classif", "detect", "estimat"]]
+
+[[themes]]
+id = "T2"
+name = "Reduced-order cardiovascular models of orthostatic or Gz stress"
+eligibility = "Lumped-parameter / 0-D / compartmental model of the human cardiovascular response to tilt, standing, LBNP or +Gz, with simulation results."
+pubmed = '((lumped[tiab] OR "0-D"[tiab] OR compartment*[tiab] OR "mathematical model"[tiab] OR "computational model"[tiab]) AND (orthostatic[tiab] OR "head-up tilt"[tiab] OR tilt[tiab] OR "+Gz"[tiab] OR "lower body negative pressure"[tiab]) AND (cardiovascular[tiab] OR baroreflex[tiab] OR hemodynamic*[tiab]))'
+europepmc = '(TITLE_ABS:lumped OR TITLE_ABS:compartmental OR TITLE_ABS:"mathematical model" OR TITLE_ABS:"computational model") AND (TITLE_ABS:orthostatic OR TITLE_ABS:"head-up tilt" OR TITLE_ABS:"+Gz" OR TITLE_ABS:"lower body negative pressure") AND (TITLE_ABS:cardiovascular OR TITLE_ABS:baroreflex OR TITLE_ABS:hemodynamic)'
+openalex = '("lumped parameter" OR compartmental OR "mathematical model" OR "computational model") AND (orthostatic OR "head-up tilt" OR "+Gz" OR "lower body negative pressure") AND (cardiovascular OR baroreflex)'
+groups = [["model", "simulat"],
+          ["orthostatic", "tilt", "+gz", "gz", "lower body negative pressure", "lbnp", "standing", "gravit", "posture", "postural"],
+          ["cardiovascular", "baroreflex", "hemodynamic", "haemodynamic", "blood pressure", "heart rate"]]
+
+[[themes]]
+id = "T3"
+name = "Dynamic cerebral autoregulation and cerebral blood flow during tilt or standing"
+eligibility = "Human transcranial Doppler or cerebral blood-flow data, or a model of cerebral autoregulation, under tilt, standing, LBNP or +Gz."
+pubmed = '(("cerebral autoregulation"[tiab] OR "cerebral blood flow velocity"[tiab] OR "transcranial Doppler"[tiab]) AND (orthostatic[tiab] OR "head-up tilt"[tiab] OR "sit-to-stand"[tiab] OR standing[tiab] OR "+Gz"[tiab]))'
+europepmc = '(TITLE_ABS:"cerebral autoregulation" OR TITLE_ABS:"cerebral blood flow velocity" OR TITLE_ABS:"transcranial Doppler") AND (TITLE_ABS:orthostatic OR TITLE_ABS:"head-up tilt" OR TITLE_ABS:"sit-to-stand" OR TITLE_ABS:"+Gz")'
+openalex = '("cerebral autoregulation" OR "cerebral blood flow velocity" OR "transcranial Doppler") AND (orthostatic OR "head-up tilt" OR "sit-to-stand" OR "+Gz")'
+groups = [["cerebral autoregulation", "cerebral blood flow", "cerebral blood-flow", "transcranial doppler", "middle cerebral artery", "cerebrovascular"],
+          ["orthostatic", "tilt", "stand", "+gz", "postur", "lower body negative pressure", "lbnp"]]
+
+[[themes]]
+id = "T4"
+name = "Diabetes, autonomic neuropathy and cerebral or cardiovascular orthostatic response"
+eligibility = "Adults with diabetes or autonomic neuropathy; quantitative cardiovascular or cerebral response to an orthostatic challenge."
+pubmed = '((diabet*[tiab]) AND ("orthostatic hypotension"[tiab] OR "head-up tilt"[tiab] OR orthostatic[tiab]) AND ("cerebral blood flow"[tiab] OR "cerebral autoregulation"[tiab] OR vasoregulation[tiab] OR "transcranial Doppler"[tiab]))'
+europepmc = 'TITLE_ABS:diabet* AND (TITLE_ABS:"orthostatic hypotension" OR TITLE_ABS:"head-up tilt") AND (TITLE_ABS:"cerebral blood flow" OR TITLE_ABS:"cerebral autoregulation" OR TITLE_ABS:vasoregulation)'
+openalex = 'diabetes AND ("orthostatic hypotension" OR "head-up tilt") AND ("cerebral blood flow" OR "cerebral autoregulation" OR vasoregulation)'
+groups = [["diabet"],
+          ["orthostatic", "tilt", "stand", "postur"],
+          ["cerebral", "vasoregulation", "transcranial"]]
+
+[[themes]]
+id = "T5"
+name = "Hybrid physics-ML, grey-box and parameter estimation for cardiovascular models"
+eligibility = "Methods combining mechanistic cardiovascular models with data-driven components, or personalised parameter estimation / identifiability analysis of such models on human data."
+pubmed = '(("physics-informed"[tiab] OR "hybrid model*"[tiab] OR "grey-box"[tiab] OR "gray-box"[tiab] OR "parameter estimation"[tiab] OR identifiability[tiab] OR personali*[tiab]) AND (cardiovascular[tiab] OR hemodynamic*[tiab] OR baroreflex[tiab]) AND (model*[tiab]))'
+europepmc = '(TITLE_ABS:"physics-informed" OR TITLE_ABS:"hybrid model" OR TITLE_ABS:"grey-box" OR TITLE_ABS:"parameter estimation" OR TITLE_ABS:identifiability) AND (TITLE_ABS:cardiovascular OR TITLE_ABS:hemodynamic OR TITLE_ABS:baroreflex)'
+openalex = '("physics-informed" OR "hybrid model" OR "grey-box" OR "parameter estimation" OR identifiability) AND (cardiovascular OR hemodynamic OR baroreflex) AND model'
+groups = [["physics-informed", "hybrid", "grey-box", "gray-box", "parameter estimation", "identifiab", "personali", "calibrat", "data assimilation"],
+          ["cardiovascular", "hemodynamic", "haemodynamic", "baroreflex", "blood pressure", "circulat"]]
+
+[[themes]]
+id = "T6"
+name = "LLM agents for scientific or simulation workflows, with tool use and safety controls"
+eligibility = "Language-model agents that call tools or run experiments/simulations, evaluated empirically, or that report guardrail / supervision / hallucination controls."
+pubmed = '(("large language model*"[tiab] OR LLM*[tiab]) AND (agent*[tiab]) AND ("tool use"[tiab] OR tool*[tiab] OR simulation*[tiab] OR experiment*[tiab] OR workflow*[tiab]) AND (scien*[tiab] OR research[tiab] OR biomedical[tiab]))'
+europepmc = '(TITLE_ABS:"large language model" OR TITLE_ABS:LLM) AND TITLE_ABS:agent* AND (TITLE_ABS:tool* OR TITLE_ABS:simulation OR TITLE_ABS:workflow) AND (TITLE_ABS:scientific OR TITLE_ABS:research)'
+openalex = '("large language model" OR LLM) AND agent AND (tool OR simulation OR workflow) AND (scientific OR research) AND (safety OR guardrail OR hallucination OR evaluation)'
+groups = [["large language model", "llm", "language model", "gpt"],
+          ["agent"],
+          ["tool", "simulat", "experiment", "workflow", "laborator"]]
+
+[[themes]]
+id = "T7"
+name = "Flight simulation coupled with pilot physiological models or signals"
+eligibility = "Flight simulator or flight-dynamics model coupled to a physiological model, or physiological signals recorded and analysed against simulated/actual flight states."
+pubmed = '(("flight simulat*"[tiab] OR "flight dynamics"[tiab] OR "flight simulator"[tiab]) AND (pilot*[tiab]) AND (physiolog*[tiab] OR cardiovascular[tiab] OR "heart rate"[tiab] OR "cerebral"[tiab]) AND (model*[tiab] OR coupl*[tiab]))'
+europepmc = '(TITLE_ABS:"flight simulator" OR TITLE_ABS:"flight simulation" OR TITLE_ABS:"flight dynamics") AND TITLE_ABS:pilot* AND (TITLE_ABS:physiological OR TITLE_ABS:cardiovascular OR TITLE_ABS:"heart rate") AND TITLE_ABS:model*'
+openalex = '("flight simulator" OR "flight simulation" OR "flight dynamics") AND pilot AND (physiological OR cardiovascular OR "heart rate") AND model'
+groups = [["flight simulat", "flight dynamics", "simulator", "jsbsim", "flightgear", "in-flight", "flight"],
+          ["pilot", "aircrew"],
+          ["physiolog", "cardiovascular", "heart rate", "cerebral", "blood pressure", "hemodynamic"]]

@@ -29,6 +29,7 @@ dashboard = ["streamlit>=1.30", "plotly>=5.18", "matplotlib>=3.8"]  # local Qwen
 neuroflight-fly = "neuroflight.flight.cli:main"
 neuroflight-data = "neuroflight.biomedical.datasets.cli:main"
 neuroflight-exp = "neuroflight.experiments.cli:main"
+neuroflight-lit = "neuroflight.literature.cli:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]

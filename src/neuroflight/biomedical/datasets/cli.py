@@ -36,6 +36,9 @@ def main(argv: list[str] | None = None) -> int:
     q.add_argument("dataset", nargs="?", default="orthostat", choices=sorted(DATASETS))
     q.add_argument("--dir", default=None)
     q.add_argument("--out", default="results/qc")
+    c = sub.add_parser("corrections", help="recompute evidence for the vasoreg corrections")
+    c.add_argument("dataset", nargs="?", default="vasoreg", choices=["vasoreg"])
+    c.add_argument("--out", default="results/qc")
     f = sub.add_parser("features", help="beat-to-beat tilt features")
     f.add_argument("dataset", nargs="?", default="vasoreg", choices=["vasoreg"])
     f.add_argument("--qc", default="results/qc/vasoreg_tilt_qc.json")
@@ -45,6 +48,13 @@ def main(argv: list[str] | None = None) -> int:
                    help="figure path; requires matplotlib (pip install -e '.[plot]')")
     f.add_argument("--no-figure", action="store_true")
     args = p.parse_args(argv)
+
+    if args.cmd == "corrections":
+        from neuroflight.biomedical import corrections
+
+        for pth in corrections.write(corrections.survey(), args.out):
+            print(f"wrote {pth}")
+        return 0
 
     if args.cmd == "features":
         from neuroflight.biomedical import features_vasoreg as feat

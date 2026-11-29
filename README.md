@@ -12,7 +12,7 @@ A research framework for coupled flight dynamics, cardiovascular and cerebral he
 
 </div>
 
-> **Project status:** Research prototype, all roadmap phases implemented at MVP level: flight baseline, verified physiological data pipeline, reduced-order and hybrid models with pre-registered evaluation (experiments A, A2), flight–physiology coupling with validity labels (B), supervised Qwen agents (C), ablations (D), dashboard and a manuscript draft. Results are research findings on public data — mostly negative or methodological — and carry no clinical, fitness-to-fly or G-LOC prediction capability. See `docs/validation.md`.
+> **Project status:** Research prototype, all roadmap phases implemented at MVP level: flight baseline, verified physiological data pipeline, reduced-order and hybrid models with pre-registered evaluation (experiments A, A2), flight–physiology coupling with validity labels (B), supervised Qwen agents (C), ablations (D), dashboard, a pre-registered scoping review of 136 studies (`docs/literature/review.md`), and a manuscript draft whose references are machine-verified and whose numbers are audited against recorded results (`docs/claims_audit.md`). Results are research findings on public data — mostly negative or methodological — and carry no clinical, fitness-to-fly or G-LOC prediction capability. See `docs/validation.md`.
 
 ## Overview
 
