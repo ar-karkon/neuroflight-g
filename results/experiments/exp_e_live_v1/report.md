@@ -27,4 +27,4 @@ Commit `c4a03f7227`, seed 1. Criteria are pre-registered in `docs/validation.md`
 | aileron_doublet | 100.0% | 100.0% | 100.0% | 100.0% |
 | light_turbulence_cruise | 99.0% | 96.3% | 0.0% | 3.7% |
 
-L6 (visual check in FlightGear): not run (FlightGear not installed on the evaluation host).
+L6 (visual check in FlightGear): not run (FlightGear 2024.1 did not get past its loading screen on the evaluation host; see docs/validation.md).

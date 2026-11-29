@@ -1,8 +1,8 @@
 # Limitations (current state)
 
 All roadmap phases (0–7) are implemented at MVP level. Phase 8 has started with the live
-FlightGear display loop (experiment E). Its visual check (L6) has not been run because
-FlightGear is not installed on the evaluation host. A more detailed physiological model
+FlightGear display loop (experiment E). Its visual check (L6) has not been run: FlightGear
+did not get past its loading screen on the evaluation host's integrated graphics. A more detailed physiological model
 and a sensor laboratory have not been started. Details and numbers
 are in `docs/validation.md`.
 

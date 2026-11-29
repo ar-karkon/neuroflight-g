@@ -132,7 +132,7 @@ def write(res: dict, out_dir: str | Path = "results/experiments/exp_e_live_v1") 
             "generated_utc": datetime.now(timezone.utc).isoformat(timespec="seconds"),
             "git_commit": git_commit(), "seed": res["seed"], "model_sha256": res["model_sha256"],
             "criteria": CRIT, "fg_rate_hz": FG_RATE_HZ,
-            "L6_visual_check": "not run (FlightGear not installed on the evaluation host)",
+            "L6_visual_check": "not run (FlightGear 2024.1 did not get past its loading screen on the evaluation host; see docs/validation.md)",
             "all_pass": bool(df["pass"].all())}
     (out / "metrics.json").write_text(json.dumps(meta, indent=2) + "\n")
     yn = lambda b: "pass" if b else "**FAIL**"  # noqa: E731

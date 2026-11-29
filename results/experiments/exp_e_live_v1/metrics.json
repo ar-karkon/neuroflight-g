@@ -12,6 +12,6 @@
     "physiology_abs_tol": 1e-09
   },
   "fg_rate_hz": 60.0,
-  "L6_visual_check": "not run (FlightGear not installed on the evaluation host)",
+  "L6_visual_check": "not run (FlightGear 2024.1 did not get past its loading screen on the evaluation host; see docs/validation.md)",
   "all_pass": true
 }

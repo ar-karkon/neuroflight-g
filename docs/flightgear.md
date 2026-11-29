@@ -18,7 +18,7 @@ The package installs FlightGear 2024.1 and its base scenery and aircraft data.
 Terminal 1 (FlightGear, external flight model, listening on UDP 5500):
 
 ```bash
-fgfs --fdm=null --native-fdm=socket,in,60,,5500,udp --aircraft=c172p --disable-ai-traffic --disable-real-weather-fetch
+fgfs --fdm=null --native-fdm=socket,in,60,,5500,udp --aircraft=c172p --disable-ai-traffic --disable-real-weather-fetch --disable-terrasync --disable-splash-screen --disable-clouds --fog-fastest --geometry=1024x768
 ```
 
 Terminal 2 (NeuroFlight G, real time, with physiology computed online):
@@ -35,6 +35,10 @@ the causal validity label. A live run writes the usual `telemetry.csv` and
 `live/live.json`.
 
 Without FlightGear, `--no-fg` runs the same real-time loop without the display stream.
+
+The extra options switch off scenery downloads, clouds and the splash screen, so FlightGear
+can load on modest hardware. On the evaluation host (4 cores, integrated graphics)
+FlightGear 2024.1 still did not get past its loading screen.
 
 ## Visual check (experiment E, L6)
 

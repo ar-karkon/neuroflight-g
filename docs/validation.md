@@ -404,4 +404,8 @@ display, without changing the physics, the coupled physiology or its labels?
    * L5: causal and centred labels agree on 97–100 % of samples (`in_domain`) and
      96–100 % (`in_domain_strict`). In the turbulence scenario, the causal strict label
      keeps 0 % of samples in domain against 3.7 % offline.
-   * L6 was not run: FlightGear is not installed on the evaluation host.
+   * L6 was attempted on 2026-11-30 after FlightGear 2024.1 was installed. FlightGear
+     did not get past its loading screen on the evaluation host (4 CPU cores, Intel UHD
+     integrated graphics). TerraSync scenery downloads also failed from this network.
+     L6 is therefore **not run**, for lack of graphics capacity. L1–L4 do not depend on
+     it: the UDP stream FlightGear would consume is verified independently (L3).

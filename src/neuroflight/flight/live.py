@@ -40,7 +40,7 @@ _T = COLUMN_NAMES.index("t_s")
 
 def fgfs_command(port: int, rate_hz: float, aircraft: str = "c172p") -> str:
     return (f"fgfs --fdm=null --native-fdm=socket,in,{rate_hz:g},,{port},udp "
-            f"--aircraft={aircraft} --disable-ai-traffic --disable-real-weather-fetch")
+            f"--aircraft={aircraft} --disable-ai-traffic --disable-real-weather-fetch --disable-terrasync --disable-splash-screen --disable-clouds --fog-fastest --geometry=1024x768")
 
 
 def pacing_stats(timing: list[tuple[float, float]]) -> dict:
