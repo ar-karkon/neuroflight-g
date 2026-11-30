@@ -240,8 +240,16 @@ def _provider(cfg, seed, cached):
                                   seed=seed, max_tokens=p["max_tokens"])
     from neuroflight.agents.provider import OpenAICompatibleProvider
 
-    return OpenAICompatibleProvider(temperature=p["temperature"], seed=seed,
-                                    max_tokens=p["max_tokens"])
+    if cached is not None:  # same endpoint; only change the sampling seed
+        cached.seed = seed
+        cached.settings["seed"] = seed
+        return cached
+    return OpenAICompatibleProvider(
+        temperature=p["temperature"], seed=seed, max_tokens=p["max_tokens"],
+        model=p.get("model"), base_url_env=p.get("base_url_env", "NEUROFLIGHT_LLM_BASE_URL"),
+        key_env=p.get("key_env", "NEUROFLIGHT_LLM_API_KEY"),
+        auth_scheme=p.get("auth_scheme", "Bearer"),
+        decoding=p.get("decoding", "json_schema"))
 
 
 def write(result: dict, out_dir: str | Path) -> list[Path]:
