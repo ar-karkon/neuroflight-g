@@ -26,9 +26,10 @@ EVIDENCE_GLOBS = [  # curated summaries only: large per-sample tables would matc
     "results/qc/*.md", "results/qc/*.json",
     "results/features/vasoreg_tilt_response.md", "docs/validation.md", "docs/benchmark.md",
     "docs/literature/prisma.json", "docs/literature/review.md", "configs/experiments/*.toml",
-    "src/neuroflight/flight/approved_scenarios.toml",
+    "src/neuroflight/flight/approved_scenarios.toml", "docs/virtual_pilot.md",
 ]
-# Section heading prefix -> evidence files that section may draw on. Numbers in a scoped
+# Section heading prefix -> evidence files that section may draw on (first match wins,
+# so a specific subsection such as "4.5" must precede its parent "4."). Numbers in a scoped
 # section must match one of its files (rounding allowed). Numbers in unscoped sections
 # (abstracts, introduction, discussion) must occur *literally* in some evidence file.
 SECTION_EVIDENCE = {
@@ -37,6 +38,8 @@ SECTION_EVIDENCE = {
             "docs/validation.md", "results/features/vasoreg_tilt_response.md"],
     "3.2": ["results/qc/orthostat_qc.md", "results/qc/orthostat_qc.json"],
     "3.3": ["results/features/vasoreg_tilt_response.md", "docs/validation.md"],
+    "4.5": ["docs/virtual_pilot.md", "src/neuroflight/pilot/*.py",
+            "results/experiments/exp_f_recovery_v1/report.md"],
     "4.": ["configs/experiments/*.toml", "src/neuroflight/flight/approved_scenarios.toml",
            "docs/validation.md", "docs/architecture.md"],
     "5.": ["docs/validation.md", "configs/experiments/*.toml"],
@@ -52,7 +55,17 @@ SECTION_EVIDENCE = {
             "results/experiments/exp_c_agents_v1/analysis.md",
             "results/experiments/exp_c_agents_v1/metrics.json",
             "results/experiments/exp_c_agents_v1/summary.csv"],
-    "6.5": ["docs/benchmark.md"],
+    "3.4": ["docs/virtual_pilot.md", "src/neuroflight/pilot/gloc.py"],
+    "6.5": ["results/experiments/exp_c2_qwen38flash/*.md",
+            "results/experiments/exp_c2_qwen38flash/summary.csv",
+            "results/experiments/exp_c2b_qwen38flash_jsonobject/*.md",
+            "results/experiments/exp_c2b_qwen38flash_jsonobject/summary.csv", "docs/validation.md"],
+    "6.6": ["results/experiments/exp_e_live_v1/report.md",
+            "results/experiments/exp_e_live_v1/metrics.json", "docs/validation.md"],
+    "6.7": ["results/experiments/exp_f_recovery_v1/report.md",
+            "results/experiments/exp_f_recovery_v1/summary.json",
+            "results/experiments/exp_f_recovery_v1/design.json"],
+    "6.8": ["docs/benchmark.md"],
 }
 NUM = re.compile(r"(?<![\w.])[−-]?\d+(?:[.,]\d+)?(?![\w])")
 

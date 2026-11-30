@@ -38,6 +38,7 @@ fighter-pilot physiology under high +Gz was found.
 
 | Source | What it has | Usable here? |
 | --- | --- | --- |
+| Whinnery, Forster & Rogers 2014, *Extreme Physiol Med* 3:9 (open access) | Absolute incapacitation period after G-LOC by offset rate, 715 episodes, mean 10.4 s (Table 2 used by experiment F) | **Yes**: post-G-LOC timeline |
 | Whinnery & Forster 2013, *Extreme Physiol Med* 2:19 (open access) | Summary tables of 888 G-LOC episodes on USAF/USN centrifuges, mostly experienced fighter pilots: induction time by +Gz level and by onset rate | **Yes**: defines the virtual pilot |
 | Roumengous et al. 2024, *Front Neuroergon* (fNIRS at 5–9 Gz, 6 aircrew) | Cerebral oxygenation, HR | No: data "available from the authors" only |
 | ADAPT (MIDL 2024), fighter-pilot G-LOC dataset | Multimodal centrifuge signals | No public release found |
