@@ -1,0 +1,276 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NeuroFlight · virtual pilot monitor</title>
+<style>
+  :root {
+    --bg: #111110; --surface-1: #1a1a19; --surface-2: #242422; --rule: #34342f;
+    --text-primary: #f0efec; --text-secondary: #c3c2b7; --text-muted: #8e8d85;
+    --series-1: #3987e5;
+    --good: #0ca30c; --warning: #fab219; --serious: #ec835a; --critical: #d03b3b;
+    --mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text-primary);
+         font: 14px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  header { display: flex; align-items: center; gap: 16px; padding: 14px 20px;
+           border-bottom: 1px solid var(--rule); flex-wrap: wrap; }
+  header h1 { font-size: 16px; margin: 0; font-weight: 600; letter-spacing: .02em; }
+  header .sub { color: var(--text-muted); font-size: 12px; }
+  .controls { margin-left: auto; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  select, button { background: var(--surface-2); color: var(--text-primary); border: 1px solid var(--rule);
+                   border-radius: 6px; padding: 6px 10px; font: inherit; }
+  button.primary { background: var(--series-1); border-color: var(--series-1); font-weight: 600; cursor: pointer; }
+  button:disabled { opacity: .5; cursor: default; }
+  label.toggle { display: flex; gap: 6px; align-items: center; color: var(--text-secondary); }
+  main { padding: 16px 20px 28px; display: grid; gap: 14px;
+         grid-template-columns: repeat(12, 1fr); max-width: 1400px; margin: 0 auto; }
+  .card { background: var(--surface-1); border: 1px solid var(--rule); border-radius: 10px; padding: 14px 16px; }
+  .card h2 { margin: 0 0 10px; font-size: 12px; font-weight: 600; text-transform: uppercase;
+             letter-spacing: .08em; color: var(--text-muted); }
+  #banner { grid-column: 1 / -1; display: flex; align-items: center; gap: 14px; padding: 14px 18px;
+            border-radius: 10px; border: 1px solid var(--rule); background: var(--surface-1); }
+  #banner .icon { font-size: 22px; width: 28px; text-align: center; }
+  #banner .title { font-size: 18px; font-weight: 700; letter-spacing: .03em; }
+  #banner .detail { color: var(--text-secondary); }
+  #banner.normal  { border-left: 6px solid var(--good); }
+  #banner.caution { border-left: 6px solid var(--warning); }
+  #banner.warning { border-left: 6px solid var(--serious); background: #2a1d17; }
+  #banner.gloc, #banner.impact { border-left: 6px solid var(--critical); background: #2b1414; }
+  #banner.flash { animation: flash .8s ease-in-out infinite alternate; }
+  @keyframes flash { from { filter: brightness(1); } to { filter: brightness(1.45); } }
+  .pill { display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 600;
+          border: 1px solid var(--rule); background: var(--surface-2); color: var(--text-primary); }
+  .pill .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; vertical-align: 0; }
+  .span-3 { grid-column: span 3; } .span-4 { grid-column: span 4; } .span-6 { grid-column: span 6; }
+  .span-8 { grid-column: span 8; } .span-12 { grid-column: 1 / -1; }
+  @media (max-width: 1000px) { .span-3, .span-4, .span-6, .span-8 { grid-column: 1 / -1; } }
+  .hero { font: 600 44px/1 var(--mono); letter-spacing: -.02em; }
+  .hero small { font-size: 16px; color: var(--text-muted); margin-left: 4px; }
+  .kv { display: grid; grid-template-columns: 1fr auto; gap: 6px 12px; }
+  .kv dt { color: var(--text-secondary); } .kv dd { margin: 0; font-family: var(--mono); text-align: right; }
+  .kv dd.na { color: var(--text-muted); font-family: inherit; font-size: 12px; }
+  .meter { position: relative; height: 14px; background: var(--surface-2); border-radius: 7px; margin: 14px 0 22px; }
+  .meter .fill { position: absolute; inset: 0 auto 0 0; width: 0; border-radius: 7px; background: var(--series-1);
+                 transition: width .05s linear; }
+  .meter .tick { position: absolute; top: -4px; bottom: -4px; width: 2px; background: var(--text-muted); }
+  .meter .tick span { position: absolute; top: 20px; left: 50%; transform: translateX(-50%); white-space: nowrap;
+                      font-size: 11px; color: var(--text-muted); }
+  canvas { width: 100%; height: 220px; display: block; }
+  .chart { position: relative; }
+  .tip { position: absolute; pointer-events: none; background: var(--surface-2); border: 1px solid var(--rule);
+         border-radius: 6px; padding: 6px 8px; font: 12px var(--mono); display: none; white-space: nowrap; }
+  #log { list-style: none; margin: 0; padding: 0; font-family: var(--mono); font-size: 13px; max-height: 220px; overflow: auto; }
+  #log li { padding: 4px 0; border-bottom: 1px solid var(--rule); color: var(--text-secondary); }
+  #log li b { color: var(--text-primary); font-weight: 600; }
+  footer { grid-column: 1 / -1; color: var(--text-muted); font-size: 12px; }
+  .muted { color: var(--text-muted); font-size: 12px; }
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1 id="callsign">VIPER-1 · F-16 · virtual pilot</h1>
+    <div class="sub">Simulation only · JSBSim f16 · G-LOC exposure from published centrifuge statistics</div>
+  </div>
+  <span class="pill" id="control"><span class="dot" style="background:var(--text-muted)"></span>IDLE</span>
+  <div class="controls">
+    <select id="scenario" aria-label="Scenario"></select>
+    <label class="toggle"><input type="checkbox" id="protect" checked> Auto-recovery</label>
+    <select id="speed" aria-label="Playback speed">
+      <option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option>
+    </select>
+    <button class="primary" id="start">Start flight</button>
+  </div>
+</header>
+
+<main>
+  <section id="banner" class="normal" role="status" aria-live="assertive">
+    <span class="icon" id="b-icon">●</span>
+    <div><div class="title" id="b-title">READY</div><div class="detail" id="b-detail">Choose a scenario and start the flight.</div></div>
+  </section>
+
+  <section class="card span-3"><h2>+Gz at the pilot</h2>
+    <div class="hero" id="gz">—<small>g</small></div>
+    <div class="muted" id="onset">onset — G/s</div></section>
+  <section class="card span-6"><h2>G-LOC exposure index</h2>
+    <div class="hero" id="index">—</div>
+    <div class="meter" aria-hidden="true"><div class="fill" id="meter"></div>
+      <div class="tick" style="left:25%"><span>caution 0.25</span></div>
+      <div class="tick" style="left:50%"><span>takeover 0.5</span></div>
+      <div class="tick" style="left:calc(100% - 2px)"><span>G-LOC 1.0</span></div></div>
+    <div class="muted" id="above">time ≥ threshold: — s</div></section>
+  <section class="card span-3"><h2>Pilot physiology</h2>
+    <dl class="kv">
+      <dt>Eye-level arterial pressure<br><span class="muted">hydrostatic estimate</span></dt><dd id="eye">—</dd>
+      <dt>Heart rate change</dt><dd id="hr" class="na">—</dd>
+      <dt>Arterial pressure change</dt><dd id="map" class="na">—</dd>
+    </dl>
+    <div class="muted" style="margin-top:8px">HR/MAP come from the tilt-calibrated model and are shown only inside its domain (≤ 1.03 g).</div></section>
+
+  <section class="card span-6"><h2>+Gz (g) over time</h2>
+    <div class="chart"><canvas id="c-gz"></canvas><div class="tip" id="t-gz"></div></div></section>
+  <section class="card span-6"><h2>Exposure index over time</h2>
+    <div class="chart"><canvas id="c-idx"></canvas><div class="tip" id="t-idx"></div></div></section>
+
+  <section class="card span-4"><h2>Flight state</h2>
+    <dl class="kv">
+      <dt>Altitude</dt><dd id="alt">—</dd><dt>Airspeed</dt><dd id="kcas">—</dd>
+      <dt>Bank</dt><dd id="roll">—</dd><dt>Pitch</dt><dd id="pitch">—</dd>
+      <dt>Flight-path angle</dt><dd id="gamma">—</dd>
+      <dt>Stick (aileron / elevator)</dt><dd id="stick">—</dd>
+    </dl></section>
+  <section class="card span-4"><h2>Events</h2><ul id="log"></ul></section>
+  <section class="card span-4"><h2>Virtual pilot</h2>
+    <dl class="kv" id="pilot"></dl>
+    <p class="muted" id="source"></p></section>
+
+  <footer>Research simulation. The virtual pilot is defined by population statistics from centrifuge
+    studies (Whinnery &amp; Forster 2013). Nothing here predicts G-LOC for a real person, and nothing
+    here is for operational aircraft control, clinical use or fitness-to-fly decisions.</footer>
+</main>
+
+<script>
+const $ = id => document.getElementById(id);
+const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+let pilot = null, scen = {}, es = null, data = [], duration = 45, logged = {};
+
+fetch('/api/scenarios').then(r => r.json()).then(j => {
+  pilot = j.pilot;
+  j.scenarios.forEach(s => { scen[s.id] = s; $('scenario').add(new Option(s.id.replace(/_/g, ' '), s.id)); });
+  $('callsign').textContent = `${pilot.callsign} · F-16 · virtual pilot`;
+  const rows = [['Callsign', pilot.callsign], ['Tolerance (z vs mean)', pilot.z.toFixed(1)],
+    ['Exposure threshold', pilot.threshold_g + ' g'], ['Caution / takeover', pilot.caution_at + ' / ' + pilot.takeover_at],
+    ['Recovery τ (assumed)', pilot.recovery_tau_s + ' s']];
+  $('pilot').innerHTML = rows.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('');
+  $('source').textContent = 'Source: ' + j.source;
+  draw();
+});
+
+const LEVELS = {
+  normal:  ['●', 'NORMAL', 'var(--good)', 'Exposure below caution level.'],
+  caution: ['▲', 'CAUTION · HIGH G', 'var(--warning)', 'Sustained +Gz above the pilot threshold.'],
+  warning: ['▲', 'WARNING · G-LOC RISK', 'var(--serious)', 'Exposure past the takeover level.'],
+  gloc:    ['✖', 'G-LOC (SIMULATED)', 'var(--critical)', 'Virtual pilot reached the induction time: no further pilot inputs.'],
+  impact:  ['✖', 'GROUND IMPACT', 'var(--critical)', 'Simulation ended at terrain contact.'],
+};
+const CONTROL = { pilot: ['PILOT FLYING', 'var(--good)'], auto_recovery: ['AUTO-RECOVERY ENGAGED', 'var(--serious)'],
+                  none: ['NO INPUTS · PILOT INCAPACITATED', 'var(--critical)'], ground_impact: ['GROUND IMPACT', 'var(--critical)'] };
+
+function banner(s) {
+  let key = s.control === 'ground_impact' ? 'impact' : s.level;
+  let [icon, title, color, detail] = LEVELS[key];
+  if (s.control === 'auto_recovery') {
+    title = (s.level === 'normal' || s.level === 'caution') ? 'AUTO-RECOVERY · ' + title : 'AUTO-RECOVERY ENGAGED';
+    detail = s.ground_threat ? 'Ground threat: pull limit raised to 5 g.' : 'Unload, wings level, level off below the pilot threshold.';
+  }
+  const b = $('banner');
+  b.className = key + ((key === 'warning' || key === 'gloc' || key === 'impact') ? ' flash' : '');
+  $('b-icon').textContent = icon; $('b-icon').style.color = color;
+  $('b-title').textContent = title; $('b-detail').textContent = detail;
+  const [ct, cc] = CONTROL[s.control];
+  $('control').innerHTML = `<span class="dot" style="background:${cc}"></span>${ct}`;
+}
+
+function event(key, t, text) {
+  if (logged[key]) return; logged[key] = true;
+  const li = document.createElement('li'); li.innerHTML = `<b>t = ${t.toFixed(2)} s</b> · ${text}`;
+  $('log').appendChild(li);
+}
+
+function update(s) {
+  data.push(s);
+  $('gz').innerHTML = `${s.gz.toFixed(1)}<small>g</small>`;
+  $('onset').textContent = `onset ${s.onset_g_s.toFixed(2)} G/s`;
+  $('index').textContent = s.index.toFixed(2);
+  $('meter').style.width = Math.min(100, s.index * 100) + '%';
+  $('meter').style.background = css(s.index >= 1 ? '--critical' : s.index >= 0.5 ? '--serious' : s.index >= 0.25 ? '--warning' : '--series-1');
+  $('above').textContent = `time ≥ threshold: ${s.above_threshold_s.toFixed(1)} s`;
+  $('eye').textContent = `${s.eye_level_mmhg.toFixed(0)} mmHg`;
+  for (const [id, v] of [['hr', s.hr_pct], ['map', s.map_pct]]) {
+    const el = $(id);
+    if (s.physiology_in_domain && v !== null) { el.className = ''; el.textContent = (v >= 0 ? '+' : '') + v.toFixed(1) + ' %'; }
+    else { el.className = 'na'; el.textContent = 'out of model domain'; }
+  }
+  $('alt').textContent = `${s.alt_ft.toLocaleString()} ft`; $('kcas').textContent = `${s.kcas.toFixed(0)} kt`;
+  $('roll').textContent = `${s.roll_deg.toFixed(0)}°`; $('pitch').textContent = `${s.pitch_deg.toFixed(0)}°`;
+  $('gamma').textContent = `${s.gamma_deg.toFixed(0)}°`;
+  $('stick').textContent = `${s.aileron.toFixed(2)} / ${s.elevator.toFixed(2)}`;
+  banner(s);
+  if (s.level !== 'normal') event('caution', s.t_s, 'CAUTION · exposure index ≥ ' + pilot.caution_at);
+  if (s.control === 'auto_recovery') event('takeover', s.t_s, 'AUTO-RECOVERY took the controls');
+  if (s.ground_threat) event('ground', s.t_s, 'Ground threat · pull limit 5 g');
+  if (s.level === 'gloc') event('gloc', s.t_s, 'G-LOC (simulated) · pilot inputs stop');
+  if (s.control === 'ground_impact') event('impact', s.t_s, 'GROUND IMPACT');
+  draw();
+}
+
+// ---- charts: single series each, reference lines labelled, crosshair tooltip
+function chart(canvasId, tipId, key, yMax, refs, unit) {
+  const c = $(canvasId), ctx = c.getContext('2d'), dpr = window.devicePixelRatio || 1;
+  const W = c.clientWidth, H = c.clientHeight;
+  if (c.width !== W * dpr) { c.width = W * dpr; c.height = H * dpr; }
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, H);
+  const L = 40, R = 12, T = 10, B = 24, pw = W - L - R, ph = H - T - B;
+  const ymax = Math.max(yMax, ...data.map(d => d[key])) * 1.05;
+  const x = t => L + pw * t / duration, y = v => T + ph * (1 - Math.max(0, v) / ymax);
+  ctx.font = '11px system-ui'; ctx.fillStyle = css('--text-muted'); ctx.strokeStyle = css('--rule'); ctx.lineWidth = 1;
+  const step = ymax > 5 ? 2 : ymax > 1.5 ? 0.5 : 0.25;
+  for (let v = 0; v <= ymax; v += step) {
+    ctx.beginPath(); ctx.moveTo(L, y(v)); ctx.lineTo(W - R, y(v)); ctx.stroke();
+    ctx.fillText(+v.toFixed(2), 6, y(v) + 4);
+  }
+  for (let t = 0; t <= duration; t += 10) ctx.fillText(t + ' s', x(t) - 8, H - 6);
+  for (const [v, label, color] of refs) {
+    ctx.setLineDash([4, 4]); ctx.strokeStyle = css(color); ctx.beginPath(); ctx.moveTo(L, y(v)); ctx.lineTo(W - R, y(v)); ctx.stroke();
+    ctx.setLineDash([]); ctx.fillStyle = css('--text-secondary'); ctx.fillText(label, W - R - ctx.measureText(label).width - 2, y(v) - 4);
+  }
+  const auto = data.find(d => d.control === 'auto_recovery');
+  if (auto) { ctx.fillStyle = 'rgba(236,131,90,.10)'; ctx.fillRect(x(auto.t_s), T, W - R - x(auto.t_s), ph); }
+  if (data.length > 1) {
+    ctx.strokeStyle = css('--series-1'); ctx.lineWidth = 2; ctx.lineJoin = 'round'; ctx.beginPath();
+    data.forEach((d, i) => i ? ctx.lineTo(x(d.t_s), y(d[key])) : ctx.moveTo(x(d.t_s), y(d[key]))); ctx.stroke();
+  }
+  c.onmousemove = e => {
+    if (!data.length) return;
+    const r = c.getBoundingClientRect(), t = (e.clientX - r.left - L) / pw * duration;
+    const d = data.reduce((a, b) => Math.abs(b.t_s - t) < Math.abs(a.t_s - t) ? b : a);
+    const tip = $(tipId); tip.style.display = 'block';
+    tip.textContent = `t ${d.t_s.toFixed(2)} s · ${d[key].toFixed(2)}${unit} · ${d.control.replace('_', ' ')}`;
+    tip.style.left = Math.min(x(d.t_s) + 8, W - 200) + 'px'; tip.style.top = (y(d[key]) - 30) + 'px';
+    chart(canvasId, tipId, key, yMax, refs, unit);
+    ctx.strokeStyle = css('--text-muted'); ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(x(d.t_s), T); ctx.lineTo(x(d.t_s), T + ph); ctx.stroke();
+    ctx.fillStyle = css('--series-1'); ctx.strokeStyle = css('--surface-1'); ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(x(d.t_s), y(d[key]), 4, 0, 7); ctx.fill(); ctx.stroke();
+  };
+  c.onmouseleave = () => { $(tipId).style.display = 'none'; chart(canvasId, tipId, key, yMax, refs, unit); };
+}
+function draw() {
+  if (!pilot) return;
+  chart('c-gz', 't-gz', 'gz', 9, [[pilot.threshold_g, `threshold ${pilot.threshold_g} g`, '--warning']], ' g');
+  chart('c-idx', 't-idx', 'index', 1.1, [[pilot.caution_at, 'caution', '--warning'], [pilot.takeover_at, 'takeover', '--serious'], [1, 'G-LOC', '--critical']], '');
+}
+window.addEventListener('resize', draw);
+
+$('start').onclick = () => {
+  if (es) es.close();
+  data = []; logged = {}; $('log').innerHTML = '';
+  const id = $('scenario').value; duration = scen[id].duration_s;
+  const q = new URLSearchParams({ scenario: id, protect: $('protect').checked ? 1 : 0, speed: $('speed').value });
+  $('start').disabled = true; $('start').textContent = 'Flying…';
+  es = new EventSource('/api/stream?' + q);
+  es.onmessage = m => update(JSON.parse(m.data));
+  es.addEventListener('end', m => {
+    const s = JSON.parse(m.data); es.close(); es = null;
+    const li = document.createElement('li');
+    li.innerHTML = `<b>end</b> · max ${s.max_gz.toFixed(1)} g · max index ${s.max_index.toFixed(2)} · min alt ${s.min_alt_ft.toLocaleString()} ft`;
+    $('log').appendChild(li);
+    $('start').disabled = false; $('start').textContent = 'Start flight';
+  });
+  es.onerror = () => { if (es) { es.close(); es = null; } $('start').disabled = false; $('start').textContent = 'Start flight'; };
+};
+</script>
+</body>
+</html>
