@@ -1,7 +1,7 @@
 # Manual trace of front-matter and discussion numbers
 
 The automatic audit (`docs/claims_audit.md`) checks these sections only literally, so
-each number was traced to its source by hand on 2026-11-30.
+each number was traced to its source by hand on 2026-11-30 (rows for experiments C2b and F added the same day).
 
 | Where | Number | Source |
 | --- | --- | --- |
@@ -14,6 +14,14 @@ each number was traced to its source by hand on 2026-11-30.
 | Abstract | −0.12 points | `results/experiments/exp_a_tilt_v1/report.md` (physical − mean curve, controls) |
 | Abstract | first 30–60 s | `configs/experiments/exp_a2_calibration.toml` |
 | Abstract | 58–71 % vs 100 % | `results/experiments/exp_c_agents_v1/report.md` |
+| Abstract | 83–88 % (Qwen-3.8-Flash) | `results/experiments/exp_c2b_qwen38flash_jsonobject/summary.csv` (multi 0.833, single 0.875) |
+| Abstract | 888 G-LOC episodes | Whinnery & Forster 2013 [30]; `docs/virtual_pilot.md` |
+| Abstract | phase margins 87.4–93.5° | `results/experiments/exp_f_recovery_v1/design.json` (nz_pm_deg) |
+| Abstract | 400 manoeuvres; 86.1 %, 88.9 %, 41.3 % | `results/experiments/exp_f_recovery_v1/summary.json` (S1, S3, S2 prevention_rate) |
+| Abstract | 5 g for 3 s; 7.5 g; 2 s after G-LOC | `docs/validation.md` (experiment F registration: S3, S2, S4) |
+| Abstract | 34.5 % | `summary.json` HF3 rate 0.3452 (87 of 252) |
+| §7 | about 13 s from G-LOC to impact | `summary.json` S0_gloc_time_to_impact median 13.3 s |
+| Persian abstract | same numbers as the English abstract | rows above |
 | §2 | 848 screened, 136 included | `docs/literature/prisma.json` |
 | §7 | ≈17 % of error removed | 1 − 10.91 / 13.08 = 0.166 (`exp_a_tilt_v1/report.md`, median RMSE physical vs zero) |
 | §7 | 55–75 years | `data/README.md` (cohort description) |
