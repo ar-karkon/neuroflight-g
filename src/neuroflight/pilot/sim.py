@@ -82,6 +82,7 @@ class Sample:
     pitch_deg: float
     roll_deg: float
     gamma_deg: float
+    heading_deg: float
     aileron: float
     elevator: float
     index: float
@@ -196,7 +197,8 @@ def simulate(scenario: str, protect: bool = True, pilot: VirtualPilot | None = N
             yield Sample(round(t, 3), round(gz, 3), round(st.onset_g_s, 2),
                          round(fdm["position/h-sl-ft"]), round(fdm["velocities/vc-kts"], 1),
                          round(fdm["attitude/theta-deg"], 1), round(fdm["attitude/phi-deg"], 1),
-                         round(fdm["flight-path/gamma-deg"], 1), round(ail, 3), round(elev, 3),
+                         round(fdm["flight-path/gamma-deg"], 1),
+                         round(fdm["attitude/psi-deg"] % 360, 1), round(ail, 3), round(elev, 3),
                          round(st.index, 3), round(st.above_s, 2), st.level, control,
                          round(eye_level_pressure_mmhg(gz), 1), hr, mp, ok,
                          bool(control == "auto_recovery" and rec.ground_threat))
