@@ -248,7 +248,8 @@ def _provider(cfg, seed, cached):
         temperature=p["temperature"], seed=seed, max_tokens=p["max_tokens"],
         model=p.get("model"), base_url_env=p.get("base_url_env", "NEUROFLIGHT_LLM_BASE_URL"),
         key_env=p.get("key_env", "NEUROFLIGHT_LLM_API_KEY"),
-        auth_scheme=p.get("auth_scheme", "Bearer"))
+        auth_scheme=p.get("auth_scheme", "Bearer"),
+        decoding=p.get("decoding", "json_schema"))
 
 
 def write(result: dict, out_dir: str | Path) -> list[Path]:

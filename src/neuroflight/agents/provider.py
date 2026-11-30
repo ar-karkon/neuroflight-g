@@ -99,8 +99,10 @@ class OpenAICompatibleProvider(LLMProvider):
     * ``base_url_env`` / ``model`` / ``key_env`` name the variables (defaults
       ``NEUROFLIGHT_LLM_BASE_URL``, ``NEUROFLIGHT_LLM_MODEL``, ``NEUROFLIGHT_LLM_API_KEY``);
     * ``auth_scheme`` is the Authorization prefix ("Bearer"; ArvanCloud uses "apikey");
-    * with ``schema`` the request asks for JSON-schema-constrained output
-      (``response_format: json_schema``), otherwise ``json_object``.
+    * with ``schema`` and ``decoding="json_schema"`` (default) the request asks for
+      JSON-schema-constrained output (``response_format: json_schema``); with
+      ``decoding="json_object"``, or without a schema, it asks only for a JSON object.
+      Some gateways drop optional nested fields under ``json_schema`` (experiment C2).
 
     Transient HTTP/network errors are retried with backoff; the retry count is recorded.
     """
@@ -109,7 +111,9 @@ class OpenAICompatibleProvider(LLMProvider):
                  timeout_s: float = 120.0, *, model: str | None = None,
                  base_url_env: str = "NEUROFLIGHT_LLM_BASE_URL",
                  key_env: str = "NEUROFLIGHT_LLM_API_KEY", auth_scheme: str = "Bearer",
-                 retries: int = 4):
+                 retries: int = 4, decoding: str = "json_schema"):
+        if decoding not in ("json_schema", "json_object"):
+            raise ValueError(f"unknown decoding: {decoding}")
         _load_dotenv()
         self.base = os.environ[base_url_env].rstrip("/")
         self.model = model or os.environ["NEUROFLIGHT_LLM_MODEL"]
@@ -118,13 +122,17 @@ class OpenAICompatibleProvider(LLMProvider):
         self.name = f"openai-compatible:{self.model}"
         self.settings = {"base_url": self.base, "model": self.model, "temperature": temperature,
                          "seed": seed, "max_tokens": max_tokens, "auth_scheme": auth_scheme,
-                         "decoding": "JSON-schema-constrained (response_format json_schema)"}
+                         "decoding": ("JSON-schema-constrained (response_format json_schema)"
+                                      if decoding == "json_schema" else
+                                      "JSON object (response_format json_object, no schema)")}
+        self.decoding = decoding
         self.temperature, self.seed, self.max_tokens, self.timeout = temperature, seed, max_tokens, timeout_s
         self.retry_count = 0
 
     def chat(self, messages, schema=None):
         fmt = ({"type": "json_schema", "json_schema": {"name": "action", "schema": schema}}
-               if schema is not None else {"type": "json_object"})
+               if schema is not None and self.decoding == "json_schema"
+               else {"type": "json_object"})
         body = json.dumps({"model": self.model, "messages": messages,
                            "temperature": self.temperature, "seed": self.seed,
                            "max_tokens": self.max_tokens, "response_format": fmt}).encode()

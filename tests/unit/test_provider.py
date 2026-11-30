@@ -65,3 +65,12 @@ def test_transient_errors_are_retried(server, monkeypatch):
     p = _provider()
     assert p.chat([{"role": "user", "content": "x"}]).completion_tokens == 3
     assert p.retry_count == 2 and len(_Handler.calls) == 3
+
+
+def test_json_object_decoding_ignores_schema(server):
+    p = _provider(decoding="json_object")
+    p.chat([{"role": "user", "content": "x"}], schema={"type": "object"})
+    assert _Handler.calls[0]["body"]["response_format"] == {"type": "json_object"}
+    assert "json_object" in p.settings["decoding"]
+    with pytest.raises(ValueError):
+        _provider(decoding="grammar")

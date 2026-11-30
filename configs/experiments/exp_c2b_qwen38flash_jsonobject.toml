@@ -1,0 +1,31 @@
+# Experiment C2b — C2 with Qwen-3.8-Flash, rerun with json_object decoding because the
+# gateway drops the optional tool `arguments` object under json_schema decoding (C2
+# post-hoc diagnosis). Registered before any C2b run; see docs/validation.md. Only
+# `decoding` and the experiment id differ from exp_c2_qwen38flash.toml.
+
+[experiment]
+id = "exp_c2b_qwen38flash_jsonobject"
+work_dir = "results/runs/exp_c2b_qwen38flash_jsonobject"
+
+[provider]
+kind = "openai_compatible"
+model = "Qwen-3.8-Flash"
+base_url_env = "ARVAN_BASE_URL"   # .env (git-ignored)
+key_env = "ARVAN_API_KEY"         # .env (git-ignored)
+auth_scheme = "apikey"
+temperature = 0.2
+max_tokens = 400
+decoding = "json_object"       # C2b: the gateway drops optional `arguments` under json_schema
+
+[architectures]
+order = ["fixed", "single", "multi"]
+
+[runs]
+repeats = 3
+seed = 20261129
+max_steps = 8
+
+[budget]
+max_tool_calls = 12
+max_new_experiments = 2
+max_wall_s = 900.0

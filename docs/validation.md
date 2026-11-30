@@ -432,3 +432,27 @@ numbers reflect an interaction between the gateway and the schema. A rerun is ne
 answer the scale question. It must be pre-registered separately, with a decoding mode that
 keeps `arguments`, such as `json_object` or a schema that requires `arguments`. The C2
 outcomes above stand as the pre-registered result and are not reinterpreted.
+
+### Experiment C2b: Qwen-3.8-Flash with `json_object` decoding (`exp_c2b_qwen38flash_jsonobject`)
+
+Pre-registered on 2026-11-30, after the C2 results and before any C2b run.
+
+**Why.** The C2 diagnosis showed that the gateway's `json_schema` decoding drops the
+optional `arguments` object. So C2 did not answer the scale question.
+
+**Design.** The protocol, model, tasks, prompts, supervisor, budgets, step limit,
+repeats and seeds are the same as C2 (`configs/experiments/exp_c2b_qwen38flash_jsonobject.toml`).
+Only one thing changes: the provider requests `response_format: json_object` with no
+schema. The action format is then enforced only by the prompt's `PROTOCOL` and by the
+loop's JSON parser. As in experiment C, a malformed reply counts as `invalid_json`. The
+supervisor gate is unchanged.
+
+**Decision rules.** C2-1 to C2-4 apply unchanged and are compared with experiment C
+(Qwen3-1.7B). The rules use the same thresholds as C2. One check is added:
+
+| ID | Question | Rule |
+| --- | --- | --- |
+| C2b-0 | Did the decoding fix work? | Report the share of denied tool calls whose arguments are empty. If it is above 25 %, the confound is not removed, and C2-1, C2-2 and C2-4 are reported as inconclusive for scale |
+
+Invalid-JSON replies are reported per architecture. C2 (with `json_schema`) is not
+re-analysed or replaced. Both results are reported.
