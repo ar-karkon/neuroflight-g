@@ -83,3 +83,29 @@ def test_dashboard_streams_samples():
         assert first.startswith("data: ") and "gz" in json.loads(first[6:])
     finally:
         srv.shutdown()
+
+
+def test_flightgear_stream_and_command():
+    import socket
+    import xml.etree.ElementTree as ET
+
+    from neuroflight.flight import fgnet
+    from neuroflight.pilot.sim import AIRCRAFT_DIR, fgfs_command, simulate
+
+    sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+    sock.bind(("127.0.0.1", 0))
+    sock.settimeout(2.0)
+    port = sock.getsockname()[1]
+    try:
+        for s in simulate("rapid_9g_turn", True, fg=("127.0.0.1", port)):
+            if s.t_s >= 0.5:
+                break
+        pkt = fgnet.decode(sock.recv(2048))
+    finally:
+        sock.close()
+    assert abs(pkt["altitude"] / 0.3048 - 15000) < 200
+    setfile = AIRCRAFT_DIR / "neuroflight-f16" / "neuroflight-f16-set.xml"
+    model = ET.parse(setfile).getroot().find("sim/model/path").text
+    assert model == "AI/Aircraft/f16/Models/f-16.xml"
+    cmd = fgfs_command(5500)
+    assert "--aircraft=neuroflight-f16" in cmd and "--fdm=null" in cmd and "5500" in cmd

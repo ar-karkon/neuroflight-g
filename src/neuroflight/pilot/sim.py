@@ -4,8 +4,9 @@ Everything runs in simulation (JSBSim's bundled ``f16`` model). The pilot's stic
 inputs are scripted per scenario. When the exposure index reaches the takeover
 level and protection is on, a deterministic recovery controller takes the controls:
 
-1. unload: the stick goes to neutral, which the F-16 flight-control laws treat as a
-   ~1 g command; roll inputs stay small until the load is under the pull limit;
+1. unload: the stick is driven in closed loop toward 1 g (the F-16 control laws
+   do not unload on a neutral stick); roll inputs stay small until the load is
+   under the pull limit;
 2. roll the wings level, taking the shorter direction;
 3. once the bank is under 30 deg, raise the flight path to level with a pull kept
    below the pilot's exposure threshold (5 g if ground impact is under 10 s away).
@@ -20,6 +21,7 @@ from __future__ import annotations
 import csv
 import json
 import math
+import tempfile
 import time
 from collections.abc import Callable, Iterator
 from dataclasses import asdict, dataclass, field
@@ -29,13 +31,17 @@ import jsbsim
 
 from neuroflight.biomedical import hemodynamics as hm
 from neuroflight.coupling.flight_physiology import DEFAULT_MODEL, GZ_TOLERANCE, load_model
+from neuroflight.flight.fgnet import output_directive_xml
 from neuroflight.pilot.gloc import (SOURCE, ExposureTracker, VirtualPilot,
                                     eye_level_pressure_mmhg)
 
 SAMPLE_HZ = 20.0
+FG_RATE_HZ = 60.0
+START_LAT_DEG, START_LON_DEG = 0.5, 0.5   # open ocean: FlightGear needs no scenery
 TAKEOVER_MARGIN_G = 0.2   # recovery pull stays this far below the pilot's threshold
 GROUND_THREAT_MAX_G = 5.0
 GROUND_THREAT_S = 10.0
+UNLOAD_GAIN = 1.5            # stick per g per s while unloading
 
 
 @dataclass(frozen=True)
@@ -141,22 +147,28 @@ class Recovery:
         fdm["fcs/throttle-cmd-norm"] = 0.0 if diving else 0.8
         fdm["fcs/speedbrake-cmd-norm"] = 1.0 if diving else 0.0
         ail = max(-1.0, min(1.0, -0.02 * phi - 0.004 * p))
-        if abs(phi) > 30:          # unload first, then roll
-            self.elev = 0.0
-            return (ail if nz < self.g_limit else 0.1 * ail), 0.0
+        if abs(phi) > 30:          # unload to ~1 g (closed loop), then roll
+            self.elev = max(-1.0, min(0.5, self.elev - UNLOAD_GAIN * (1.0 - nz) * self.dt))
+            return (ail if nz < self.g_limit else 0.1 * ail), self.elev
         g_lim = GROUND_THREAT_MAX_G if self.ground_threat else self.g_limit
         g_tgt = max(0.5, min(g_lim, 1.0 + 0.1 * (2.0 - gamma)))
-        self.elev = max(-1.0, min(0.3, self.elev - 0.8 * (g_tgt - nz) * self.dt))
+        self.elev = max(-1.0, min(0.5, self.elev - 0.8 * (g_tgt - nz) * self.dt))
         return ail, self.elev
 
 
-def _make_fdm(sc: Scenario):
+def _make_fdm(sc: Scenario, output_directive: str | Path | None = None):
     fdm = jsbsim.FGFDMExec(None)
     fdm.set_debug_level(0)
     if not fdm.load_model("f16"):
         raise RuntimeError("JSBSim f16 model not found")
+    if output_directive is not None:   # before run_ic, or JSBSim never opens it
+        if not fdm.set_output_directive(str(output_directive)):
+            raise RuntimeError(f"JSBSim rejected output directive {output_directive}")
+        fdm.disable_output()           # no untrimmed frames during initialisation
     fdm["ic/h-sl-ft"], fdm["ic/vc-kts"], fdm["ic/psi-true-deg"] = sc.altitude_ft, sc.speed_kt, 0.0
+    fdm["ic/lat-geod-deg"], fdm["ic/long-gc-deg"] = START_LAT_DEG, START_LON_DEG
     fdm.run_ic()
+    fdm["gear/gear-cmd-norm"] = 0.0    # in flight: gear up (also drives the FlightGear model)
     fdm["propulsion/set-running"] = -1
     fdm["fcs/throttle-cmd-norm"] = sc.throttle
     fdm["simulation/do_simple_trim"] = 1
@@ -164,11 +176,27 @@ def _make_fdm(sc: Scenario):
 
 
 def simulate(scenario: str, protect: bool = True, pilot: VirtualPilot | None = None,
-             realtime: bool = False, speed: float = 1.0) -> Iterator[Sample]:
-    """Yield one :class:`Sample` per 1/SAMPLE_HZ s of simulated flight."""
+             realtime: bool = False, speed: float = 1.0,
+             fg: tuple[str, int] | None = None) -> Iterator[Sample]:
+    """Yield one :class:`Sample` per 1/SAMPLE_HZ s of simulated flight.
+
+    ``fg=(host, port)`` also streams FGNetFDM packets (60 Hz) to FlightGear, which
+    is then only a display: it never feeds state back.
+    """
     sc = SCENARIOS[scenario]
     pilot = pilot or VirtualPilot()
-    fdm = _make_fdm(sc)
+    with tempfile.TemporaryDirectory() as tmp:
+        directive = None
+        if fg is not None:
+            directive = Path(tmp) / "fg_output.xml"
+            directive.write_text(output_directive_xml(fg[0], fg[1], FG_RATE_HZ))
+        yield from _loop(sc, protect, pilot, realtime, speed, directive)
+
+
+def _loop(sc, protect, pilot, realtime, speed, directive) -> Iterator[Sample]:
+    fdm = _make_fdm(sc, directive)
+    if directive is not None:
+        fdm.enable_output()
     dt = fdm.get_delta_t()
     per = max(1, int(round(1.0 / (SAMPLE_HZ * dt))))
     sdt = per * dt
@@ -204,15 +232,33 @@ def simulate(scenario: str, protect: bool = True, pilot: VirtualPilot | None = N
                          bool(control == "auto_recovery" and rec.ground_threat))
             if impact:
                 return
-            if realtime:
-                lag = t / speed - (time.perf_counter() - t_wall0)
-                if lag > 0:
-                    time.sleep(lag)
+        if realtime:                        # pace every step: smooth stream to FlightGear
+            lag = t / speed - (time.perf_counter() - t_wall0)
+            if lag > 0:
+                time.sleep(lag)
         if control == "auto_recovery":     # the controller runs at the FDM rate
             ail, elev = rec.command(fdm)
         fdm["fcs/aileron-cmd-norm"], fdm["fcs/elevator-cmd-norm"] = ail, elev
         fdm.run()
         k += 1
+
+
+AIRCRAFT_DIR = Path(__file__).resolve().parents[3] / "flightgear" / "Aircraft"
+
+
+def fgfs_command(port: int = 5500, aircraft_dir: Path = AIRCRAFT_DIR) -> str:
+    """FlightGear as a display for the F-16, light settings, open ocean (no scenery).
+
+    Starts in a chase view (aircraft file); FlightGear's own blackout/redout effect is
+    off, because G-LOC exposure is computed by ``neuroflight.pilot.gloc``.
+    """
+    return (f"fgfs --fg-aircraft={aircraft_dir} --aircraft=neuroflight-f16 --fdm=null "
+            f"--native-fdm=socket,in,{FG_RATE_HZ:g},,{port},udp "
+            f"--lat={START_LAT_DEG} --lon={START_LON_DEG} --altitude=15000 --heading=0 "
+            "--prop:/sim/rendering/redout/enabled=false "
+            "--timeofday=noon --disable-clouds3d "
+            "--disable-ai-traffic --disable-real-weather-fetch --disable-terrasync "
+            "--disable-splash-screen --disable-clouds --fog-fastest --geometry=1024x768")
 
 
 def summarise(samples: list[Sample], scenario: str, protect: bool, pilot: VirtualPilot) -> dict:

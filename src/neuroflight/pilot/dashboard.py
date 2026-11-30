@@ -29,6 +29,7 @@ def _page() -> bytes:
 
 class Handler(BaseHTTPRequestHandler):
     pilot = VirtualPilot()
+    fg: tuple[str, int] | None = None   # stream flights to FlightGear as well
 
     def log_message(self, *a):  # quiet
         pass
@@ -48,7 +49,8 @@ class Handler(BaseHTTPRequestHandler):
         if url.path == "/api/scenarios":
             body = {"scenarios": [{"id": s.id, "description": s.description,
                                    "duration_s": s.duration_s} for s in SCENARIOS.values()],
-                    "pilot": asdict(self.pilot), "source": SOURCE}
+                    "pilot": asdict(self.pilot), "source": SOURCE,
+                    "flightgear": self.fg is not None}
             return self._send(200, json.dumps(body).encode(), "application/json")
         if url.path == "/api/stream":
             return self._stream(parse_qs(url.query))
@@ -69,7 +71,8 @@ class Handler(BaseHTTPRequestHandler):
         self.end_headers()
         samples = []
         try:
-            for s in simulate(scenario, protect, self.pilot, realtime=True, speed=speed):
+            for s in simulate(scenario, protect, self.pilot, realtime=True, speed=speed,
+                              fg=self.fg):
                 samples.append(s)
                 self.wfile.write(f"data: {json.dumps(asdict(s))}\n\n".encode())
                 self.wfile.flush()
