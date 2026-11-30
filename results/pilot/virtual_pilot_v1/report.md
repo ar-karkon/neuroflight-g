@@ -5,11 +5,11 @@ Exposure statistics: Whinnery T, Forster EM. The +Gz-induced loss of consciousne
 
 | Scenario | Auto-recovery | Max +Gz (g) | Max index | Takeover (s) | Simulated G-LOC (s) | Min altitude (ft) | Ground impact |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| rapid_9g_turn | off | 8.16 | 1.04 | — | 13.00 | -13 | yes |
-| rapid_9g_turn | on | 7.25 | 0.58 | 8.25 | — | 7,448 | no |
-| gradual_spiral | off | 9.65 | 1.02 | — | 28.25 | 9,830 | no |
-| gradual_spiral | on | 7.68 | 0.58 | 20.30 | — | 2,324 | no |
-| moderate_turn | off | 5.03 | 1.02 | — | 15.65 | -1 | yes |
-| moderate_turn | on | 4.33 | 0.56 | 9.50 | — | 5,452 | no |
+| rapid_9g_turn | off | 8.82 | 1.03 | — | 12.15 | -15 | yes |
+| rapid_9g_turn | on | 8.81 | 0.52 | 7.65 | — | 9,941 | no |
+| gradual_spiral | off | 12.54 | 1.03 | — | 22.35 | -16 | yes |
+| gradual_spiral | on | 7.77 | 0.51 | 15.75 | — | 7,295 | no |
+| moderate_turn | off | 5.49 | 1.02 | — | 15.40 | -34 | yes |
+| moderate_turn | on | 4.36 | 0.51 | 9.40 | — | 8,544 | no |
 
 Simulation with a virtual pilot built from published centrifuge statistics. Not a prediction for any real person; not for operational or clinical use.

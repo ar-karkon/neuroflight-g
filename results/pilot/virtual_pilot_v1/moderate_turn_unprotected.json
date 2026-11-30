@@ -11,14 +11,14 @@
   "takeover_at": 0.5
  },
  "source": "Whinnery T, Forster EM. The +Gz-induced loss of consciousness curve. Extreme Physiol Med. 2013;2:19. doi:10.1186/2046-7648-2-19",
- "max_gz": 5.026,
- "max_index": 1.019,
- "t_caution_s": 6.4,
+ "max_gz": 5.493,
+ "max_index": 1.016,
+ "t_caution_s": 6.35,
  "t_takeover_s": null,
- "t_gloc_s": 15.65,
- "min_alt_ft": -1,
+ "t_gloc_s": 15.4,
+ "min_alt_ft": -34,
  "ground_impact": true,
- "t_ground_impact_s": 23.25,
- "physiology_in_domain_fraction": 0.092,
+ "t_ground_impact_s": 22.5,
+ "physiology_in_domain_fraction": 0.35,
  "label": "Simulation with a virtual pilot built from published centrifuge statistics. Not a prediction for any real person."
 }
