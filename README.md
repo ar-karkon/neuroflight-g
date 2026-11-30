@@ -12,7 +12,7 @@ A research framework for coupled flight dynamics, cardiovascular and cerebral he
 
 </div>
 
-> **Project status:** Research prototype, all roadmap phases implemented at MVP level: flight baseline, verified physiological data pipeline, reduced-order and hybrid models with pre-registered evaluation (experiments A, A2), flight–physiology coupling with validity labels (B), supervised Qwen agents (C), ablations (D), dashboard, a pre-registered scoping review of 136 studies (`docs/literature/review.md`), and a manuscript draft whose references are machine-verified and whose numbers are audited against recorded results (`docs/claims_audit.md`). Results are research findings on public data — mostly negative or methodological — and carry no clinical, fitness-to-fly or G-LOC prediction capability. See `docs/validation.md`.
+> **Project status:** Research prototype, all roadmap phases implemented at MVP level: flight baseline, verified physiological data pipeline, reduced-order and hybrid models with pre-registered evaluation (experiments A, A2), flight–physiology coupling with validity labels (B), supervised Qwen agents (C), ablations (D), dashboard, a pre-registered scoping review of 136 studies (`docs/literature/review.md`), a live mode that streams runs to FlightGear as a display while computing physiology online (`docs/flightgear.md`, experiment E), and a manuscript draft whose references are machine-verified and whose numbers are audited against recorded results (`docs/claims_audit.md`). Results are research findings on public data — mostly negative or methodological — and carry no clinical, fitness-to-fly or G-LOC prediction capability. See `docs/validation.md`.
 
 ## Overview
 
@@ -117,6 +117,14 @@ pip install -e ".[dev]"
 neuroflight-fly --list               # approved civil scenarios
 neuroflight-fly elevator_doublet     # writes results/runs/<run_id>/
 pytest                               # unit + integration tests (data tests skip if not downloaded)
+```
+
+Virtual F-16 pilot with a G-LOC exposure monitor, automatic recovery and a live
+dashboard (simulation only; see `docs/virtual_pilot.md`):
+
+```bash
+neuroflight-pilot run       # scenarios with auto-recovery off and on
+neuroflight-pilot serve     # dashboard at http://127.0.0.1:8765/
 ```
 
 Physiological data (licences must be accepted explicitly):

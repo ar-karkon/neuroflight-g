@@ -1,7 +1,9 @@
 # Limitations (current state)
 
-All roadmap phases (0–7) are implemented at MVP level. Phase 8 (live FlightGear, a more
-detailed physiological model, a sensor laboratory) is not started. Details and numbers
+All roadmap phases (0–7) are implemented at MVP level. Phase 8 has started with the live
+FlightGear display loop (experiment E). Its visual check (L6) has not been run: FlightGear
+did not get past its loading screen on the evaluation host's integrated graphics. A more detailed physiological model
+and a sensor laboratory have not been started. Details and numbers
 are in `docs/validation.md`.
 
 **Flight simulation**
@@ -52,6 +54,14 @@ are in `docs/validation.md`.
   discussion and §3.1 numbers are therefore traced by hand (`paper/claims_trace.md`).
 - Reference verification checks authors at initial level, so author fields are
   copied from the sources rather than typed by hand.
+
+**Virtual pilot (`docs/virtual_pilot.md`)**
+- No public time-series data of pilots under high +Gz was found. The virtual F-16
+  pilot is defined by published summary statistics from 888 centrifuge G-LOC episodes
+  (Whinnery & Forster 2013). Its exposure index is not a prediction for any person,
+  and its recovery time constant is assumed.
+- The recovery controller is tuned for three scripted scenarios in JSBSim's generic
+  F-16 model.
 
 **Use**
 - Not for operational aircraft control, clinical use, fitness-to-fly decisions or

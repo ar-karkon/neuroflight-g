@@ -1,0 +1,24 @@
+{
+ "scenario": "gradual_spiral",
+ "description": "Gradual-onset descending spiral: stick ramped to full aft over 25 s (25 000 ft, 500 kt)",
+ "protection": false,
+ "pilot": {
+  "callsign": "VIPER-1",
+  "z": 0.0,
+  "threshold_g": 2.5,
+  "recovery_tau_s": 10.0,
+  "caution_at": 0.25,
+  "takeover_at": 0.5
+ },
+ "source": "Whinnery T, Forster EM. The +Gz-induced loss of consciousness curve. Extreme Physiol Med. 2013;2:19. doi:10.1186/2046-7648-2-19",
+ "max_gz": 9.653,
+ "max_index": 1.019,
+ "t_caution_s": 15.7,
+ "t_takeover_s": null,
+ "t_gloc_s": 28.25,
+ "min_alt_ft": 9830,
+ "ground_impact": false,
+ "t_ground_impact_s": null,
+ "physiology_in_domain_fraction": 0.492,
+ "label": "Simulation with a virtual pilot built from published centrifuge statistics. Not a prediction for any real person."
+}

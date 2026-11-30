@@ -120,7 +120,7 @@ A consolidated ablation table (remove ML, history, uncertainty, mechanistic cali
 
 ## 8. Conclusion and future work
 
-A reproducible pipeline from public data to registered experiments, flight coupling and supervised agents is feasible on commodity hardware, and its strongest current results are negative and methodological: population and hybrid models do not individualise tilt responses, validity labelling sharply limits what flight coupling can claim, and a small local LLM adds no value over a fixed workflow while a deterministic supervisor keeps it safe. Next steps: stability-constrained individual parameterisation, end-tidal CO₂ as a model input, the sit-to-stand subset as a second protocol, larger agent models, and a second-reviewer, full-text update of the literature review.
+A reproducible pipeline from public data to registered experiments, flight coupling and supervised agents is feasible on commodity hardware, and its strongest current results are negative and methodological: population and hybrid models do not individualise tilt responses, validity labelling sharply limits what flight coupling can claim, and a small local LLM adds no value over a fixed workflow while a deterministic supervisor keeps it safe. A live mode now streams runs to FlightGear as a display and computes the physiology online. It leaves the recorded physics and the coupled outputs unchanged (experiment E, `docs/validation.md`). Next steps: stability-constrained individual parameterisation, end-tidal CO₂ as a model input, the sit-to-stand subset as a second protocol, larger agent models, and a second-reviewer, full-text update of the literature review.
 
 ## References
 

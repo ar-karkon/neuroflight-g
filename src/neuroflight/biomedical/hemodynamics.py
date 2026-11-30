@@ -119,6 +119,36 @@ def integrate(params: Params, gz: np.ndarray, dt: float) -> np.ndarray:
     return out
 
 
+class Stepper:
+    """One-sample-at-a-time form of :func:`integrate` for streaming use.
+
+    ``step(g)`` returns the relative (HR, MAP, BFV) for input ``g`` and then advances
+    the states, with exactly the arithmetic of ``integrate`` so both agree bit for bit.
+    """
+
+    def __init__(self, params: Params, dt: float):
+        self.p = params
+        self.av, self.ah, self.ar = (_alpha(dt, params.tau_v), _alpha(dt, params.tau_h),
+                                     _alpha(dt, params.tau_r))
+        self.aa, self.aq = _alpha(dt, params.tau_a), _alpha(dt, params.tau_q)
+        self.v = self.h = self.r = self.c = self.q = 0.0
+
+    def step(self, g: float) -> tuple[float, float, float]:
+        p = self.p
+        sv = 1.0 - p.s_v * self.v
+        hr = 1.0 + self.h
+        mapv = hr * sv * (1.0 + self.r)
+        cpp = mapv - p.c_h * g
+        bfv = cpp / (1.0 + self.c) * (1.0 - p.k_q * self.q)
+        e = mapv - 1.0
+        self.v += (g - self.v) * self.av
+        self.h += (-p.g_h * e + p.f_h * self.v - self.h) * self.ah
+        self.r += (-p.g_r * e + p.f_r * self.v - self.r) * self.ar
+        self.c += (p.g_a * (cpp - 1.0) - self.c) * self.aa
+        self.q += (g - self.q) * self.aq
+        return hr, mapv, bfv
+
+
 def simulate(params: Params, t: np.ndarray, gz_fn, dt: float = 0.5) -> np.ndarray:
     """Simulate a tilt from the supine steady state at t=0 and return % change.
 

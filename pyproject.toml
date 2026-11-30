@@ -30,12 +30,14 @@ neuroflight-fly = "neuroflight.flight.cli:main"
 neuroflight-data = "neuroflight.biomedical.datasets.cli:main"
 neuroflight-exp = "neuroflight.experiments.cli:main"
 neuroflight-lit = "neuroflight.literature.cli:main"
+neuroflight-pilot = "neuroflight.pilot.cli:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]
 
 [tool.setuptools.package-data]
 "neuroflight.flight" = ["*.toml"]
+"neuroflight.pilot" = ["*.html"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
