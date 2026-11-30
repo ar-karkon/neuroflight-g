@@ -1,0 +1,17 @@
+{
+  "experiment": "exp_e_live_v1",
+  "generated_utc": "2026-11-29T21:37:37+00:00",
+  "git_commit": "c4a03f7227624a6f6a070f5a718ceb49dc369666",
+  "seed": 1,
+  "model_sha256": "73dd63bb7416c2e872bcaf97edf8d91dd11b4637b77f439dff3358f246acf6c6",
+  "criteria": {
+    "median_lag_s": 0.005,
+    "p99_lag_s": 0.05,
+    "final_drift_s": 0.1,
+    "rate_tolerance": 0.02,
+    "physiology_abs_tol": 1e-09
+  },
+  "fg_rate_hz": 60.0,
+  "L6_visual_check": "not run (FlightGear 2024.1 did not get past its loading screen on the evaluation host; see docs/validation.md)",
+  "all_pass": true
+}

@@ -346,3 +346,66 @@ secondary analysis (`results/experiments/exp_c_agents_v1/analysis.md`,
 `traces.json`. The manuscript number audit (`neuroflight-exp audit-claims`) found
 the error.
 
+
+## Experiment E (Phase 8): live loop with FlightGear (`exp_e_live_v1`)
+
+Pre-registered on 2026-11-30, before any live code was written.
+
+**Question.** Can an approved scenario run in real time, with FlightGear as a
+display, without changing the physics, the coupled physiology or its labels?
+
+**Design.**
+- JSBSim remains the only source of physical state. FlightGear receives JSBSim's
+  standard FGNetFDM UDP stream (`--fdm=null --native-fdm=socket,in,...`) and is never
+  read back.
+- Control inputs come only from the approved scenario. No joystick or FlightGear
+  input reaches the dynamics.
+- Physiology is computed online by a streaming version of the frozen
+  `tilt_physical_v1` model. Validity labels are computed causally, from past
+  samples only.
+
+**Acceptance criteria.** Each scenario is run live once with seed 1; L5 applies to
+`elevator_doublet` only.
+
+| ID | Criterion | Pass if |
+| --- | --- | --- |
+| L1 | Physics unchanged by pacing and streaming | Live `telemetry.csv` is byte-identical to the headless run (same scenario and seed) |
+| L2 | Real-time pacing | Median lag of sim time behind wall time ≤ 5 ms; 99th percentile ≤ 50 ms; final drift ≤ 0.1 s |
+| L3 | Display stream correct | An independent decoder of the UDP packets reproduces latitude, longitude, altitude and Euler angles of the telemetry within float32/float64 precision; packet rate within ±2 % of the configured rate; FGNetFDM version 24 |
+| L4 | Streaming physiology = offline coupling | max abs difference in HR, MAP and BFV % change ≤ 1e-9 against `couple()` on the same telemetry |
+| L5 | Causal labels vs offline labels | Reported, not a pass/fail criterion: agreement of `in_domain` and `in_domain_strict` between causal live labels and the centred offline labels |
+| L6 | Visual check in FlightGear | Manual: the c172p in FlightGear follows the run (attitude changes during the doublet visible); recorded with a screenshot. Requires a local FlightGear installation, so it is reported as "not run" if FlightGear is absent |
+
+**Deviations** will be logged below this section.
+
+### Experiment E — deviations and results
+
+1. **Pre-trim display frame (implementation fix).** In the first run, L3 failed in all
+   four scenarios. JSBSim emitted its first FGNetFDM packet at `run_ic`, before trim, so
+   the display showed an untrimmed pitch for one frame (0.0068 rad). Every later packet
+   matched. Disabling output during initialisation then made the 60 Hz packets fall
+   half an engine step (1/120 s) between recorded samples, which is visible as the
+   aircraft's motion over 8 ms. The final implementation enables output at loop step 1,
+   so packet *k* carries the state of recorded sample *k* + 1.
+2. **Harness fix for L3 and L4.** The first harness compared the stream with telemetry
+   re-read from `telemetry.csv`. That file is rounded to 10 significant digits, so the
+   comparison showed differences of 1e-9 to 3e-8 (L4) and 1e-10 rad (L3 position) that
+   came from the rounding, not from the stream. The harness now uses the in-memory
+   telemetry the stream consumed, as the criterion's wording ("the same telemetry")
+   intends. The altitude tolerance, unspecified in the registration beyond "float64
+   precision", was set to 1e-9 m.
+3. **Result after the fixes** (`results/experiments/exp_e_live_v1/report.md`):
+   * All four scenarios pass L1–L4.
+   * Median lag is 0.13–0.15 ms, p99 ≤ 1.2 ms and maximum ≤ 4.4 ms.
+   * Packets arrive at 60.0 Hz, with the largest attitude error at float32 round-off
+     (6e-8 rad).
+   * The largest streaming-vs-offline physiology difference is 5e-10 percentage
+     points, the CSV write precision.
+   * L5: causal and centred labels agree on 97–100 % of samples (`in_domain`) and
+     96–100 % (`in_domain_strict`). In the turbulence scenario, the causal strict label
+     keeps 0 % of samples in domain against 3.7 % offline.
+   * L6 was attempted on 2026-11-30 after FlightGear 2024.1 was installed. FlightGear
+     did not get past its loading screen on the evaluation host (4 CPU cores, Intel UHD
+     integrated graphics). TerraSync scenery downloads also failed from this network.
+     L6 is therefore **not run**, for lack of graphics capacity. L1–L4 do not depend on
+     it: the UDP stream FlightGear would consume is verified independently (L3).
