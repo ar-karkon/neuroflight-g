@@ -1,0 +1,36 @@
+<?xml version="1.0"?>
+<!--
+  NeuroFlight F-16: a display-only aircraft for FlightGear.
+  The flight dynamics run in JSBSim inside `neuroflight-pilot`; FlightGear receives
+  FGNetFDM packets (fdm=null, native-fdm socket) and only draws the aircraft.
+  The model is FlightGear's bundled low-poly F-16 AI model (FG_ROOT/AI/Aircraft/f16),
+  light enough for integrated graphics. No aircraft download is needed.
+-->
+<PropertyList>
+  <sim>
+    <description>NeuroFlight F-16 (display only, JSBSim-driven)</description>
+    <author>NeuroFlight G</author>
+    <status>display-only</status>
+    <flight-model>null</flight-model>
+    <model>
+      <path>AI/Aircraft/f16/Models/f-16.xml</path>
+    </model>
+    <!-- default view: a chase camera fixed behind and above the aircraft, so the whole
+         F-16 stays in frame while the horizon shows its bank and pitch -->
+    <view n="0">
+      <name>Chase (NeuroFlight)</name>
+      <internal type="bool">true</internal>
+      <config>
+        <x-offset-m type="double">0.0</x-offset-m>
+        <y-offset-m type="double">3.5</y-offset-m>
+        <z-offset-m type="double">22.0</z-offset-m>
+        <pitch-offset-deg type="double">-8</pitch-offset-deg>
+        <default-field-of-view-deg type="double">60</default-field-of-view-deg>
+      </config>
+    </view>
+    <hud>
+      <path n="1">Huds/f16.xml</path>
+      <visibility n="1" type="bool">true</visibility>
+    </hud>
+  </sim>
+</PropertyList>

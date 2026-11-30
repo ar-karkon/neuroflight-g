@@ -12,6 +12,25 @@ neuroflight-pilot run --out results/pilot/virtual_pilot_v1   # all scenarios, pr
 neuroflight-pilot serve                                       # dashboard at http://127.0.0.1:8765/
 ```
 
+## Watching it in FlightGear
+
+```bash
+scripts/live_f16.sh      # FlightGear (F-16) + dashboard; start flights from the dashboard
+```
+
+FlightGear is only a display. It uses `fdm=null`, and `neuroflight-pilot` streams
+FGNetFDM packets at 60 Hz. The aircraft package `flightgear/Aircraft/neuroflight-f16`
+wraps the low-poly F-16 model that ships with FlightGear (`AI/Aircraft/f16`), so
+nothing has to be downloaded. The camera follows the aircraft from behind.
+
+The flight takes place over open ocean (0.5° N, 0.5° E), so no scenery is needed.
+TerraSync is off: the earlier stuck loading screen was FlightGear failing to reach
+the TerraSync scenery server. FlightGear's own blackout/redout effect is off, because
+G-LOC exposure comes from this model.
+
+On Wayland, keep the FlightGear window visible. A hidden window stalls FlightGear's
+main loop.
+
 ## Pilot data: what exists publicly
 
 Searched on 2026-11-30 (Europe PMC, PubMed, web): no public time-series dataset of
@@ -53,8 +72,8 @@ The recovery controller is deterministic feedback that runs at the flight-model 
 (120 Hz). It is not a language model: a language model needs seconds per answer, and
 G-LOC develops in seconds. The controller's steps:
 
-1. unload: the stick goes to neutral, and the roll input stays small until load
-   factor < limit;
+1. unload: the stick is driven toward 1 g in closed loop, and the roll input
+   stays small until load factor < limit;
 2. roll the wings level;
 3. level off with a closed-loop pull limited to 2.3 g (just under the pilot's
    threshold, so the index decays).
@@ -67,15 +86,27 @@ brake.
 
 | Scenario | Auto-recovery | Max +Gz | Max index | Takeover | Simulated G-LOC | Min altitude | Ground impact |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| rapid 9 g turn | off | 8.16 | 1.04 | — | 13.0 s | — | yes |
-| rapid 9 g turn | on | 7.26 | 0.58 | 8.25 s | — | 7,448 ft | no |
-| gradual spiral | off | 9.65 | 1.02 | — | 28.3 s | 9,830 ft | no |
-| gradual spiral | on | 7.68 | 0.58 | 20.3 s | — | 2,324 ft | no |
-| moderate turn | off | 5.03 | 1.02 | — | 15.7 s | — | yes |
-| moderate turn | on | 4.33 | 0.56 | 9.5 s | — | 5,452 ft | no |
+| rapid 9 g turn | off | 8.82 | 1.03 | — | 12.2 s | — | yes |
+| rapid 9 g turn | on | 8.81 | 0.52 | 7.65 s | — | 9,941 ft | no |
+| gradual spiral | off | 12.54 | 1.03 | — | 22.4 s | — | yes |
+| gradual spiral | on | 7.77 | 0.51 | 15.75 s | — | 7,295 ft | no |
+| moderate turn | off | 5.49 | 1.02 | — | 15.4 s | — | yes |
+| moderate turn | on | 4.36 | 0.51 | 9.4 s | — | 8,544 ft | no |
 
 With protection on, no scenario reached the simulated G-LOC or the ground. Without it,
-all three reached the simulated G-LOC, and two of them flew into the ground afterwards.
+all three reached the simulated G-LOC and then flew into the ground. The 12.5 g peak
+of the unprotected spiral comes from JSBSim's generic F-16 model in a steep dive with
+nobody at the controls. It is more than a real F-16's 9 g limit and should not be
+read as a real aircraft's response.
+
+**Correction (2026-11-30).** The first version of these results (PR #6) left the
+landing gear down, because that is JSBSim's default. It is now retracted at the
+start of every run. With the gear up, the F-16 control laws hold about 4 g on a
+neutral stick. The recovery's unload step therefore became a closed loop toward 1 g:
+with the old neutral-stick unload, two protected scenarios reached the simulated
+G-LOC. The table above is the corrected run.
+
+
 
 ## Limitations
 

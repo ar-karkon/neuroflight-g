@@ -6,7 +6,7 @@ import argparse
 import json
 
 from neuroflight.pilot.gloc import VirtualPilot
-from neuroflight.pilot.sim import SCENARIOS, run
+from neuroflight.pilot.sim import SCENARIOS, fgfs_command, run
 
 
 def main(argv=None) -> int:
@@ -20,7 +20,15 @@ def main(argv=None) -> int:
     s.add_argument("--host", default="127.0.0.1")
     s.add_argument("--port", type=int, default=8765)
     s.add_argument("--z", type=float, default=0.0)
+    s.add_argument("--fg-port", type=int, default=None,
+                   help="also stream every flight to FlightGear on this UDP port")
+    s.add_argument("--fg-host", default="127.0.0.1")
+    f = sub.add_parser("fg-command", help="print the FlightGear command for the F-16 display")
+    f.add_argument("--port", type=int, default=5500)
     a = ap.parse_args(argv)
+    if a.cmd == "fg-command":
+        print(fgfs_command(a.port))
+        return 0
     pilot = VirtualPilot(z=a.z)
     if a.cmd == "run":
         rows = []
@@ -35,6 +43,9 @@ def main(argv=None) -> int:
         return 0
     from neuroflight.pilot.dashboard import Handler, serve
     Handler.pilot = pilot
+    Handler.fg = (a.fg_host, a.fg_port) if a.fg_port else None
+    if Handler.fg:
+        print(f"streaming flights to FlightGear at {a.fg_host}:{a.fg_port}")
     srv = serve(a.host, a.port)
     print(f"dashboard: http://{a.host}:{a.port}/  (Ctrl+C to stop)")
     try:
