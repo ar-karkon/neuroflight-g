@@ -175,8 +175,8 @@ The 0-D model is driven by $g(t)$, the normalised head-to-foot gravity component
 
 All quantities are relative to the supine baseline:
 
-$$\mathrm{SV} = 1 - s_v v,\quad \mathrm{HR} = 1 + h,\quad \mathrm{MAP} = \mathrm{HR}\,\mathrm{SV}\,(1 + r)$$
-$$\mathrm{CPP} = \mathrm{MAP} - c_h g,\qquad \mathrm{BFV} = \frac{\mathrm{CPP}}{1 + c}\,(1 - k_q q)$$
+$$\mathrm{SV} = 1 - s_v v,\quad \mathrm{HR} = 1 + h,\quad \mathrm{MAP} = \mathrm{HR} \cdot \mathrm{SV} \cdot (1 + r)$$
+$$\mathrm{CPP} = \mathrm{MAP} - c_h g,\qquad \mathrm{BFV} = \frac{\mathrm{CPP}}{1 + c} \cdot (1 - k_q q)$$
 $$\tau_v \dot v = g - v,\qquad \tau_h \dot h = -g_h(\mathrm{MAP} - 1) + f_h v - h,\qquad \tau_r \dot r = -g_r(\mathrm{MAP} - 1) + f_r v - r$$
 $$\tau_a \dot c = g_a(\mathrm{CPP} - 1) - c,\qquad \tau_q \dot q = g - q$$
 
@@ -197,7 +197,7 @@ The unrecorded table transit is a fitted ramp. The fourteen parameters are fitte
 
 While $G_z \ge G_\text{th}$ (2.5 g, the lowest level with a G-LOC in the rapid-onset data [30]), the exposure index integrates the fraction of the pilot's induction time that has been used:
 
-$$E(t) = \int \frac{\mathbb{1}[G_z \ge G_\text{th}]}{T\big(G_z, r\big)}\,dt,\qquad T(G, r) = \max\!\big(5\ \text{s},\ \bar T(G, r) + z\,\sigma_T(G, r)\big)$$
+$$E(t) = \int \frac{\mathbb{1}[G_z \ge G_\text{th}]}{T\big(G_z, r\big)}\ \mathrm{d}t,\qquad T(G, r) = \max\big(5\ \text{s},\ \bar T(G, r) + z \cdot \sigma_T(G, r)\big)$$
 
 $\bar T$ and $\sigma_T$ are the tabulated mean and SD for the current +Gz band:
 - rapid onset (≥ 1 g/s): the tables by +Gz level;
