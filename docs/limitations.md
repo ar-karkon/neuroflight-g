@@ -53,6 +53,14 @@ are in `docs/validation.md`.
 - Reference verification checks authors at initial level, so author fields are
   copied from the sources rather than typed by hand.
 
+**Virtual pilot (`docs/virtual_pilot.md`)**
+- No public time-series data of pilots under high +Gz was found. The virtual F-16
+  pilot is defined by published summary statistics from 888 centrifuge G-LOC episodes
+  (Whinnery & Forster 2013). Its exposure index is not a prediction for any person,
+  and its recovery time constant is assumed.
+- The recovery controller is tuned for three scripted scenarios in JSBSim's generic
+  F-16 model.
+
 **Use**
 - Not for operational aircraft control, clinical use, fitness-to-fly decisions or
   acceleration-tolerance assessment.

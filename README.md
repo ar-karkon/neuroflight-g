@@ -119,6 +119,14 @@ neuroflight-fly elevator_doublet     # writes results/runs/<run_id>/
 pytest                               # unit + integration tests (data tests skip if not downloaded)
 ```
 
+Virtual F-16 pilot with a G-LOC exposure monitor, automatic recovery and a live
+dashboard (simulation only; see `docs/virtual_pilot.md`):
+
+```bash
+neuroflight-pilot run       # scenarios with auto-recovery off and on
+neuroflight-pilot serve     # dashboard at http://127.0.0.1:8765/
+```
+
 Physiological data (licences must be accepted explicitly):
 
 ```bash
