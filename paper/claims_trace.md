@@ -1,7 +1,7 @@
 # Manual trace of front-matter and discussion numbers
 
 The automatic audit (`docs/claims_audit.md`) checks these sections only literally, so
-each number was traced to its source by hand on 2026-11-30 (rows for experiments C2b and F added the same day).
+each number was traced to its source by hand on 2026-11-30 (rows for experiments C2b and F added the same day; rows for the restructured manuscript added 2026-12-01).
 
 | Where | Number | Source |
 | --- | --- | --- |
@@ -22,6 +22,15 @@ each number was traced to its source by hand on 2026-11-30 (rows for experiments
 | Abstract | 34.5 % | `summary.json` HF3 rate 0.3452 (87 of 252) |
 | §7 | about 13 s from G-LOC to impact | `summary.json` S0_gloc_time_to_impact median 13.3 s |
 | Persian abstract | same numbers as the English abstract | rows above |
+| Highlights / Abstract | 288 of 400; 86.1 % (81.6–89.6 %); 88.9 %; 41.3 % | `results/experiments/exp_f_recovery_v1/summary.json` (s0_gloc; S1, S3, S2 prevention_rate and CI) |
+| Highlights / Abstract | 135 vs 6 discordant cases | `summary.json` HF2.S2 (s1_only_prevents, other_only_prevents) |
+| Highlights / Abstract / §8.2 | 13.3 s; 34.5 % | `summary.json` S0_gloc_time_to_impact.median_s; HF3.rate |
+| Abstract | 715 recovery episodes | Whinnery, Forster & Rogers 2014 [31]; `docs/virtual_pilot.md` |
+| Abstract | PM 87.4–93.5°, GM 23.5–30.9 dB | `results/experiments/exp_f_recovery_v1/design.json` margins |
+| Abstract | up to 14.4 g | `results/experiments/exp_f_recovery_v1/verification.json` v2_load (25 kft, 600 KCAS) |
+| Highlights / Abstract / §8.4 | 58–71 % → 83–88 % | `exp_c_agents_v1/summary.csv` (0.583, 0.708); `exp_c2b_qwen38flash_jsonobject/summary.csv` (0.833, 0.875) |
+| §8.1 | 86.1 %, 88.9 %, 41.3 % | as above |
+| §8.3 | ≈17 % | 1 − 10.91 / 13.08 (see row below) |
 | §2 | 848 screened, 136 included | `docs/literature/prisma.json` |
 | §7 | ≈17 % of error removed | 1 − 10.91 / 13.08 = 0.166 (`exp_a_tilt_v1/report.md`, median RMSE physical vs zero) |
 | §7 | 55–75 years | `data/README.md` (cohort description) |
