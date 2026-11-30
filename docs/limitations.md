@@ -61,8 +61,13 @@ are in `docs/validation.md`.
   pilot is defined by published summary statistics from 888 centrifuge G-LOC episodes
   (Whinnery & Forster 2013). Its exposure index is not a prediction for any person,
   and its recovery time constant is assumed.
-- The recovery controller is tuned for three scripted scenarios in JSBSim's generic
-  F-16 model.
+- The recovery controller was designed on first-order fits at four trim points
+  (experiment F2). Its margins hold for those fits, not for the nonlinear system.
+- JSBSim's F-16 model is verified, not validated. It exceeds its own 9 g limit at
+  high dynamic pressure (up to 14.4 g), and its FCS limits the stick, not the load.
+- Experiment F's virtual pilots are scripted: they never recover after a manoeuvre.
+  The truth model and the S1 trigger share the same exposure model. Prevention rates
+  (86–89 % for G-aware triggers) hold under those assumptions only.
 
 **Use**
 - Not for operational aircraft control, clinical use, fitness-to-fly decisions or
