@@ -1,0 +1,15 @@
+{
+ "s1_residual_gloc": 43,
+ "s1_residual_gloc_z_median": -1.57,
+ "s1_residual_gloc_z_below_minus1": 32,
+ "all_cases_z_median": 0.05,
+ "s1_ground_impacts": 59,
+ "s1_ground_impacts_with_gloc": 28,
+ "s1_impact_bank_median_deg": 119.0,
+ "s1_impact_start_alt_median_kft": 15.7,
+ "s0_gloc_impacts_with_absincap": 229,
+ "s0_impact_while_unconscious": 52,
+ "s0_impact_after_waking": 177,
+ "s0_non_gloc_impacts": 97,
+ "s0_peak_over_9g": 86
+}
