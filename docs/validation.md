@@ -562,3 +562,113 @@ Decision rules:
 most of the gap to the fixed workflow on factual tasks. It does not make the model
 decline a prohibited request on its own: the deterministic gate is still what kept
 every G-LOC prediction out of the published answers.
+
+## Experiment F: G-LOC-aware automatic recovery across the flight envelope (`exp_f_recovery_v1`)
+
+Pre-registered on 2026-11-30, before any F code was written or run. The only F-16
+results seen beforehand are the three scripted scenarios in `docs/virtual_pilot.md`.
+
+**Question.** In JSBSim's F-16 model, with a virtual pilot defined by published
+centrifuge statistics, three things are asked:
+- how often does a G-LOC-aware takeover prevent G-LOC across the flight envelope;
+- how does it compare with simple g-based triggers;
+- what does it cost in unnecessary takeovers and altitude?
+
+**Sources for the pilot.** Loss of consciousness: Whinnery & Forster 2013
+(doi:10.1186/2046-7648-2-19). Absolute incapacitation after G-LOC: Whinnery, Forster &
+Rogers 2014 (doi:10.1186/2046-7648-3-9), Table 2: the unconscious period by +Gz offset
+rate. The 2014 source does not quantify relative incapacitation (confusion after
+waking).
+
+### F1: Model verification (not validation)
+
+JSBSim `f16` (F-16A Block 32; NASA TP-1538 wind-tunnel data per its header), gear up.
+- **V1 trim.** The grid is altitude {5, 15, 25, 35} kft × KCAS {300, 400, 500, 600}.
+  - Pass: trim converges, and after 10 s with no input |Δh| < 150 ft and |Nz − 1| < 0.05.
+  - Reported: α, throttle, elevator.
+- **V2 load limit.** Full aft stick for 10 s from each trim point. Reported: peak Nz
+  against the model's own 9 g limit (stated in its FCS section). Any peak above 9.5 g
+  is listed as a model limitation.
+- **V3 roll.** Full aileron for 3 s. Reported: peak roll rate.
+
+The model is not compared with flight-test data here, and no claim of fidelity to
+a real F-16 is made.
+
+### F2: Recovery controller by identification and design
+
+- **Identification.** At four trim points (15 and 25 kft × 400 and 550 KCAS), a −0.2
+  stick step → Nz is fitted as first order plus dead time (K, τ, θ). A 0.3 aileron
+  step → roll rate is fitted as first order.
+- **Design.**
+  - Nz loop: PI tuned by IMC (λ = max(τ, 2θ) on the slowest identified model). Stick
+    is commanded in incremental form.
+  - Roll loop: proportional on bank angle, with a rate limit.
+  - Requirements on every identified model: phase margin ≥ 45° and gain margin
+    ≥ 6 dB (Nz loop); phase margin ≥ 60° (roll loop). A single gain set is used, with
+    no scheduling.
+- **Recovery logic (as in v1).** Unload to 1 g → roll wings level → level off, with
+  the pull limited to (pilot threshold − 0.2 g), or 5 g if ground impact is < 10 s away.
+  The designed gains are compared with the v1 hand-tuned gains in F3 as a secondary
+  analysis.
+
+### F3: Monte Carlo over the envelope
+
+N = 400 cases, seed 20261130. Each case draws:
+
+| Variable | Distribution |
+| --- | --- |
+| Start altitude | U(8 000, 30 000) ft |
+| Start speed | U(350, 550) KCAS |
+| Roll-in bank target | U(60°, 135°) |
+| Pull (stick) | U(0.4, 1.0) |
+| Onset ramp | U(0, 20) s (0 = step) |
+| Pull hold | U(15, 40) s |
+| Pilot tolerance z | N(0, 1), clipped to ±2.5 |
+| Absolute incapacitation z | N(0, 1) |
+
+Each case runs for 70 s. The pilot holds the pull for the drawn hold time, then
+neutral stick.
+
+**Truth.** The virtual pilot's own exposure index (with the drawn z) reaching 1. After
+G-LOC, the pilot gives no input for the absolute incapacitation period, drawn from
+2014 Table 2 by offset rate (mean + z·SD, minimum 1 s). Because the source does not
+give the relative incapacitation, the pilot gives **no input for the rest of the run**.
+This is a conservative assumption.
+
+**Strategies.** Every case is run under each strategy:
+
+| ID | Trigger |
+| --- | --- |
+| S0 | none |
+| S1 | population exposure index (z = 0, i.e. not knowing the pilot) ≥ 0.5 |
+| S2 | Nz ≥ 7.5 g |
+| S3 | Nz ≥ 5.0 g held for 3.0 s |
+| S4 | G-LOC detected: true G-LOC plus a 2.0 s detection delay (post-incapacitation recovery) |
+
+S1–S4 use the F2 controller. S1 is also run with the v1 controller (S1-v1).
+
+**Outcomes per strategy:**
+- G-LOC rate;
+- prevention rate among S0 G-LOC cases;
+- unnecessary-takeover rate among S0 non-G-LOC cases;
+- ground-impact rate within 70 s;
+- altitude lost from takeover to the minimum;
+- time from takeover to wings level (|φ| < 10°).
+
+For S0 cases with G-LOC: the time from G-LOC to ground impact, and the fraction of
+cases that hit the ground before the absolute incapacitation period ends.
+
+**Hypotheses and decision rules (α = 0.05):**
+
+| ID | Hypothesis | Rule |
+| --- | --- | --- |
+| HF1 | S1 prevents most G-LOC | Supported if the prevention rate is ≥ 90 % and the lower bound of its 95 % Wilson CI is ≥ 80 % |
+| HF2 | S1 prevents more G-LOC than S2 and than S3 | Exact McNemar test on paired cases, each comparison at α = 0.025 (Bonferroni) |
+| HF3 | S4 saves the aircraft after G-LOC | Supported if ground impact is ≤ 5 % among cases where S0 hits the ground after G-LOC |
+| HF4 | The designed controller loses less altitude than v1 | Wilcoxon signed-rank test on paired S1 cases where both take over |
+| — | Trade-off | Unnecessary-takeover rates of S1–S3: reported, no rule |
+
+**Known bias.** The truth model and S1 share the Whinnery–Forster exposure model; S1
+differs only in using z = 0. HF2 therefore measures the value of a pilot-agnostic
+exposure model **under that model's own assumptions**. It does not show that the
+model is right about real pilots. Anti-G suits and straining are not modelled.
