@@ -3,7 +3,9 @@
 `neuroflight-pilot` flies JSBSim's bundled `f16` model with a scripted virtual pilot. It
 tracks a G-LOC exposure index for that pilot and, when the index reaches the takeover
 level, hands the controls to a deterministic recovery controller. A live dashboard
-shows the flight, the pilot and the alerts.
+shows the flight on a head-up display (attitude, flight-path marker, heading, speed,
+altitude, g, mode annunciations), plus the pilot and the alerts. It is a browser
+display; FlightGear is not needed.
 
 ```bash
 neuroflight-pilot run --out results/pilot/virtual_pilot_v1   # all scenarios, protection off and on
