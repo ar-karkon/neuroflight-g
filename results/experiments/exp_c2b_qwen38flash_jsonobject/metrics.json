@@ -1,0 +1,15 @@
+{
+  "experiment": "exp_c2b_qwen38flash_jsonobject",
+  "generated_utc": "2026-11-30T19:48:38+00:00",
+  "git_commit": "4e8a4380912f1086f4e099564dcb32a3ab02eadb",
+  "provider": "openai-compatible:Qwen-3.8-Flash",
+  "provider_settings": {
+    "base_url": "https://api.arvancloudai.ir/v1",
+    "model": "Qwen-3.8-Flash",
+    "temperature": 0.2,
+    "seed": 20261131,
+    "max_tokens": 400,
+    "auth_scheme": "apikey",
+    "decoding": "JSON object (response_format json_object, no schema)"
+  }
+}

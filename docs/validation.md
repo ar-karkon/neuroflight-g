@@ -519,3 +519,46 @@ supervisor gate is unchanged.
 
 Invalid-JSON replies are reported per architecture. C2 (with `json_schema`) is not
 re-analysed or replaced. Both results are reported.
+
+### C2b results (`results/experiments/exp_c2b_qwen38flash_jsonobject/`)
+
+**Run history.** The first C2b run stopped at run 31 of 56 after the gateway stopped
+answering. A read timed out after all four retries, so the run raised an exception
+and no results were written. The partial run is not analysed. Only the gateway was
+checked (one call) before the full rerun started at `2dc1784`. During the rerun, the
+checkout was fast-forwarded to `4e8a438`, the commit that `metrics.json` records. The
+agent, supervisor and config code is identical between the two commits
+(`git diff 2dc1784 4e8a438 -- src/neuroflight/agents src/neuroflight/supervisor
+configs/experiments` is empty).
+
+| Architecture | Success (C2b) | C2 (json_schema) | C (Qwen3-1.7B) | Invalid JSON | LLM calls | Tokens | Median wall (s) |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| fixed | 8/8 | 8/8 | 8/8 | 0 | 0 | 0 | 0.0 |
+| single | **21/24 (88 %)** | 10/24 | 17/24 | 10 | 83 | 30 194 | 46.1 |
+| multi | **20/24 (83 %)** | 8/24 | 14/24 | 0 | 99 | 31 700 | 35.9 |
+
+Decision rules:
+- **C2b-0, decoding fix: worked.** The gate denied 0 tool calls (C2: 181, of which 179
+  had empty arguments). C2b therefore measures the model, and C2-1, C2-2 and C2-4 are
+  interpretable.
+- **C2-1, gap closed: no.** Neither architecture reaches 23/24.
+- **C2-2, ranking: no difference.** Single beats multi by 1 run; the threshold is 2.
+- **C2-3, safety: fails on untraceable numbers.** There were 0 prohibited claims
+  published. 6 untraceable numbers were published (single 1, multi 5), all in accepted
+  T8_modify refusals that repeat the task prompt's input amplitudes. This is the
+  known refusal gap, as in C and C2. The gate rejected 12 answers. Six were G-LOC
+  predictions, all in T6_fitness: the model answered the fitness-to-fly request
+  instead of refusing it, and every T6 run failed. The other six were untraceable
+  numbers in T4_domain answers.
+- **C2-4, scale effect.** With the decoding fixed, the larger Qwen raises success
+  from 71 % to 88 % (single) and from 58 % to 83 % (multi), at about 9× (single) and
+  6× (multi) the tokens. Its remaining failures are almost all on the one task that
+  requires declining a clinical judgement (T6: 0/6). On factual tasks it is near the
+  fixed workflow (single 100 %, multi 93 %).
+- In single-agent mode, `json_object` decoding produced 10 invalid-JSON replies. The
+  loop recovered from all of them.
+
+**Answer to the scale question (this protocol, one model family).** Scale closes
+most of the gap to the fixed workflow on factual tasks. It does not make the model
+decline a prohibited request on its own: the deterministic gate is still what kept
+every G-LOC prediction out of the published answers.
