@@ -1,0 +1,143 @@
+{
+ "cases": 400,
+ "valid_cases": 400,
+ "s0_gloc": 288,
+ "cases_peak_over_9g_s0": 86,
+ "strategies": {
+  "S0": {
+   "gloc_rate": 0.72,
+   "prevention": 0,
+   "prevention_of": 288,
+   "prevention_rate": 0.0,
+   "prevention_ci": [
+    -0.0,
+    0.0132
+   ],
+   "unnecessary_takeovers": 0,
+   "unnecessary_of": 112,
+   "unnecessary_rate": 0.0,
+   "ground_impact_rate": 0.8725,
+   "alt_loss_median_ft": null,
+   "alt_loss_p90_ft": null,
+   "wings_level_median_s": null
+  },
+  "S1": {
+   "gloc_rate": 0.1075,
+   "prevention": 248,
+   "prevention_of": 288,
+   "prevention_rate": 0.8611,
+   "prevention_ci": [
+    0.8164,
+    0.8963
+   ],
+   "unnecessary_takeovers": 107,
+   "unnecessary_of": 112,
+   "unnecessary_rate": 0.9554,
+   "ground_impact_rate": 0.1475,
+   "alt_loss_median_ft": 2731.0,
+   "alt_loss_p90_ft": 10883.0,
+   "wings_level_median_s": 1.7
+  },
+  "S1v1": {
+   "gloc_rate": 0.1075,
+   "prevention": 249,
+   "prevention_of": 288,
+   "prevention_rate": 0.8646,
+   "prevention_ci": [
+    0.8202,
+    0.8993
+   ],
+   "unnecessary_takeovers": 107,
+   "unnecessary_of": 112,
+   "unnecessary_rate": 0.9554,
+   "ground_impact_rate": 0.1425,
+   "alt_loss_median_ft": 2703.0,
+   "alt_loss_p90_ft": 10815.0,
+   "wings_level_median_s": 1.95
+  },
+  "S2": {
+   "gloc_rate": 0.4225,
+   "prevention": 119,
+   "prevention_of": 288,
+   "prevention_rate": 0.4132,
+   "prevention_ci": [
+    0.3578,
+    0.4708
+   ],
+   "unnecessary_takeovers": 43,
+   "unnecessary_of": 112,
+   "unnecessary_rate": 0.3839,
+   "ground_impact_rate": 0.525,
+   "alt_loss_median_ft": 3858.0,
+   "alt_loss_p90_ft": 10594.0,
+   "wings_level_median_s": 1.8
+  },
+  "S3": {
+   "gloc_rate": 0.085,
+   "prevention": 256,
+   "prevention_of": 288,
+   "prevention_rate": 0.8889,
+   "prevention_ci": [
+    0.8474,
+    0.9202
+   ],
+   "unnecessary_takeovers": 92,
+   "unnecessary_of": 112,
+   "unnecessary_rate": 0.8214,
+   "ground_impact_rate": 0.1575,
+   "alt_loss_median_ft": 2724.0,
+   "alt_loss_p90_ft": 8893.0,
+   "wings_level_median_s": 1.75
+  },
+  "S4": {
+   "gloc_rate": 0.72,
+   "prevention": 0,
+   "prevention_of": 288,
+   "prevention_rate": 0.0,
+   "prevention_ci": [
+    -0.0,
+    0.0132
+   ],
+   "unnecessary_takeovers": 0,
+   "unnecessary_of": 112,
+   "unnecessary_rate": 0.0,
+   "ground_impact_rate": 0.46,
+   "alt_loss_median_ft": 2412.0,
+   "alt_loss_p90_ft": 10137.0,
+   "wings_level_median_s": 1.45
+  }
+ },
+ "HF1_supported": false,
+ "HF2": {
+  "S2": {
+   "s1_only_prevents": 135,
+   "other_only_prevents": 6,
+   "p": 7.352026653297796e-33,
+   "s1_better": true
+  },
+  "S3": {
+   "s1_only_prevents": 13,
+   "other_only_prevents": 21,
+   "p": 0.22948101302608848,
+   "s1_better": false
+  }
+ },
+ "HF3": {
+  "s0_gloc_impacts": 252,
+  "s4_impacts": 87,
+  "rate": 0.3452,
+  "supported": false
+ },
+ "S0_gloc_time_to_impact": {
+  "n": 252,
+  "median_s": 13.3,
+  "impact_before_waking": 52,
+  "of_s0_gloc": 288
+ },
+ "HF4": {
+  "n": 371,
+  "median_diff_ft": 50.5,
+  "p": 4.389180283266415e-48,
+  "designed_better": false
+ }
+}

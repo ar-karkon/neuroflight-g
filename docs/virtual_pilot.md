@@ -108,6 +108,23 @@ G-LOC. The table above is the corrected run.
 
 
 
+## Across the flight envelope (experiment F)
+
+Experiment F (`docs/validation.md`, pre-registered) consists of three parts:
+- verification of the F-16 model;
+- identification of its dynamics and design of the recovery loops with stated
+  margins;
+- 400 Monte Carlo cases × 6 trigger strategies.
+
+Results:
+- G-aware takeover prevented 86 % (exposure index) and 89 % ("5 g for 3 s") of the
+  simulated G-LOCs; neither reached the pre-registered ≥ 90 %.
+- An instantaneous "7.5 g" trigger prevented only 41 %.
+- Recovery started 2 s after G-LOC still hit the ground in 35 % of the cases where the
+  unprotected aircraft crashed.
+
+Run it with `neuroflight-pilot exp-f`.
+
 ## Limitations
 
 - The source tables are conditional on G-LOC having occurred. They mix relaxed and

@@ -156,6 +156,39 @@ class Recovery:
         return ail, self.elev
 
 
+class RecoveryPI(Recovery):
+    """Recovery with the gains designed in experiment F2 (PI on Nz, P on bank)."""
+
+    def __init__(self, dt: float, g_limit: float, kc: float, ti: float, kphi: float):
+        super().__init__(dt, g_limit)
+        self.kc, self.ti, self.kphi, self.integ = kc, ti, kphi, 0.0
+
+    def _pi(self, g_tgt: float, nz: float) -> float:
+        e = g_tgt - nz
+        pull = self.kc * (e + self.integ / self.ti)
+        if -0.5 < pull < 1.0:                  # integrate only while unsaturated
+            self.integ += e * self.dt
+        return max(-1.0, min(0.5, -pull))      # stick: negative pulls
+
+    def command(self, fdm) -> tuple[float, float]:
+        phi = fdm["attitude/phi-deg"]
+        gamma = fdm["flight-path/gamma-deg"]
+        nz = -fdm["accelerations/n-pilot-z-norm"]
+        sink = -fdm["velocities/h-dot-fps"]
+        agl = fdm["position/h-agl-ft"]
+        self.ground_threat = sink > 0 and agl / sink < GROUND_THREAT_S
+        diving = gamma < -10.0
+        fdm["fcs/throttle-cmd-norm"] = 0.0 if diving else 0.8
+        fdm["fcs/speedbrake-cmd-norm"] = 1.0 if diving else 0.0
+        ail = max(-1.0, min(1.0, -self.kphi * phi))
+        if abs(phi) > 30:
+            elev = self._pi(1.0, nz)
+            return (ail if nz < self.g_limit else 0.1 * ail), elev
+        g_lim = GROUND_THREAT_MAX_G if self.ground_threat else self.g_limit
+        g_tgt = max(0.5, min(g_lim, 1.0 + 0.1 * (2.0 - gamma)))
+        return ail, self._pi(g_tgt, nz)
+
+
 def _make_fdm(sc: Scenario, output_directive: str | Path | None = None):
     fdm = jsbsim.FGFDMExec(None)
     fdm.set_debug_level(0)
