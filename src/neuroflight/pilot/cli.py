@@ -23,9 +23,26 @@ def main(argv=None) -> int:
     s.add_argument("--fg-port", type=int, default=None,
                    help="also stream every flight to FlightGear on this UDP port")
     s.add_argument("--fg-host", default="127.0.0.1")
+    e = sub.add_parser("exp-f", help="experiment F: verification, design, Monte Carlo")
+    e.add_argument("--out", default="results/experiments/exp_f_recovery_v1")
+    e.add_argument("--n", type=int, default=None)
+    e.add_argument("--workers", type=int, default=4)
     f = sub.add_parser("fg-command", help="print the FlightGear command for the F-16 display")
     f.add_argument("--port", type=int, default=5500)
     a = ap.parse_args(argv)
+    if a.cmd == "exp-f":
+        from neuroflight.pilot import design, envelope, verify
+        v = verify.run_all()
+        ident = design.identify()
+        d = design.design(ident)
+        d["identification"] = ident
+        gains = {"kc": d["nz_pi"]["kc"], "ti": d["nz_pi"]["ti"], "kphi": d["roll_p"]["kphi"]}
+        cases, rows = envelope.run(gains, a.n or envelope.N_CASES, a.workers)
+        summ = envelope.analyse(cases, rows)
+        for p in envelope.write(cases, rows, summ, d, v, a.out):
+            print("wrote", p)
+        print(json.dumps({k: summ[k] for k in summ if k != "strategies"}, indent=1))
+        return 0
     if a.cmd == "fg-command":
         print(fgfs_command(a.port))
         return 0
